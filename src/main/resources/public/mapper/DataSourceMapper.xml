@@ -92,7 +92,7 @@
                     #{no}
                 </foreach>
             </if>
-            AND is_valid = 1 AND is_delete = 0
+            AND is_delete = 0
         </trim>
     </select>
 

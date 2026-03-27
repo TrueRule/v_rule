@@ -10,8 +10,10 @@ import com.vgbhfive.v_rule.dto.ResponseContent;
 import com.vgbhfive.v_rule.dto.line.LineListDto;
 import com.vgbhfive.v_rule.dto.line.LineQueryParam;
 import com.vgbhfive.v_rule.entity.DataCategoryEntity;
+import com.vgbhfive.v_rule.entity.DataSourceEntity;
 import com.vgbhfive.v_rule.entity.LineEntity;
 import com.vgbhfive.v_rule.mapper.DataCategoryMapper;
+import com.vgbhfive.v_rule.mapper.DataSourceMapper;
 import com.vgbhfive.v_rule.mapper.LineMapper;
 import com.vgbhfive.v_rule.service.LineService;
 import org.slf4j.Logger;
@@ -36,6 +38,8 @@ public class LineServiceImpl implements LineService {
     private LineMapper lineMapper;
     @Autowired
     private DataCategoryMapper dataCategoryMapper;
+    @Autowired
+    private DataSourceMapper dataSourceMapper;
     @Resource
     private NoGenerateUtil noGenerateUtil;
 
@@ -70,17 +74,23 @@ public class LineServiceImpl implements LineService {
             throw new DataBaseException("新增业务线失败");
         }
 
-        // 新增业务线时自动新增固定数据源分类
-        autoInsertDataCategory(lineEntity.getLineNo(), "local", "basicInfo", 0);
-        autoInsertDataCategory(lineEntity.getLineNo(), "local", "userInfo", 0);
-        autoInsertDataCategory(lineEntity.getLineNo(), "local", "orderInfo", 0);
-        autoInsertDataCategory(lineEntity.getLineNo(), "local", "deviceInfo", 0);
-        autoInsertDataCategory(lineEntity.getLineNo(), "local", "extractInfo", 0);
+        // 新增业务线时自动新增固定数据源分类/固定数据源
+        if (!isUpdate) {
+            String basicDataCategoryNo = autoInsertDataCategory(lineEntity.getLineNo(), "local", "basicInfo", 0);
+            autoInsertDataCategory(lineEntity.getLineNo(), "local", "userInfo", 0);
+            autoInsertDataCategory(lineEntity.getLineNo(), "local", "orderInfo", 0);
+            autoInsertDataCategory(lineEntity.getLineNo(), "local", "deviceInfo", 0);
+            autoInsertDataCategory(lineEntity.getLineNo(), "local", "extractInfo", 0);
+
+            autoInsertDataSource(lineEntity.getLineNo(), String.format("%s-%s", lineEntity.getLineNo(), "真随机数"), basicDataCategoryNo, "randomRealKey", "number", "");
+            autoInsertDataSource(lineEntity.getLineNo(), String.format("%s-%s", lineEntity.getLineNo(), "假随机数"), basicDataCategoryNo, "randomKey", "number", "");
+            autoInsertDataSource(lineEntity.getLineNo(), String.format("%s-%s", lineEntity.getLineNo(), "reqId"), basicDataCategoryNo, "reqId", "string", "");
+        }
 
         return ResponseContent.success(String.format("业务线%s成功", isUpdate ? "修改" : "新增"));
     }
 
-    private void autoInsertDataCategory(String lineNo, String sourceFrom, String sourceType, Integer categoryType) {
+    private String autoInsertDataCategory(String lineNo, String sourceFrom, String sourceType, Integer categoryType) {
         Date now = new Date();
         DataCategoryEntity entity = new DataCategoryEntity();
         entity.setLineNo(lineNo);
@@ -96,6 +106,25 @@ public class LineServiceImpl implements LineService {
         entity.setCreateAt(now);
         entity.setUpdateAt(now);
         dataCategoryMapper.insert(entity);
+        return entity.getDataCategoryNo();
+    }
+
+    private void autoInsertDataSource(String lineNo, String dataSourceName, String dataCategoryNo, String field, String type, String format) {
+        Date now = new Date();
+        DataSourceEntity entity = new DataSourceEntity();
+        entity.setLineNo(lineNo);
+        entity.setDataSourceName(dataSourceName);
+        entity.setDataSourceNo(noGenerateUtil.generateNo(Constant.NO_SJY));
+        entity.setDataCategoryNo(dataCategoryNo);
+        entity.setField(field);
+        entity.setType(type);
+        entity.setFormat(format);
+        entity.setVersion(1);
+        entity.setIsDelete(0);
+        entity.setIsValid(1);
+        entity.setCreateAt(now);
+        entity.setUpdateAt(now);
+        dataSourceMapper.insert(entity);
     }
 
     @Override

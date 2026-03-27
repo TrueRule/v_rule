@@ -40,7 +40,7 @@ public class ProductLimitController {
     @PostMapping("/create")
     @Log
     @Permission(sign = "product_limit_manage_create", checkPermission = true, type = PermissionType.BUTTON)
-    @CheckParams(type = ElementTypes.PRODUCT)
+    @CheckParams(type = ElementTypes.PRODUCT_LIMIT)
     public ResponseContent create(@RequestBody ProductLimitEntity productLimitEntity) {
         return productLimitService.create(productLimitEntity, false);
     }
@@ -48,7 +48,7 @@ public class ProductLimitController {
     @PostMapping("/update")
     @Log
     @Permission(sign = "product_limit_manage_update", checkPermission = true, type = PermissionType.BUTTON)
-    @CheckParams(type = ElementTypes.PRODUCT, isUpdate = true)
+    @CheckParams(type = ElementTypes.PRODUCT_LIMIT, isUpdate = true)
     public ResponseContent update(@RequestBody ProductLimitEntity productLimitEntity) {
         return productLimitService.update(productLimitEntity);
     }

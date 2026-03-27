@@ -39,7 +39,7 @@ public class ProductInterestController {
     @PostMapping("/create")
     @Log
     @Permission(sign = "product_interest_manage_create", checkPermission = true, type = PermissionType.BUTTON)
-    @CheckParams(type = ElementTypes.PRODUCT)
+    @CheckParams(type = ElementTypes.PRODUCT_INTEREST)
     public ResponseContent create(@RequestBody ProductInterestEntity productInterestEntity) {
         return productInterestService.create(productInterestEntity, false);
     }
@@ -47,7 +47,7 @@ public class ProductInterestController {
     @PostMapping("/update")
     @Log
     @Permission(sign = "product_interest_manage_update", checkPermission = true, type = PermissionType.BUTTON)
-    @CheckParams(type = ElementTypes.PRODUCT, isUpdate = true)
+    @CheckParams(type = ElementTypes.PRODUCT_INTEREST, isUpdate = true)
     public ResponseContent update(@RequestBody ProductInterestEntity productInterestEntity) {
         return productInterestService.update(productInterestEntity);
     }

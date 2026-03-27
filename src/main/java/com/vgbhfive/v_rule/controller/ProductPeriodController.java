@@ -40,7 +40,7 @@ public class ProductPeriodController {
     @PostMapping("/create")
     @Log
     @Permission(sign = "product_period_manage_create", checkPermission = true, type = PermissionType.BUTTON)
-    @CheckParams(type = ElementTypes.PRODUCT)
+    @CheckParams(type = ElementTypes.PRODUCT_PERIOD)
     public ResponseContent create(@RequestBody ProductPeriodEntity productPeriodEntity) {
         return productPeriodService.create(productPeriodEntity, false);
     }
@@ -48,7 +48,7 @@ public class ProductPeriodController {
     @PostMapping("/update")
     @Log
     @Permission(sign = "product_period_manage_update", checkPermission = true, type = PermissionType.BUTTON)
-    @CheckParams(type = ElementTypes.PRODUCT, isUpdate = true)
+    @CheckParams(type = ElementTypes.PRODUCT_PERIOD, isUpdate = true)
     public ResponseContent update(@RequestBody ProductPeriodEntity productPeriodEntity) {
         return productPeriodService.update(productPeriodEntity);
     }

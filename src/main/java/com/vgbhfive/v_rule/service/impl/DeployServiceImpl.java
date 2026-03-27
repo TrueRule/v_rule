@@ -499,9 +499,14 @@ public class DeployServiceImpl implements DeployService {
         return ResponseContent.success(deployMapper.selectVersionList(deployNo));
     }
 
+    /**
+     * TODO
+     * @param deployRollBack
+     * @return
+     */
     @Override
     public ResponseContent rollback(DeployRollBack deployRollBack) {
-        return null;
+        return ResponseContent.success();
     }
 
 }

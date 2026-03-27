@@ -40,7 +40,7 @@ public class ProductCustomController {
     @PostMapping("/create")
     @Log
     @Permission(sign = "product_custom_manage_create", checkPermission = true, type = PermissionType.BUTTON)
-    @CheckParams(type = ElementTypes.PRODUCT)
+    @CheckParams(type = ElementTypes.PRODUCT_CUSTOM)
     public ResponseContent create(@RequestBody ProductEntity productEntity) {
         return productCustomService.create(productEntity, false);
     }
@@ -55,7 +55,7 @@ public class ProductCustomController {
     @PostMapping("/update")
     @Log
     @Permission(sign = "product_custom_manage_update", checkPermission = true, type = PermissionType.BUTTON)
-    @CheckParams(type = ElementTypes.PRODUCT, isUpdate = true)
+    @CheckParams(type = ElementTypes.PRODUCT_CUSTOM, isUpdate = true)
     public ResponseContent update(@RequestBody ProductEntity productEntity) {
         return productCustomService.update(productEntity);
     }
