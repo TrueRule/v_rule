@@ -78,7 +78,7 @@ public class ProductLimitServiceImpl implements ProductLimitService {
         if (insert < 1) {
             throw new DataBaseException("新增额度产品失败");
         }
-        return ResponseContent.success(String.format("%s额度产品成果", isUpdate ? "修改" : "新增"));
+        return ResponseContent.success(String.format("%s额度产品成功", isUpdate ? "修改" : "新增"));
     }
 
     private ProductEntity buildProductEntity(ProductLimitEntity productLimitEntity) {

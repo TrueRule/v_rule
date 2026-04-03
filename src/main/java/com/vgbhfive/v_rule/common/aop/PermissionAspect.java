@@ -25,7 +25,6 @@ import java.lang.reflect.Method;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Objects;
-import java.util.Set;
 
 /**
  * @projectName: v_rule
@@ -71,7 +70,6 @@ public class PermissionAspect {
             if (Objects.isNull(RequestHolder.get())) {
                 RequestHolder.set(new HashMap<>());
             }
-            // TODO
             if (permission.checkPermission() && !userInfo.isAdmin()) {
                 List<String> operatePermissionSet = permission.type().equals(PermissionType.PAGE) ?
                         userInfo.getPagePermission() : userInfo.getButtonPermission();

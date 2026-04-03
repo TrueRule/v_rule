@@ -67,66 +67,74 @@ INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid,
 INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(16, '系统管理-操作权限管理', 'user_operate_manage', 1, 1, 1, now(), now());
 INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(17, '系统管理-操作权限管理-修改', 'user_operate_manage_update', 2, 16, 1, now(), now());
 
-INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(18, '数据管理', 'data_manage', 1, 0, 1, now(), now());
-INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(19, '数据管理-数据源管理', 'data_source_manage', 1, 18, 1, now(), now());
-INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(20, '数据管理-数据源管理-新建', 'data_source_manage_create', 2, 19, 1, now(), now());
-INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(21, '数据管理-数据源管理-修改', 'data_source_manage_update', 2, 19, 1, now(), now());
-INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(22, '数据管理-数据源管理-生效/失效', 'data_source_manage_valid', 2, 19, 1, now(), now());
-INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(23, '数据管理-数据源分类管理', 'data_category_manage', 1, 18, 1, now(), now());
-INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(24, '数据管理-数据源分类管理-新建', 'data_category_manage_create', 2, 23, 1, now(), now());
-INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(25, '数据管理-数据源分类管理-修改', 'data_category_manage_update', 2, 23, 1, now(), now());
-INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(26, '数据管理-数据源分类管理-详情', 'data_category_manage_detail', 2, 23, 1, now(), now());
-INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(27, '数据管理-数据源分类管理-生效/失效', 'data_category_manage_valid', 2, 23, 1, now(), now());
-INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(28, '数据管理-数据源分类管理-试算', 'data_category_manage_trial', 2, 23, 1, now(), now());
+INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(40, '数据管理', 'data_manage', 1, 0, 1, now(), now());
+INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(41, '数据管理-数据源管理', 'data_source_manage', 1, 40, 1, now(), now());
+INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(42, '数据管理-数据源管理-新建', 'data_source_manage_create', 2, 41, 1, now(), now());
+INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(43, '数据管理-数据源管理-修改', 'data_source_manage_update', 2, 41, 1, now(), now());
+INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(44, '数据管理-数据源管理-生效/失效', 'data_source_manage_valid', 2, 41, 1, now(), now());
+INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(45, '数据管理-数据源分类管理', 'data_category_manage', 1, 40, 1, now(), now());
+INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(46, '数据管理-数据源分类管理-新建', 'data_category_manage_create', 2, 45, 1, now(), now());
+INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(47, '数据管理-数据源分类管理-修改', 'data_category_manage_update', 2, 45, 1, now(), now());
+INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(48, '数据管理-数据源分类管理-详情', 'data_category_manage_detail', 2, 45, 1, now(), now());
+INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(49, '数据管理-数据源分类管理-生效/失效', 'data_category_manage_valid', 2, 45, 1, now(), now());
+INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(40, '数据管理-数据源分类管理-试算', 'data_category_manage_trial', 2, 45, 1, now(), now());
 
-INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(29, '规则管理', 'rule_data_manage', 1, 0, 1, now(), now());
-INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(30, '规则管理-规则管理', 'rule_manage', 1, 29, 1, now(), now());
-INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(31, '规则管理-规则管理-新建', 'rule_manage_create', 2, 30, 1, now(), now());
-INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(32, '规则管理-规则管理-修改', 'rule_manage_update', 2, 30, 1, now(), now());
-INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(33, '规则管理-规则管理-生效/失效', 'rule_manage_valid', 2, 30, 1, now(), now());
-INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(34, '规则管理-规则集管理', 'rule_set_manage', 1, 29, 1, now(), now());
-INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(35, '规则管理-规则集管理-新建', 'rule_set_manage_create', 2, 34, 1, now(), now());
-INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(36, '规则管理-规则集管理-修改', 'rule_set_manage_update', 2, 34, 1, now(), now());
-INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(37, '规则管理-规则集管理-生效/失效', 'rule_set_manage_valid', 2, 34, 1, now(), now());
+INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(60, '规则管理', 'rule_data_manage', 1, 0, 1, now(), now());
+INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(61, '规则管理-规则管理', 'rule_manage', 1, 60, 1, now(), now());
+INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(62, '规则管理-规则管理-新建', 'rule_manage_create', 2, 61, 1, now(), now());
+INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(63, '规则管理-规则管理-修改', 'rule_manage_update', 2, 61, 1, now(), now());
+INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(64, '规则管理-规则管理-生效/失效', 'rule_manage_valid', 2, 61, 1, now(), now());
+INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(65, '规则管理-规则集管理', 'rule_set_manage', 1, 60, 1, now(), now());
+INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(66, '规则管理-规则集管理-新建', 'rule_set_manage_create', 2, 65, 1, now(), now());
+INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(67, '规则管理-规则集管理-修改', 'rule_set_manage_update', 2, 65, 1, now(), now());
+INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(68, '规则管理-规则集管理-生效/失效', 'rule_set_manage_valid', 2, 65, 1, now(), now());
 
-INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(38, '产品管理', 'product_manage', 1, 0, 1, now(), now());
-INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(39, '产品管理-利率管理', 'product_interest_manage', 1, 38, 1, now(), now());
-INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(40, '产品管理-利率管理-新建', 'product_interest_manage_create', 2, 39, 1, now(), now());
-INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(41, '产品管理-利率管理-修改', 'product_interest_manage_update', 2, 39, 1, now(), now());
-INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(42, '产品管理-利率管理-生效/失效', 'product_interest_manage_valid', 2, 39, 1, now(), now());
-INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(43, '产品管理-额度管理', 'product_limit_manage', 1, 38, 1, now(), now());
-INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(44, '产品管理-额度管理-新建', 'product_limit_manage_create', 2, 43, 1, now(), now());
-INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(45, '产品管理-额度管理-修改', 'product_limit_manage_update', 2, 43, 1, now(), now());
-INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(46, '产品管理-额度管理-生效/失效', 'product_limit_manage_valid', 2, 43, 1, now(), now());
-INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(47, '产品管理-账期管理', 'product_period_manage', 1, 38, 1, now(), now());
-INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(48, '产品管理-账期管理-新建', 'product_period_manage_create', 2, 47, 1, now(), now());
-INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(49, '产品管理-账期管理-修改', 'product_period_manage_update', 2, 47, 1, now(), now());
-INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(50, '产品管理-账期管理-生效/失效', 'product_period_manage_valid', 2, 47, 1, now(), now());
-INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(51, '产品管理-自定义管理', 'product_custom_manage', 1, 38, 1, now(), now());
-INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(52, '产品管理-自定义管理-新建', 'product_custom_manage_create', 2, 51, 1, now(), now());
-INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(53, '产品管理-自定义管理-修改', 'product_custom_manage_update', 2, 51, 1, now(), now());
-INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(54, '产品管理-自定义管理-生效/失效', 'product_custom_manage_valid', 2, 51, 1, now(), now());
-INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(55, '产品管理-自定义管理-详情', 'product_custom_manage_detail', 2, 51, 1, now(), now());
+INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(80, '产品管理', 'product_manage', 1, 0, 1, now(), now());
+INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(81, '产品管理-利率管理', 'product_interest_manage', 1, 80, 1, now(), now());
+INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(82, '产品管理-利率管理-新建', 'product_interest_manage_create', 2, 81, 1, now(), now());
+INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(83, '产品管理-利率管理-修改', 'product_interest_manage_update', 2, 81, 1, now(), now());
+INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(84, '产品管理-利率管理-生效/失效', 'product_interest_manage_valid', 2, 81, 1, now(), now());
+INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(85, '产品管理-额度管理', 'product_limit_manage', 1, 80, 1, now(), now());
+INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(86, '产品管理-额度管理-新建', 'product_limit_manage_create', 2, 85, 1, now(), now());
+INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(87, '产品管理-额度管理-修改', 'product_limit_manage_update', 2, 85, 1, now(), now());
+INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(88, '产品管理-额度管理-生效/失效', 'product_limit_manage_valid', 2, 85, 1, now(), now());
+INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(89, '产品管理-动态额度管理', 'product_dynamic_limit_manage', 1, 80, 1, now(), now());
+INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(90, '产品管理-动态额度管理-新建', 'product_dynamic_limit_manage_create', 2, 89, 1, now(), now());
+INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(91, '产品管理-动态额度管理-修改', 'product_dynamic_limit_manage_update', 2, 89, 1, now(), now());
+INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(92, '产品管理-动态额度管理-生效/失效', 'product_dynamic_limit_manage_valid', 2, 89, 1, now(), now());
+INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(93, '产品管理-账期管理', 'product_period_manage', 1, 80, 1, now(), now());
+INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(94, '产品管理-账期管理-新建', 'product_period_manage_create', 2, 93, 1, now(), now());
+INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(95, '产品管理-账期管理-修改', 'product_period_manage_update', 2, 93, 1, now(), now());
+INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(96, '产品管理-账期管理-生效/失效', 'product_period_manage_valid', 2, 93, 1, now(), now());
+INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(97, '产品管理-动态账期管理', 'product_dynamic_period_manage', 1, 80, 1, now(), now());
+INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(98, '产品管理-动态账期管理-新建', 'product_dynamic_period_manage_create', 2, 97, 1, now(), now());
+INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(99, '产品管理-动态账期管理-修改', 'product_dynamic_period_manage_update', 2, 97, 1, now(), now());
+INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(100, '产品管理-动态账期管理-生效/失效', 'product_dynamic_period_manage_valid', 2, 97, 1, now(), now());
+INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(101, '产品管理-自定义管理', 'product_custom_manage', 1, 80, 1, now(), now());
+INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(102, '产品管理-自定义管理-新建', 'product_custom_manage_create', 2, 101, 1, now(), now());
+INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(103, '产品管理-自定义管理-修改', 'product_custom_manage_update', 2, 101, 1, now(), now());
+INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(104, '产品管理-自定义管理-生效/失效', 'product_custom_manage_valid', 2, 101, 1, now(), now());
+INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(105, '产品管理-自定义管理-详情', 'product_custom_manage_detail', 2, 101, 1, now(), now());
 
-INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(56, '分流管理', 'divide_data_manage', 1, 0, 1, now(), now());
-INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(57, '分流管理-分流器管理', 'divide_manage', 1, 56, 1, now(), now());
-INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(58, '分流管理-分流器管理-新建', 'divide_manage_create', 1, 57, 1, now(), now());
-INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(59, '分流管理-分流器管理-修改', 'divide_manage_update', 1, 57, 1, now(), now());
-INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(60, '分流管理-分流器管理-详情', 'divide_manage_detail', 1, 57, 1, now(), now());
-INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(61, '分流管理-分流器管理-生效/失效', 'divide_manage_valid', 1, 57, 1, now(), now());
+INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(120, '分流管理', 'divide_data_manage', 1, 0, 1, now(), now());
+INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(121, '分流管理-分流器管理', 'divide_manage', 1, 120, 1, now(), now());
+INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(122, '分流管理-分流器管理-新建', 'divide_manage_create', 1, 121, 1, now(), now());
+INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(123, '分流管理-分流器管理-修改', 'divide_manage_update', 1, 121, 1, now(), now());
+INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(124, '分流管理-分流器管理-详情', 'divide_manage_detail', 1, 121, 1, now(), now());
+INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(125, '分流管理-分流器管理-生效/失效', 'divide_manage_valid', 1, 121, 1, now(), now());
 
-INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(62, '策略管理', 'strategy_data_manage', 1, 0, 1, now(), now());
-INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(63, '策略管理-策略集管理', 'strategy_manage', 1, 62, 1, now(), now());
-INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(64, '策略管理-策略集管理-新建', 'strategy_manage_create', 1, 63, 1, now(), now());
-INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(65, '策略管理-策略集管理-修改', 'strategy_manage_update', 1, 63, 1, now(), now());
-INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(66, '策略管理-策略集管理-详情', 'strategy_manage_detail', 1, 63, 1, now(), now());
-INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(67, '策略管理-策略集管理-生效/失效', 'strategy_manage_valid', 1, 63, 1, now(), now());
+INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(140, '策略管理', 'strategy_data_manage', 1, 0, 1, now(), now());
+INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(141, '策略管理-策略集管理', 'strategy_manage', 1, 140, 1, now(), now());
+INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(142, '策略管理-策略集管理-新建', 'strategy_manage_create', 1, 141, 1, now(), now());
+INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(143, '策略管理-策略集管理-修改', 'strategy_manage_update', 1, 141, 1, now(), now());
+INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(144, '策略管理-策略集管理-详情', 'strategy_manage_detail', 1, 141, 1, now(), now());
+INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(145, '策略管理-策略集管理-生效/失效', 'strategy_manage_valid', 1, 141, 1, now(), now());
 
-INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(68, '发布管理', 'deploy_data_manage', 1, 0, 1, now(), now());
-INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(69, '发布管理-部署上线管理', 'deploy_manage', 1, 68, 1, now(), now());
-INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(70, '发布管理-部署上线管理-发布', 'deploy_manage_deploy', 1, 69, 1, now(), now());
-INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(71, '发布管理-部署上线管理-DIFF', 'deploy_manage_diff', 1, 69, 1, now(), now());
-INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(72, '发布管理-部署上线管理-回滚', 'deploy_manage_rollback', 1, 69, 1, now(), now());
+INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(160, '发布管理', 'deploy_data_manage', 1, 0, 1, now(), now());
+INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(161, '发布管理-部署上线管理', 'deploy_manage', 1, 160, 1, now(), now());
+INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(162, '发布管理-部署上线管理-发布', 'deploy_manage_deploy', 1, 161, 1, now(), now());
+INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(163, '发布管理-部署上线管理-DIFF', 'deploy_manage_diff', 1, 161, 1, now(), now());
+INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(164, '发布管理-部署上线管理-回滚', 'deploy_manage_rollback', 1, 161, 1, now(), now());
 
 CREATE TABLE `user_operate` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
@@ -313,6 +321,38 @@ CREATE TABLE `product_custom` (
   `update_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COMMENT='产品自定义表';
+
+CREATE TABLE `product_dynamic_limit` (
+  `id` int(11) NOT NULL AUTO_INCREMENT COMMENT '自增主键',
+  `product_no` varchar(32) NOT NULL COMMENT '策略集编码',
+  `start_limit_type` varchar(16) NOT NULL COMMENT '起始额度值类型 fixed/dataSource',
+  `start_limit` varchar(16) NOT NULL COMMENT '起始额度值',
+  `end_limit_type` varchar(16) NOT NULL COMMENT '截止额度值类型 fixed/dataSource',
+  `end_limit` varchar(16) NOT NULL COMMENT '截止额度值',
+  `limit_step_type` varchar(16) NOT NULL COMMENT '额度步进值类型 fixed/dataSource',
+  `limit_step` varchar(16) NOT NULL COMMENT '额度步进值',
+  `version` int(11) NOT NULL COMMENT '版本',
+  `is_delete` tinyint(1) NOT NULL COMMENT '是否删除',
+  `create_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `update_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 COMMENT='产品动态额度表';
+
+CREATE TABLE `product_dynamic_period` (
+  `id` int(11) NOT NULL AUTO_INCREMENT COMMENT '自增主键',
+  `product_no` varchar(32) NOT NULL COMMENT '策略集编码',
+  `start_period_type` varchar(16) NOT NULL COMMENT '起始账期值类型 fixed/dataSource',
+  `start_period` varchar(16) NOT NULL COMMENT '起始账期值',
+  `end_period_type` varchar(16) NOT NULL COMMENT '截止账期值类型 fixed/dataSource',
+  `end_period` varchar(16) NOT NULL COMMENT '截止账期值',
+  `period_step_type` varchar(16) NOT NULL COMMENT '账期步进值类型 fixed/dataSource',
+  `period_step` varchar(16) NOT NULL COMMENT '账期步进值',
+  `version` int(11) NOT NULL COMMENT '版本',
+  `is_delete` tinyint(1) NOT NULL COMMENT '是否删除',
+  `create_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `update_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 COMMENT='产品动态账期表';
 
 CREATE TABLE `strategy` (
   `id` int(11) NOT NULL AUTO_INCREMENT COMMENT '自增主键',

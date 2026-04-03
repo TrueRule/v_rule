@@ -1,0 +1,20 @@
+package com.vgbhfive.v_rule.service;
+
+import com.vgbhfive.v_rule.dto.ResponseContent;
+import com.vgbhfive.v_rule.dto.product.ProductQueryParam;
+import com.vgbhfive.v_rule.entity.ProductDynamicLimitEntity;
+import com.vgbhfive.v_rule.entity.ProductDynamicPeriodEntity;
+
+/**
+ * @Author vgbhfive
+ * @Date 2026/3/31 20:10
+ */
+public interface ProductDynamicPeriodService {
+
+    ResponseContent queryList(ProductQueryParam param);
+
+    ResponseContent create(ProductDynamicPeriodEntity productDynamicPeriodEntity, boolean isUpdate);
+
+    ResponseContent update(ProductDynamicPeriodEntity productDynamicPeriodEntity);
+
+}

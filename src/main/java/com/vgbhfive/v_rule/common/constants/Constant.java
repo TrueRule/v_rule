@@ -34,8 +34,21 @@ public interface Constant {
 
     String NO_ED = "ED";
 
+    /**
+     * 动态额度
+     */
+    String NO_DED = "DED";
+
     String NO_ZQ = "ZQ";
 
+    /**
+     * 动态账期
+     */
+    String NO_DZQ = "DZQ";
+
+    /**
+     * 自定义
+     */
     String NO_ZD = "ZD";
 
     String NO_CLJ = "CLJ";

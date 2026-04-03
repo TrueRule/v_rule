@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.vgbhfive.v_rule.mapper.ProductDynamicLimitMapper">
+
+    <select id="queryList" resultType="com.vgbhfive.v_rule.dto.product.ProductDynamicLimitListDto">
+        SELECT
+            p.id, p.line_no, p.product_name, p.product_no, p.type, p.remark, p.version, p.deploy_at, p.is_valid, p.create_at,
+            pdl.start_limit_type, pdl.start_limit, pdl.end_limit_type, pdl.end_limit, pdl.limit_step_type, pdl.limit_step
+        FROM product p
+        LEFT JOIN product_dynamic_limit pdl ON p.product_no = pdl.product_no
+        <trim prefix="WHERE" prefixOverrides="AND">
+            <if test="param.lineNo != null and param.lineNo != ''">
+                p.line_no = #{param.lineNo}
+            </if>
+            <if test="param.type != null and param.type != ''">
+                AND p.type = #{param.type}
+            </if>
+            <if test="param.productName != null and param.productName != ''">
+                AND p.product_name like CONCAT(#{param.productName}, '%')
+            </if>
+            <if test="param.productNo != null and param.productNo != ''">
+                AND p.product_no = #{param.productNo}
+            </if>
+            <if test="param.isValid != null">
+                AND p.is_valid = #{param.isValid}
+            </if>
+            <if test="param.lineNoList != null">
+                AND line_no IN
+                <foreach collection="param.lineNoList" open="(" close=")" separator="," item="no">
+                    #{no}
+                </foreach>
+            </if>
+            AND p.is_delete = 0 AND pdl.is_delete = 0
+        </trim>
+        LIMIT #{start}, #{limit}
+    </select>
+
+    <select id="queryTotalCount" resultType="java.lang.Integer">
+        SELECT COUNT(*)
+        FROM product p
+        LEFT JOIN product_dynamic_limit pdl ON p.product_no = pdl.product_no
+        <trim prefix="WHERE" prefixOverrides="AND">
+            <if test="param.lineNo != null and param.lineNo != ''">
+                p.line_no = #{param.lineNo}
+            </if>
+            <if test="param.type != null and param.type != ''">
+                AND p.type = #{param.type}
+            </if>
+            <if test="param.productName != null and param.productName != ''">
+                AND p.product_name like CONCAT(#{param.productName}, '%')
+            </if>
+            <if test="param.productNo != null and param.productNo != ''">
+                AND p.product_no = #{param.productNo}
+            </if>
+            <if test="param.isValid != null">
+                AND p.is_valid = #{param.isValid}
+            </if>
+            <if test="param.lineNoList != null">
+                AND line_no IN
+                <foreach collection="param.lineNoList" open="(" close=")" separator="," item="no">
+                    #{no}
+                </foreach>
+            </if>
+            AND p.is_delete = 0 AND pdl.is_delete = 0
+        </trim>
+    </select>
+
+</mapper>
