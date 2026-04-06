@@ -1,6 +1,7 @@
 package com.vgbhfive.v_rule.entity;
 
 import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.vgbhfive.v_rule.common.enums.FieldType;
@@ -73,5 +74,8 @@ public class DataSourceEntity {
     private Date createAt;
 
     private Date updateAt;
+
+    @TableField(exist = false)
+    private DataSourceFunctionEntity dataSourceFunction;
 
 }

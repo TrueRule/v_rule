@@ -179,6 +179,18 @@ CREATE TABLE `data_source` (
   KEY `data_source_no` (`data_source_no`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COMMENT='数据源表';
 
+CREATE TABLE `data_source_function` (
+  `id` int(11) NOT NULL AUTO_INCREMENT COMMENT '自增主键',
+  `data_source_no` varchar(32) NOT NULL COMMENT '数据源编码',
+  `type` varchar(32) NOT NULL COMMENT '字段类型',
+  `func` varchar(32) NOT NULL COMMENT '函数',
+  `params` varchar(32) NOT NULL COMMENT '参数',
+  `trial` varchar(32) NOT NULL COMMENT '试算',
+  `is_delete` tinyint(1) NOT NULL COMMENT '是否删除',
+  PRIMARY KEY (`id`),
+  KEY `data_source_no` (`data_source_no`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 COMMENT='数据源函数表';
+
 CREATE TABLE `data_category` (
   `id` int(11) NOT NULL AUTO_INCREMENT COMMENT '自增主键',
   `line_no` varchar(32) NOT NULL COMMENT '业务线编码',

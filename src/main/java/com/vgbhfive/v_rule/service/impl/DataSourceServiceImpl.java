@@ -14,8 +14,9 @@ import com.vgbhfive.v_rule.dto.datasource.DataSourceQueryParam;
 import com.vgbhfive.v_rule.dto.deploy.DetailCompareResult;
 import com.vgbhfive.v_rule.dto.deploy.SceneStruct;
 import com.vgbhfive.v_rule.dto.deploy.VersionDiffDetail;
-import com.vgbhfive.v_rule.entity.DataCategoryDetailEntity;
 import com.vgbhfive.v_rule.entity.DataSourceEntity;
+import com.vgbhfive.v_rule.entity.DataSourceFunctionEntity;
+import com.vgbhfive.v_rule.mapper.DataSourceFunctionMapper;
 import com.vgbhfive.v_rule.mapper.DataSourceMapper;
 import com.vgbhfive.v_rule.service.DataSourceService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -33,6 +34,8 @@ public class DataSourceServiceImpl implements DataSourceService {
 
     @Autowired
     private DataSourceMapper dataSourceMapper;
+    @Autowired
+    private DataSourceFunctionMapper dataSourceFunctionMapper;
     @Resource
     private NoGenerateUtil noGenerateUtil;
 
@@ -66,6 +69,12 @@ public class DataSourceServiceImpl implements DataSourceService {
         dataSourceEntity.setId(null);
         dataSourceEntity.setIsDelete(0);
         dataSourceEntity.setUpdateAt(now);
+
+        DataSourceFunctionEntity dataSourceFunctionEntity = buildDataSourceFunctionEntity(dataSourceEntity);
+        int insertFunc = dataSourceFunctionMapper.insert(dataSourceFunctionEntity);
+        if (insertFunc < 0) {
+            throw new DataBaseException("创建数据源失败");
+        }
         int insert = dataSourceMapper.insert(dataSourceEntity);
         if (insert < 1) {
             throw new DataBaseException("创建数据源失败");
@@ -75,6 +84,13 @@ public class DataSourceServiceImpl implements DataSourceService {
 
     @Override
     public ResponseContent update(DataSourceEntity dataSourceEntity) {
+        DataSourceFunctionEntity oldDataSourceFunctionEntity = new DataSourceFunctionEntity();
+        oldDataSourceFunctionEntity.setIsDelete(1);
+        int updateFunc = dataSourceFunctionMapper.update(oldDataSourceFunctionEntity,
+                new UpdateWrapper<DataSourceFunctionEntity>().eq("data_source_no", dataSourceEntity.getDataSourceNo()).eq("is_delete", 0));
+        if (updateFunc < 0) {
+            throw new DataBaseException("更新数据源失败");
+        }
         DataSourceEntity oldDataSourceEntity = new DataSourceEntity();
         oldDataSourceEntity.setIsDelete(1);
         oldDataSourceEntity.setUpdateAt(new Date());
@@ -84,6 +100,13 @@ public class DataSourceServiceImpl implements DataSourceService {
             throw new DataBaseException("更新数据源失败");
         }
         return this.create(dataSourceEntity, true);
+    }
+
+    private DataSourceFunctionEntity buildDataSourceFunctionEntity(DataSourceEntity dataSourceEntity) {
+        DataSourceFunctionEntity functionEntity = new DataSourceFunctionEntity();
+        functionEntity.setDataSourceNo(dataSourceEntity.getDataSourceNo());
+        functionEntity.setIsDelete(0);
+        return functionEntity;
     }
 
     @Override
