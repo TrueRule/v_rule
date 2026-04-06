@@ -7,7 +7,6 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -59,6 +58,12 @@ public class EnumController {
     @Permission
     public ResponseContent<List<Map<String, Object>>> ruleType() {
         return ResponseContent.success(RuleType.allInstance());
+    }
+
+    @GetMapping("/ruleDemotionStrategyType")
+    @Permission
+    public ResponseContent<List<Map<String, Object>>> ruleDemotionStrategyType() {
+        return ResponseContent.success(RuleDemotionStrategyType.allInstance());
     }
 
     @GetMapping("/productType")

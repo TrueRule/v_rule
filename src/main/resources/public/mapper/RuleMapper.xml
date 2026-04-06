@@ -4,7 +4,7 @@
 
     <select id="queryList" resultType="com.vgbhfive.v_rule.dto.rule.RuleListDto">
         SELECT
-            id, line_no, rule_name, rule_no, data_source_no, cond, threshold, threshold_type, result, version, deploy_at, is_valid, create_at
+            id, line_no, rule_name, rule_no, data_source_no, cond, threshold, threshold_type, result, demotion_strategy, version, deploy_at, is_valid, create_at
         FROM rule
         <trim prefix="WHERE" prefixOverrides="AND">
             <if test="param.lineNo != null and param.lineNo != ''">
@@ -64,7 +64,7 @@
     </select>
 
     <select id="queryRuleByRuleNos" resultType="com.vgbhfive.v_rule.dto.deploy.SceneStruct$Rule">
-        SELECT rule_no as no, rule_name as name, data_source_no, cond, threshold, threshold_type, result, version, is_valid
+        SELECT rule_no as no, rule_name as name, data_source_no, cond, threshold, threshold_type, result, version, demotion_strategy
         FROM rule
         WHERE rule_no IN
         <foreach collection="ruleNos" item="no" open="(" separator="," close=")">

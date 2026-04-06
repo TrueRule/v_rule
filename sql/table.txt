@@ -221,6 +221,7 @@ CREATE TABLE `rule` (
   `threshold` varchar(256) NOT NULL COMMENT '阈值',
   `threshold_type` varchar(256) NOT NULL COMMENT '阈值类型 fixed-固定值/datasource-数据源',
   `result` varchar(16) NOT NULL COMMENT '结果',
+  `demotion_strategy` tinyint(4) NOT NULL DEFAULT '1' COMMENT '子规则降级策略 1-不处理/2-忽略异常通过/3-忽略异常拒绝',
   `version` int(11) NOT NULL COMMENT '版本',
   `deploy_at` timestamp NULL DEFAULT NULL COMMENT '部署时间',
   `is_valid` tinyint(1) NOT NULL COMMENT '是否有效',

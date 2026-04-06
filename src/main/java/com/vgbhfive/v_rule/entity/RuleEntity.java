@@ -74,6 +74,12 @@ public class RuleEntity {
     private Integer version;
 
     /**
+     * 异常降级策略
+     * @see com.vgbhfive.v_rule.common.enums.RuleDemotionStrategyType
+     */
+    private Integer demotionStrategy;
+
+    /**
      * 部署时间
      */
     private Date deployAt;
