@@ -5,6 +5,7 @@ import com.vgbhfive.v_rule.common.enums.*;
 import com.vgbhfive.v_rule.dto.ResponseContent;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
@@ -22,6 +23,12 @@ public class EnumController {
     @Permission
     public ResponseContent<List<Map<String, Object>>> fieldType() {
         return ResponseContent.success(FieldType.allInstance());
+    }
+
+    @GetMapping("/fieldFuncType")
+    @Permission
+    public ResponseContent<List<Map<String, Object>>> fieldFuncType(@RequestParam("type") String type) {
+        return ResponseContent.success(FieldFuncType.allInstance(FieldType.getInstance(type)));
     }
 
     @GetMapping("/valueType")

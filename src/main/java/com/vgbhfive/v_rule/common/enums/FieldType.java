@@ -41,4 +41,13 @@ public enum FieldType {
         return values;
     }
 
+    public static FieldType getInstance(String type) {
+        for (FieldType value : FieldType.values()) {
+            if (value.getType().equals(type)) {
+                return value;
+            }
+        }
+        return null;
+    }
+
 }

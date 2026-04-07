@@ -71,13 +71,14 @@ INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid,
 INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(41, '数据管理-数据源管理', 'data_source_manage', 1, 40, 1, now(), now());
 INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(42, '数据管理-数据源管理-新建', 'data_source_manage_create', 2, 41, 1, now(), now());
 INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(43, '数据管理-数据源管理-修改', 'data_source_manage_update', 2, 41, 1, now(), now());
-INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(44, '数据管理-数据源管理-生效/失效', 'data_source_manage_valid', 2, 41, 1, now(), now());
-INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(45, '数据管理-数据源分类管理', 'data_category_manage', 1, 40, 1, now(), now());
-INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(46, '数据管理-数据源分类管理-新建', 'data_category_manage_create', 2, 45, 1, now(), now());
-INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(47, '数据管理-数据源分类管理-修改', 'data_category_manage_update', 2, 45, 1, now(), now());
-INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(48, '数据管理-数据源分类管理-详情', 'data_category_manage_detail', 2, 45, 1, now(), now());
-INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(49, '数据管理-数据源分类管理-生效/失效', 'data_category_manage_valid', 2, 45, 1, now(), now());
-INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(40, '数据管理-数据源分类管理-试算', 'data_category_manage_trial', 2, 45, 1, now(), now());
+INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(44, '数据管理-数据源管理-详情', 'data_source_manage_detail', 2, 41, 1, now(), now());
+INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(45, '数据管理-数据源管理-生效/失效', 'data_source_manage_valid', 2, 41, 1, now(), now());
+INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(46, '数据管理-数据源分类管理', 'data_category_manage', 1, 40, 1, now(), now());
+INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(47, '数据管理-数据源分类管理-新建', 'data_category_manage_create', 2, 46, 1, now(), now());
+INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(48, '数据管理-数据源分类管理-修改', 'data_category_manage_update', 2, 46, 1, now(), now());
+INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(49, '数据管理-数据源分类管理-详情', 'data_category_manage_detail', 2, 46, 1, now(), now());
+INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(50, '数据管理-数据源分类管理-生效/失效', 'data_category_manage_valid', 2, 46, 1, now(), now());
+INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(51, '数据管理-数据源分类管理-试算', 'data_category_manage_trial', 2, 46, 1, now(), now());
 
 INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(60, '规则管理', 'rule_data_manage', 1, 0, 1, now(), now());
 INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(61, '规则管理-规则管理', 'rule_manage', 1, 60, 1, now(), now());

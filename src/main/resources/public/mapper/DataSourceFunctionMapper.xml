@@ -2,4 +2,10 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.vgbhfive.v_rule.mapper.DataSourceFunctionMapper">
 
+    <select id="selectByDataSourceNo" resultType="com.vgbhfive.v_rule.entity.DataSourceFunctionEntity">
+        SELECT *
+        FROM data_source_function
+        WHERE data_source_no = #{dataSourceNo} AND is_delete = 0
+    </select>
+
 </mapper>

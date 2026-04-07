@@ -3,6 +3,7 @@ package com.vgbhfive.v_rule.mapper;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.vgbhfive.v_rule.entity.DataSourceFunctionEntity;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
 
 /**
  * @projectName: v_rule
@@ -11,4 +12,7 @@ import org.apache.ibatis.annotations.Mapper;
  */
 @Mapper
 public interface DataSourceFunctionMapper extends BaseMapper<DataSourceFunctionEntity> {
+
+    DataSourceFunctionEntity selectByDataSourceNo(@Param("dataSourceNo") String dataSourceNo);
+
 }

@@ -70,10 +70,12 @@ public class DataSourceServiceImpl implements DataSourceService {
         dataSourceEntity.setIsDelete(0);
         dataSourceEntity.setUpdateAt(now);
 
-        DataSourceFunctionEntity dataSourceFunctionEntity = buildDataSourceFunctionEntity(dataSourceEntity);
-        int insertFunc = dataSourceFunctionMapper.insert(dataSourceFunctionEntity);
-        if (insertFunc < 0) {
-            throw new DataBaseException("创建数据源失败");
+        if (Objects.nonNull(dataSourceEntity.getDataSourceFunction())) {
+            DataSourceFunctionEntity dataSourceFunctionEntity = buildDataSourceFunctionEntity(dataSourceEntity);
+            int insertFunc = dataSourceFunctionMapper.insert(dataSourceFunctionEntity);
+            if (insertFunc < 0) {
+                throw new DataBaseException("创建数据源失败");
+            }
         }
         int insert = dataSourceMapper.insert(dataSourceEntity);
         if (insert < 1) {
@@ -86,11 +88,8 @@ public class DataSourceServiceImpl implements DataSourceService {
     public ResponseContent update(DataSourceEntity dataSourceEntity) {
         DataSourceFunctionEntity oldDataSourceFunctionEntity = new DataSourceFunctionEntity();
         oldDataSourceFunctionEntity.setIsDelete(1);
-        int updateFunc = dataSourceFunctionMapper.update(oldDataSourceFunctionEntity,
+        dataSourceFunctionMapper.update(oldDataSourceFunctionEntity,
                 new UpdateWrapper<DataSourceFunctionEntity>().eq("data_source_no", dataSourceEntity.getDataSourceNo()).eq("is_delete", 0));
-        if (updateFunc < 0) {
-            throw new DataBaseException("更新数据源失败");
-        }
         DataSourceEntity oldDataSourceEntity = new DataSourceEntity();
         oldDataSourceEntity.setIsDelete(1);
         oldDataSourceEntity.setUpdateAt(new Date());
@@ -103,10 +102,17 @@ public class DataSourceServiceImpl implements DataSourceService {
     }
 
     private DataSourceFunctionEntity buildDataSourceFunctionEntity(DataSourceEntity dataSourceEntity) {
-        DataSourceFunctionEntity functionEntity = new DataSourceFunctionEntity();
+        DataSourceFunctionEntity functionEntity = dataSourceEntity.getDataSourceFunction();
         functionEntity.setDataSourceNo(dataSourceEntity.getDataSourceNo());
         functionEntity.setIsDelete(0);
         return functionEntity;
+    }
+
+    @Override
+    public ResponseContent info(Integer id) {
+        DataSourceEntity entity = dataSourceMapper.selectById(id);
+        entity.setDataSourceFunction(dataSourceFunctionMapper.selectByDataSourceNo(entity.getDataSourceNo()));
+        return ResponseContent.success(entity);
     }
 
     @Override

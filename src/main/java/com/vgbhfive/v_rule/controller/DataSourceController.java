@@ -48,6 +48,13 @@ public class DataSourceController {
         return dataSourceService.update(dataSourceEntity);
     }
 
+    @PostMapping("/detail/{id}")
+    @Log
+    @Permission(sign = "data_source_manage_detail", checkPermission = true, type = PermissionType.BUTTON)
+    public ResponseContent info(@PathVariable("id") Integer id) {
+        return dataSourceService.info(id);
+    }
+
     @PostMapping("/valid")
     @Log
     @Permission(sign = "data_source_manage_valid", checkPermission = true, type = PermissionType.BUTTON)
