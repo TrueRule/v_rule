@@ -8,6 +8,7 @@ import com.vgbhfive.v_rule.common.enums.PermissionType;
 import com.vgbhfive.v_rule.dto.ResponseContent;
 import com.vgbhfive.v_rule.dto.datasource.DataSourceQueryParam;
 import com.vgbhfive.v_rule.entity.DataSourceEntity;
+import com.vgbhfive.v_rule.entity.DataSourceFunctionEntity;
 import com.vgbhfive.v_rule.service.DataSourceService;
 import org.springframework.web.bind.annotation.*;
 
@@ -60,6 +61,13 @@ public class DataSourceController {
     @Permission(sign = "data_source_manage_valid", checkPermission = true, type = PermissionType.BUTTON)
     public ResponseContent valid(@RequestBody DataSourceEntity dataSourceEntity) {
         return dataSourceService.updateValid(dataSourceEntity.getId(), dataSourceEntity.getIsValid());
+    }
+
+    @PostMapping("/trial")
+    @Log
+    @Permission(sign = "data_source_manage_trial", checkPermission = true, type = PermissionType.BUTTON)
+    public ResponseContent trial(@RequestBody DataSourceFunctionEntity dataSourceFunctionEntity) {
+        return ResponseContent.success();
     }
 
     @PostMapping("/dropdown/list")
