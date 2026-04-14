@@ -19,6 +19,7 @@ public enum CategoryType {
     LOCAL(1, "请求", "local", 0),
     PYTHON(2, "Python", "python", 1),
     HTTP(3, "HTTP", "http", 2),
+    SCORECARD(4, "评分卡", "scoreCard", 3),
     ;
 
     private Integer id;

@@ -17,9 +17,11 @@ import com.vgbhfive.v_rule.dto.datacategory.DataCategoryQueryParam;
 import com.vgbhfive.v_rule.dto.deploy.DetailCompareResult;
 import com.vgbhfive.v_rule.dto.deploy.SceneStruct;
 import com.vgbhfive.v_rule.dto.deploy.VersionDiffDetail;
+import com.vgbhfive.v_rule.entity.DataCategoryDetailCalcEntity;
 import com.vgbhfive.v_rule.entity.DataCategoryDetailEntity;
 import com.vgbhfive.v_rule.entity.DataCategoryEntity;
 import com.vgbhfive.v_rule.entity.LineEntity;
+import com.vgbhfive.v_rule.mapper.DataCategoryDetailCalcMapper;
 import com.vgbhfive.v_rule.mapper.DataCategoryDetailMapper;
 import com.vgbhfive.v_rule.mapper.DataCategoryMapper;
 import com.vgbhfive.v_rule.mapper.LineMapper;
@@ -42,6 +44,8 @@ public class DataCategoryServiceImpl implements DataCategoryService {
     private DataCategoryMapper dataCategoryMapper;
     @Autowired
     private DataCategoryDetailMapper dataCategoryDetailMapper;
+    @Autowired
+    private DataCategoryDetailCalcMapper dataCategoryDetailCalcMapper;
     @Resource
     private NoGenerateUtil noGenerateUtil;
     @Autowired
@@ -83,6 +87,11 @@ public class DataCategoryServiceImpl implements DataCategoryService {
         dataCategoryEntity.setIsDelete(0);
         dataCategoryEntity.setUpdateAt(now);
 
+        buildDetailCaleEntityList(dataCategoryEntity.getDetailCalcList(), dataCategoryEntity);
+        int insertDetailCalc = dataCategoryDetailCalcMapper.batchInsertDetails(dataCategoryEntity.getDetailCalcList());
+        if (insertDetailCalc != dataCategoryEntity.getDetailCalcList().size()) {
+            throw new DataBaseException("创建数据源分类失败");
+        }
         buildDetailEntityList(dataCategoryEntity.getDetailList(), dataCategoryEntity);
         int insertDetail = dataCategoryDetailMapper.batchInsertDetails(dataCategoryEntity.getDetailList());
         if (insertDetail != dataCategoryEntity.getDetailList().size()) {
@@ -101,7 +110,18 @@ public class DataCategoryServiceImpl implements DataCategoryService {
             detail.setDataCategoryNo(dataCategoryEntity.getDataCategoryNo());
             detail.setVersion(dataCategoryEntity.getVersion());
             detail.setIsDelete(0);
-            detail.setCreateAt(now);
+            detail.setCreateAt(dataCategoryEntity.getCreateAt());
+            detail.setUpdateAt(now);
+        });
+    }
+
+    private void buildDetailCaleEntityList(List<DataCategoryDetailCalcEntity> detailCalcEntityList, DataCategoryEntity dataCategoryEntity) {
+        Date now = new Date();
+        detailCalcEntityList.forEach(detail -> {
+            detail.setDataCategoryNo(dataCategoryEntity.getDataCategoryNo());
+            detail.setVersion(dataCategoryEntity.getVersion());
+            detail.setIsDelete(0);
+            detail.setCreateAt(dataCategoryEntity.getCreateAt());
             detail.setUpdateAt(now);
         });
     }
@@ -109,6 +129,14 @@ public class DataCategoryServiceImpl implements DataCategoryService {
     @Override
     public ResponseContent update(DataCategoryEntity dataCategoryEntity) {
         Date now = new Date();
+        DataCategoryDetailCalcEntity oldDataCategoryDetailCalcEntity = new DataCategoryDetailCalcEntity();
+        oldDataCategoryDetailCalcEntity.setIsDelete(0);
+        oldDataCategoryDetailCalcEntity.setUpdateAt(now);
+        int updateDetailCalc = dataCategoryDetailCalcMapper.update(oldDataCategoryDetailCalcEntity, new UpdateWrapper<DataCategoryDetailCalcEntity>().
+                eq("data_category_no", dataCategoryEntity.getDataCategoryNo()).eq("is_delete", 0));
+        if (updateDetailCalc < 1) {
+            throw new DataBaseException("更新数据源分类失败");
+        }
         DataCategoryDetailEntity oldDataCategoryDetailEntity = new DataCategoryDetailEntity();
         oldDataCategoryDetailEntity.setIsDelete(1);
         oldDataCategoryDetailEntity.setUpdateAt(now);

@@ -71,9 +71,9 @@ public class DataSourceServiceImpl implements DataSourceService {
         dataSourceEntity.setUpdateAt(now);
 
         if (Objects.nonNull(dataSourceEntity.getDataSourceFunction())) {
-            DataSourceFunctionEntity dataSourceFunctionEntity = buildDataSourceFunctionEntity(dataSourceEntity);
-            int insertFunc = dataSourceFunctionMapper.insert(dataSourceFunctionEntity);
-            if (insertFunc < 0) {
+            buildDataSourceFunctionEntity(dataSourceEntity);
+            int insertFunc = dataSourceFunctionMapper.insert(dataSourceEntity.getDataSourceFunction());
+            if (insertFunc < 1) {
                 throw new DataBaseException("创建数据源失败");
             }
         }
@@ -101,15 +101,13 @@ public class DataSourceServiceImpl implements DataSourceService {
         return this.create(dataSourceEntity, true);
     }
 
-    private DataSourceFunctionEntity buildDataSourceFunctionEntity(DataSourceEntity dataSourceEntity) {
-        DataSourceFunctionEntity functionEntity = dataSourceEntity.getDataSourceFunction();
-        functionEntity.setDataSourceNo(dataSourceEntity.getDataSourceNo());
-        functionEntity.setIsDelete(0);
-        return functionEntity;
+    private void buildDataSourceFunctionEntity(DataSourceEntity dataSourceEntity) {
+        dataSourceEntity.getDataSourceFunction().setDataSourceNo(dataSourceEntity.getDataSourceNo());
+        dataSourceEntity.getDataSourceFunction().setIsDelete(0);
     }
 
     @Override
-    public ResponseContent info(Integer id) {
+    public ResponseContent detail(Integer id) {
         DataSourceEntity entity = dataSourceMapper.selectById(id);
         entity.setDataSourceFunction(dataSourceFunctionMapper.selectByDataSourceNo(entity.getDataSourceNo()));
         return ResponseContent.success(entity);

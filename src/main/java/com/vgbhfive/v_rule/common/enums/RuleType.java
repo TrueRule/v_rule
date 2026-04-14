@@ -17,7 +17,8 @@ import java.util.Map;
 public enum RuleType {
 
     RULE(1, "规则", "rule"),
-    RULE_SET(2, "规则集", "rule_set");
+    RULE_SET(2, "规则集", "rule_set"),
+    RULE_TREE(3, "规则树", "rule_tree");
 
     private Integer id;
 

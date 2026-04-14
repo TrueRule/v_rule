@@ -55,6 +55,12 @@ public class EnumController {
         return ResponseContent.success(ConditionType.allRuleSetInstance());
     }
 
+    @GetMapping("/conditionType/dataCategory")
+    @Permission
+    public ResponseContent<List<Map<String, Object>>> conditionTypeDataCategory() {
+        return ResponseContent.success(ConditionType.allDataCategoryInstance());
+    }
+
     @GetMapping("/combineType")
     @Permission
     public ResponseContent<List<Map<String, Object>>> combineType() {

@@ -90,6 +90,11 @@ INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid,
 INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(66, '规则管理-规则集管理-新建', 'rule_set_manage_create', 2, 65, 1, now(), now());
 INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(67, '规则管理-规则集管理-修改', 'rule_set_manage_update', 2, 65, 1, now(), now());
 INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(68, '规则管理-规则集管理-生效/失效', 'rule_set_manage_valid', 2, 65, 1, now(), now());
+INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(69, '规则管理-规则树管理', 'rule_tree_manage', 1, 60, 1, now(), now());
+INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(70, '规则管理-规则树管理-新建', 'rule_tree_manage_create', 2, 69, 1, now(), now());
+INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(71, '规则管理-规则树管理-修改', 'rule_tree_manage_update', 2, 69, 1, now(), now());
+INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(72, '规则管理-规则树管理-生效/失效', 'rule_tree_manage_valid', 2, 69, 1, now(), now());
+INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(73, '规则管理-规则树管理-详情', 'rule_tree_manage_detail', 2, 69, 1, now(), now());
 
 INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(80, '产品管理', 'product_manage', 1, 0, 1, now(), now());
 INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(81, '产品管理-利率管理', 'product_interest_manage', 1, 80, 1, now(), now());
@@ -225,6 +230,22 @@ CREATE TABLE `data_category_detail` (
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COMMENT='数据源分类详情表';
 
+CREATE TABLE `data_category_detail_calc` (
+  `id` int(11) NOT NULL AUTO_INCREMENT COMMENT '自增主键',
+  `data_category_no` varchar(32) NOT NULL COMMENT '数据源分类编码',
+  `value_type` varchar(16) NOT NULL COMMENT '值类型 fixed-固定值/datasource-数据源',
+  `value` varchar(512) NOT NULL COMMENT '值',
+  `cond` varchar(32) NOT NULL COMMENT '条件',
+  `threshold` varchar(256) NOT NULL COMMENT '阈值',
+  `res` varchar(256) NOT NULL COMMENT '结果',
+  `priority` int(11) NOT NULL COMMENT '优先级',
+  `version` int(11) NOT NULL COMMENT '版本',
+  `is_delete` tinyint(1) NOT NULL COMMENT '是否删除',
+  `create_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `update_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 COMMENT='数据源分类详情计算表';
+
 CREATE TABLE `rule` (
   `id` int(11) NOT NULL AUTO_INCREMENT COMMENT '自增主键',
   `line_no` varchar(32) NOT NULL COMMENT '业务线编码',
@@ -268,6 +289,39 @@ CREATE TABLE `rule_set` (
   PRIMARY KEY (`id`),
   KEY `rule_set_no` (`rule_set_no`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COMMENT='规则集表';
+
+CREATE TABLE `rule_tree` (
+  `id` int(11) NOT NULL AUTO_INCREMENT COMMENT '自增主键',
+  `line_no` varchar(32) NOT NULL COMMENT '业务线编码',
+  `rule_tree_name` varchar(32) NOT NULL COMMENT '规则树名称',
+  `rule_tree_no` varchar(32) NOT NULL COMMENT '规则树编码',
+  `cond` varchar(32) NOT NULL COMMENT '条件',
+  `threshold` varchar(16) NOT NULL COMMENT '阈值',
+  `result` varchar(16) NOT NULL COMMENT '结果',
+  `version` int(11) NOT NULL COMMENT '版本',
+  `deploy_at` timestamp NULL DEFAULT NULL COMMENT '部署时间',
+  `is_valid` tinyint(1) NOT NULL COMMENT '是否有效',
+  `is_delete` tinyint(1) NOT NULL COMMENT '是否删除',
+  `create_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `update_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `rule_tree_no` (`rule_tree_no`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 COMMENT='规则树表';
+
+CREATE TABLE `rule_tree_detail` (
+  `id` int(11) NOT NULL AUTO_INCREMENT COMMENT '自增主键',
+  `rule_tree_no` varchar(32) NOT NULL COMMENT '规则集编码',
+  `index` int(11) NOT NULL COMMENT '排序index',
+  `pre_index` int(11) NOT NULL COMMENT '上一级排序index',
+  `node_type` int(11) NOT NULL COMMENT '节点类型 0-运算/1-规则',
+  `combine` varchar(32) NOT NULL COMMENT '运算条件',
+  `rule_type` varchar(16) NOT NULL COMMENT '规则类型 rule-规则/rule_set-规则集/rule_tree-规则树',
+  `rule_no` varchar(32) NOT NULL COMMENT '规则编码',
+  `is_delete` tinyint(1) NOT NULL COMMENT '是否删除',
+  `create_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `update_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 COMMENT='规则树详情表';
 
 CREATE TABLE `product` (
   `id` int(11) NOT NULL AUTO_INCREMENT COMMENT '自增主键',

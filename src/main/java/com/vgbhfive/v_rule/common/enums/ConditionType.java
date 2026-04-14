@@ -64,4 +64,17 @@ public enum ConditionType {
         return values;
     }
 
+    public static List<Map<String, Object>> allDataCategoryInstance() {
+        List<Map<String, Object>> values = new ArrayList<>();
+        for (ConditionType value : Arrays.asList(ConditionType.LESS, ConditionType.LESS_EQUAL,
+                ConditionType.EQUAL, ConditionType.NOT_EQUAL, ConditionType.GREAT, ConditionType.GREAT_EQUAL)) {
+            Map<String, Object> tmp = new HashMap<>();
+            tmp.put("id", value.getId());
+            tmp.put("name", value.getName());
+            tmp.put("value", value.getValue());
+            values.add(tmp);
+        }
+        return values;
+    }
+
 }

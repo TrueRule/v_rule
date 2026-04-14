@@ -30,6 +30,8 @@ public interface Constant {
 
     String NO_GZJ = "GZJ";
 
+    String NO_GZS = "GZS";
+
     String NO_LL = "LL";
 
     String NO_ED = "ED";

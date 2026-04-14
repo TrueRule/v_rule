@@ -22,6 +22,7 @@ public enum ElementTypes {
     PRODUCT_DYNAMIC_PERIOD("productDynamicPeriod"),
     PRODUCT_CUSTOM("productCustom"),
     RULE_SET("ruleSet"),
+    RULE_TREE("ruleTree"),
     RULE("rule"),
     DATA_CATEGORY("dataCategory"),
     DATA_SOURCE("dataSource"),

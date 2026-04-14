@@ -7,10 +7,12 @@ import com.vgbhfive.v_rule.common.enums.ElementTypes;
 import com.vgbhfive.v_rule.common.enums.PermissionType;
 import com.vgbhfive.v_rule.dto.ResponseContent;
 import com.vgbhfive.v_rule.dto.ruleSet.RuleSetQueryParam;
-import com.vgbhfive.v_rule.entity.RuleEntity;
 import com.vgbhfive.v_rule.entity.RuleSetEntity;
 import com.vgbhfive.v_rule.service.RuleSetService;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
 import javax.validation.Valid;
@@ -52,8 +54,8 @@ public class RuleSetController {
     @PostMapping("/valid")
     @Log
     @Permission(sign = "rule_set_manage_valid", checkPermission = true, type = PermissionType.BUTTON)
-    public ResponseContent valid(@RequestBody RuleEntity ruleEntity) {
-        return ruleSetService.updateValid(ruleEntity.getId(), ruleEntity.getIsValid());
+    public ResponseContent valid(@RequestBody RuleSetEntity ruleSetEntity) {
+        return ruleSetService.updateValid(ruleSetEntity.getId(), ruleSetEntity.getIsValid());
     }
 
     @PostMapping("/dropdown/list")

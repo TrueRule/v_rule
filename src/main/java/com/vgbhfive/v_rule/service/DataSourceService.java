@@ -21,7 +21,7 @@ public interface DataSourceService {
 
     ResponseContent update(DataSourceEntity dataSourceEntity);
 
-    ResponseContent info(Integer id);
+    ResponseContent detail(Integer id);
 
     ResponseContent updateValid(Integer id, Integer status);
 

@@ -8,7 +8,6 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.ToString;
-import net.minidev.json.annotate.JsonIgnore;
 
 import javax.validation.constraints.NotBlank;
 import java.util.Date;
@@ -81,5 +80,8 @@ public class DataCategoryEntity {
 
     @TableField(exist = false)
     private List<DataCategoryDetailEntity> detailList;
+
+    @TableField(exist = false)
+    private List<DataCategoryDetailCalcEntity> detailCalcList;
 
 }

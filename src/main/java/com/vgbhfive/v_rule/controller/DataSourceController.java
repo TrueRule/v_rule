@@ -53,7 +53,7 @@ public class DataSourceController {
     @Log
     @Permission(sign = "data_source_manage_detail", checkPermission = true, type = PermissionType.BUTTON)
     public ResponseContent info(@PathVariable("id") Integer id) {
-        return dataSourceService.info(id);
+        return dataSourceService.detail(id);
     }
 
     @PostMapping("/valid")

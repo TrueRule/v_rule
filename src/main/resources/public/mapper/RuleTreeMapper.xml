@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.vgbhfive.v_rule.mapper.RuleTreeMapper">
+
+    <resultMap id="queryDetailById" type="com.vgbhfive.v_rule.entity.RuleTreeEntity">
+        <id property="id" column="id"/>
+        <result property="lineNo" column="line_no"/>
+        <result property="ruleTreeName" column="rule_tree_name"/>
+        <result property="ruleTreeNo" column="rule_tree_no"/>
+        <result property="cond" column="cond"/>
+        <result property="threshold" column="threshold"/>
+        <result property="result" column="result"/>
+        <result property="version" column="versuon"/>
+        <result property="isValid" column="is_valid"/>
+        <result property="isDelete" column="is_delete"/>
+        <result property="version" column="version"/>
+        <result property="createAt" column="create_at"/>
+        <collection property="detailEntityList" javaType="List" ofType="com.vgbhfive.v_rule.entity.RuleTreeDetailEntity">
+            <result property="ruleTreeNo" column="rule_tree_no"/>
+            <result property="index" column="index"/>
+            <result property="preIndex" column="pre_index"/>
+            <result property="nodeType" column="node_type"/>
+            <result property="combine" column="combine"/>
+            <result property="ruleType" column="rule_type"/>
+            <result property="ruleNo" column="rule_no"/>
+        </collection>
+    </resultMap>
+
+    <select id="queryList" resultType="com.vgbhfive.v_rule.dto.ruleTree.RuleTreeListDto">
+        SELECT
+            id, line_no, rule_tree_name, rule_tree_no, cond, threshold, result, version, deploy_at, is_valid, create_at
+        FROM rule_tree
+        <trim prefix="WHERE" prefixOverrides="AND">
+            <if test="param.lineNo != null and param.lineNo != ''">
+                line_no = #{param.lineNo}
+            </if>
+            <if test="param.ruleTreeName != null and param.ruleTreeName != ''">
+                AND rule_tree_name like CONCAT(#{param.ruleTreeName}, '%')
+            </if>
+            <if test="param.ruleTreeNo != null and param.ruleTreeNo != ''">
+                AND rule_tree_no = #{param.ruleTreeNo}
+            </if>
+            <if test="param.isValid != null">
+                AND is_valid = #{param.isValid}
+            </if>
+            <if test="param.lineNoList != null">
+                AND line_no IN
+                <foreach collection="param.lineNoList" open="(" close=")" separator="," item="no">
+                    #{no}
+                </foreach>
+            </if>
+            AND is_delete = 0
+        </trim>
+        ORDER BY create_at DESC
+        LIMIT #{start}, #{limit}
+    </select>
+
+    <select id="queryTotalCount" resultType="java.lang.Integer">
+        SELECT COUNT(*)
+        FROM rule_tree
+        <trim prefix="WHERE" prefixOverrides="AND">
+            <if test="param.lineNo != null and param.lineNo != ''">
+                line_no = #{param.lineNo}
+            </if>
+            <if test="param.ruleTreeName != null and param.ruleTreeName != ''">
+                AND rule_tree_name like CONCAT(#{param.ruleTreeName}, '%')
+            </if>
+            <if test="param.ruleTreeNo != null and param.ruleTreeNo != ''">
+                AND rule_tree_no = #{param.ruleTreeNo}
+            </if>
+            <if test="param.isValid != null">
+                AND is_valid = #{param.isValid}
+            </if>
+            <if test="param.lineNoList != null">
+                AND line_no IN
+                <foreach collection="param.lineNoList" open="(" close=")" separator="," item="no">
+                    #{no}
+                </foreach>
+            </if>
+            AND is_delete = 0
+        </trim>
+    </select>
+
+    <select id="queryDetailById" resultMap="queryDetailById">
+        SELECT rt.*, rtd.index, rtd.pre_index, rtd.node_type, rtd.combine, rtd.rule_type, rtd.rule_no
+        FROM rule_tree rt
+        LEFT JOIN rule_tree_detail rtd ON rt.rule_tree_no = rtd.rule_tree_no
+        WHERE rt.id = #{id} AND rt.is_delete = 0
+    </select>
+
+    <select id="selectDropdownList" resultType="com.vgbhfive.v_rule.dto.DropdownList">
+        SELECT rule_tree_no as value, rule_tree_name as `key`
+        FROM rule_tree
+        <trim prefix="WHERE" prefixOverrides="AND">
+            <if test="lineNo != null and lineNo != ''">
+                line_no = #{lineNo}
+            </if>
+            <if test="list != null">
+                AND line_no IN
+                <foreach collection="list" open="(" close=")" separator="," item="no">
+                    #{no}
+                </foreach>
+            </if>
+            AND is_valid = 1 AND is_delete = 0
+        </trim>
+    </select>
+
+</mapper>
