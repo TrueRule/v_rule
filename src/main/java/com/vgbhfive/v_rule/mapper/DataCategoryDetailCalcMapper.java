@@ -19,4 +19,6 @@ public interface DataCategoryDetailCalcMapper extends BaseMapper<DataCategoryDet
 
     List<SceneStruct.DataCategoryCalcDetail> queryCalcListByDataCategoryNo(@Param("no") String no);
 
+    List<DataCategoryDetailCalcEntity> selectListByDataCategoryNo(@Param("dataCategoryNo") String dataCategoryNo);
+
 }

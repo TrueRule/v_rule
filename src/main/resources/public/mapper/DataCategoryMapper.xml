@@ -21,14 +21,6 @@
             <result property="value" column="value"/>
             <result property="trialValue" column="trial_value"/>
         </collection>
-        <collection property="detailCalcList" javaType="List" ofType="com.vgbhfive.v_rule.entity.DataCategoryDetailCalcEntity">
-            <result property="valueType" column="value_type"/>
-            <result property="value" column="value"/>
-            <result property="cond" column="cond"/>
-            <result property="threshold" column="threshold"/>
-            <result property="res" column="res"/>
-            <result property="priority" column="priority"/>
-        </collection>
     </resultMap>
 
     <select id="queryList" resultType="com.vgbhfive.v_rule.dto.datacategory.DataCategoryListDto">
@@ -87,11 +79,10 @@
     </select>
 
     <select id="queryDetailById" resultMap="queryDetailById">
-        SELECT d.*, dd.key, dd.value_type, dd.value, dd.trial_value, ddc.value_type, ddc.value, ddc.cond, ddc.threshold, ddc.res, ddc.priority
+        SELECT d.*, dd.key, dd.value_type, dd.value, dd.trial_value
         FROM data_category d
         LEFT JOIN data_category_detail dd ON d.data_category_no = dd.data_category_no
-        LEFT JOIN data_category_detail_calc ddc ON d.data_category_no = ddc.data_category_no
-        WHERE d.id = #{id} AND d.is_delete = 0 AND dd.is_delete = 0 AND ddc.is_delete = 0
+        WHERE d.id = #{id} AND d.is_delete = 0 AND dd.is_delete = 0
     </select>
 
     <select id="queryDataCategoryByDataCategoryNos" resultType="com.vgbhfive.v_rule.dto.deploy.SceneStruct$DataCategory">

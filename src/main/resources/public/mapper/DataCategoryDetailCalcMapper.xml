@@ -3,16 +3,18 @@
 <mapper namespace="com.vgbhfive.v_rule.mapper.DataCategoryDetailCalcMapper">
 
     <insert id="batchInsertDetails" parameterType="java.util.List">
-        INSERT INTO data_category_detail
-        (data_category_no, `key`, value_type, value, trial_value, version, is_delete, create_at, update_at)
+        INSERT INTO data_category_detail_calc
+        (data_category_no, value_type, value, cond, threshold, res, priority, version, is_delete, create_at, update_at)
         VALUES
         <foreach collection="list" item="item" separator=",">
             (
             #{item.dataCategoryNo},
-            #{item.key},
             #{item.valueType},
             #{item.value},
-            #{item.trialValue},
+            #{item.cond},
+            #{item.threshold},
+            #{item.res},
+            #{item.priority},
             #{item.version},
             #{item.isDelete},
             #{item.createAt},
@@ -25,6 +27,12 @@
         SELECT data_category_no, value_type, `value`, cond, threshold, res
         FROM data_category_detail_calc
         WHERE data_category_no = #{no} AND is_delete = 0
+    </select>
+
+    <select id="selectListByDataCategoryNo" resultType="com.vgbhfive.v_rule.entity.DataCategoryDetailCalcEntity">
+        SELECT value, value_type, cond, threshold, res, priority
+        FROM data_category_detail_calc
+        WHERE data_category_no = #{dataCategoryNo} AND is_delete = 0
     </select>
 
 </mapper>

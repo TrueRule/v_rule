@@ -174,7 +174,9 @@ public class DataCategoryServiceImpl implements DataCategoryService {
 
     @Override
     public ResponseContent detail(Integer id) {
-        return ResponseContent.success(dataCategoryMapper.queryDetailById(id));
+        DataCategoryEntity entity = dataCategoryMapper.queryDetailById(id);
+        entity.setDetailCalcList(dataCategoryDetailCalcMapper.selectListByDataCategoryNo(entity.getDataCategoryNo()));
+        return ResponseContent.success(entity);
     }
 
     @Override
