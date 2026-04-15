@@ -35,6 +35,7 @@ public class SceneStruct {
         private List<String> productNoList; // 产品
         private List<String> ruleNoList; // 规则
         private List<String> ruleSetNoList; // 规则集
+        private List<String> ruleTreeNoList; // 规则集
         private List<String> dataSourceNoList; // 数据源
         private List<String> dataCategoryNoList; // 数据分类
     }
@@ -53,7 +54,9 @@ public class SceneStruct {
         private List<String> productNoList; // 产品
         private List<String> productInterestNoList; // 利率
         private List<String> productPeriodNoList; // 账期
+        private List<String> productDynamicPeriodNoList; // 动态账期
         private List<String> productLimitNoList; // 额度
+        private List<String> productDynamicLimitNoList; // 动态额度
         private List<String> productCustomNoList; // 自定义
     }
 
@@ -89,6 +92,7 @@ public class SceneStruct {
         private String model; // 运行模式
         private List<String> ruleNoList; // 规则
         private List<String> ruleSetNoList; // 规则集
+        private List<String> ruleTreeNoList; // 规则树
         private List<StrategyDetail> strategyDetailList;
         private List<String> productNoList; // 产品
     }
@@ -129,10 +133,18 @@ public class SceneStruct {
      * 账期产品
      */
     @Data
-    public static class ProductPeriod  extends Product {
+    public static class ProductPeriod extends Product {
         private String valueType;
         private String value;
         private String periodType;
+    }
+
+    /**
+     * 动态账期产品
+     */
+    @Data
+    public static class DynamicProductPeriod extends Product {
+
     }
 
     /**
@@ -142,6 +154,14 @@ public class SceneStruct {
     public static class ProductLimit extends Product {
         private String valueType;
         private String value;
+    }
+
+    /**
+     * 动态额度产品
+     */
+    @Data
+    public static class DynamicProductLimit extends Product {
+
     }
 
     /**
@@ -192,6 +212,29 @@ public class SceneStruct {
     }
 
     /**
+     * 规则树
+     */
+    @Data
+    public static class RuleTree {
+        private String no;
+        private String name;
+        private String cond;
+        private String threshold;
+        private String result;
+        private List<RuleTreeDetail> detailList;
+    }
+
+    @Data
+    public static class RuleTreeDetail {
+        private Integer index;
+        private Integer preIndex;
+        private Integer nodeType;
+        private String combine;
+        private String ruleType;
+        private String ruleNo;
+    }
+
+    /**
      * 数据源
      */
     @Data
@@ -205,7 +248,7 @@ public class SceneStruct {
     }
 
     /**
-     * 数据分类
+     * 数据源分类
      */
     @Data
     public static class DataCategory {
@@ -215,7 +258,8 @@ public class SceneStruct {
         private String sourceType;
         private Integer categoryType;
         private Integer priority;
-        private List<DataCategoryDetail> detailList;
+        private List<DataCategoryDetail> detailList; // 依赖数据源
+        private List<DataCategoryCalcDetail> calcDetailList; // 依赖数据源计算详情
     }
 
     @Data
@@ -224,6 +268,16 @@ public class SceneStruct {
         private String key;
         private String valueType;
         private String value;
+    }
+
+    @Data
+    public static class DataCategoryCalcDetail {
+        private String dataCategoryNo;
+        private String valueType;
+        private String value;
+        private String cond;
+        private String threshold;
+        private String res;
     }
 
 }

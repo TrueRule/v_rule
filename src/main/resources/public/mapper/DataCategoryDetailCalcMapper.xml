@@ -21,4 +21,10 @@
         </foreach>
     </insert>
 
+    <select id="queryCalcListByDataCategoryNo" resultType="com.vgbhfive.v_rule.dto.deploy.SceneStruct$DataCategoryCalcDetail">
+        SELECT data_category_no, value_type, `value`, cond, threshold, res
+        FROM data_category_detail_calc
+        WHERE data_category_no = #{no} AND is_delete = 0
+    </select>
+
 </mapper>

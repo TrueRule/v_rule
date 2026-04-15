@@ -8,10 +8,9 @@ import com.vgbhfive.v_rule.common.utils.NoGenerateUtil;
 import com.vgbhfive.v_rule.common.utils.RequestHolder;
 import com.vgbhfive.v_rule.dto.PageResponse;
 import com.vgbhfive.v_rule.dto.ResponseContent;
-import com.vgbhfive.v_rule.dto.product.ProductDynamicLimitListDto;
+import com.vgbhfive.v_rule.dto.deploy.SceneStruct;
 import com.vgbhfive.v_rule.dto.product.ProductDynamicPeriodListDto;
 import com.vgbhfive.v_rule.dto.product.ProductQueryParam;
-import com.vgbhfive.v_rule.entity.ProductDynamicLimitEntity;
 import com.vgbhfive.v_rule.entity.ProductDynamicPeriodEntity;
 import com.vgbhfive.v_rule.entity.ProductEntity;
 import com.vgbhfive.v_rule.mapper.ProductDynamicPeriodMapper;
@@ -21,10 +20,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
-import java.util.Objects;
+import java.util.*;
 
 /**
  * @Author vgbhfive
@@ -117,6 +113,16 @@ public class ProductDynamicPeriodServiceImpl implements ProductDynamicPeriodServ
         entity.setCreateAt(productDynamicPeriodEntity.getCreateAt());
         entity.setUpdateAt(new Date());
         return entity;
+    }
+
+    /**
+     * TODO 动态账期产品
+     * @param productNos
+     * @return
+     */
+    @Override
+    public List<SceneStruct.DynamicProductPeriod> queryDynamicPeriodByProductNos(Set<String> productNos) {
+        return Collections.emptyList();
     }
 
 }

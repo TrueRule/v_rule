@@ -60,11 +60,17 @@ public class DeployServiceImpl implements DeployService {
     @Resource
     private ProductPeriodService productPeriodService;
     @Resource
+    private ProductDynamicPeriodService productDynamicPeriodService;
+    @Resource
     private ProductLimitService productLimitService;
+    @Resource
+    private ProductDynamicLimitService productDynamicLimitService;
     @Resource
     private ProductCustomService productCustomService;
     @Resource
     private ProductService productService;
+    @Resource
+    private RuleTreeService ruleTreeService;
     @Resource
     private RuleSetService ruleSetService;
     @Resource
@@ -276,6 +282,7 @@ public class DeployServiceImpl implements DeployService {
         Set<String> productNoSet = new HashSet<>();
         Set<String> ruleNoSet = new HashSet<>(32);
         Set<String> ruleSetNoSet = new HashSet<>(32);
+        Set<String> ruleTreeNoSet = new HashSet<>(32);
         Set<String> dataSourceNoSet = new HashSet<>(32);
         Set<String> dataCategoryNoSet = new HashSet<>(32);
 
@@ -303,7 +310,9 @@ public class DeployServiceImpl implements DeployService {
         List<SceneStruct.Strategy> riskStrategyList = strategyService.queryStrategyByStrategyNos(riskStrategyNoSet, "risk");
         List<SceneStruct.ProductInterest> interestList = productInterestService.queryInterestByProductNos(productNoSet);
         List<SceneStruct.ProductPeriod> periodList = productPeriodService.queryPeriodByProductNos(productNoSet);
+        List<SceneStruct.DynamicProductPeriod> dynamicPeriodList = productDynamicPeriodService.queryDynamicPeriodByProductNos(productNoSet);
         List<SceneStruct.ProductLimit> limitList = productLimitService.queryLimitByProductNos(productNoSet);
+        List<SceneStruct.DynamicProductLimit> dynamicLimitList = productDynamicLimitService.queryDynamicLimitByProductNos(productNoSet);
         List<SceneStruct.ProductCustom> customList = productCustomService.queryCustomByProductNos(productNoSet);
 
         List<SceneStruct.Strategy> strategyList = new ArrayList<>();
@@ -312,11 +321,15 @@ public class DeployServiceImpl implements DeployService {
         strategyList.forEach(strategy -> {
             ruleNoSet.addAll(strategy.getRuleNoList());
             ruleSetNoSet.addAll(strategy.getRuleSetNoList());
+            ruleTreeNoSet.addAll(strategy.getRuleTreeNoList());
         });
 
+        List<SceneStruct.RuleTree> ruleTreeList = ruleTreeService.queryRuleTreeByRuleTreeNos(ruleTreeNoSet);
+        // TODO 递归查询所有规则树下的规则树、规则集、规则
         List<SceneStruct.RuleSet> ruleSetList = ruleSetService.queryRuleSetByRuleSetNos(ruleSetNoSet);
         this.getRuleSetList(ruleSetList, ruleSetList, ruleNoSet, ruleSetNoSet);
         List<SceneStruct.Rule> ruleList = ruleService.queryRuleByRuleNos(ruleNoSet);
+        scene.setRuleTreeNoList(new ArrayList<>(ruleTreeNoSet));
         scene.setRuleSetNoList(new ArrayList<>(ruleSetNoSet));
         scene.setRuleNoList(new ArrayList<>(ruleNoSet));
 
@@ -360,8 +373,8 @@ public class DeployServiceImpl implements DeployService {
             add(scene);
         }};
 
-        return new SceneParams(lineList, sceneList, divideList, strategyList, interestList, periodList, limitList, customList,
-                ruleSetList, ruleList, dataSourceList, dataCategoryList);
+        return new SceneParams(lineList, sceneList, divideList, strategyList, interestList, periodList, dynamicPeriodList,
+                limitList, dynamicLimitList, customList, ruleTreeList, ruleSetList, ruleList, dataSourceList, dataCategoryList);
     }
 
     /**

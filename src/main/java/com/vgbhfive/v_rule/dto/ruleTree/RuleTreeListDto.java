@@ -13,6 +13,8 @@ public class RuleTreeListDto {
 
     private Integer id;
 
+    private String lineNo;
+
     private String ruleTreeName;
 
     private String ruleTreeNo;
@@ -24,6 +26,8 @@ public class RuleTreeListDto {
     private String result;
 
     private Integer isValid;
+
+    private Date deployAt;
 
     private Date createAt;
 

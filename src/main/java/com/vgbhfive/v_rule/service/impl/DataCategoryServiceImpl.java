@@ -185,6 +185,7 @@ public class DataCategoryServiceImpl implements DataCategoryService {
         List<SceneStruct.DataCategory> dataCategoryList = dataCategoryMapper.queryDataCategoryByDataCategoryNos(dataCategoryNoSet);
         dataCategoryList.forEach(dataCategory -> {
             dataCategory.setDetailList(dataCategoryDetailMapper.queryListByDataCategoryNo(dataCategory.getNo()));
+            dataCategory.setCalcDetailList(dataCategoryDetailCalcMapper.queryCalcListByDataCategoryNo(dataCategory.getNo()));
         });
         return dataCategoryList;
     }

@@ -8,6 +8,7 @@ import com.vgbhfive.v_rule.common.utils.NoGenerateUtil;
 import com.vgbhfive.v_rule.common.utils.RequestHolder;
 import com.vgbhfive.v_rule.dto.PageResponse;
 import com.vgbhfive.v_rule.dto.ResponseContent;
+import com.vgbhfive.v_rule.dto.deploy.SceneStruct;
 import com.vgbhfive.v_rule.dto.ruleTree.RuleTreeListDto;
 import com.vgbhfive.v_rule.dto.ruleTree.RuleTreeQueryParam;
 import com.vgbhfive.v_rule.entity.RuleTreeDetailEntity;
@@ -19,10 +20,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
-import java.util.Objects;
+import java.util.*;
 
 /**
  * @Author vgbhfive
@@ -136,6 +134,11 @@ public class RuleTreeServiceImpl implements RuleTreeService {
     public ResponseContent dropdownList(RuleTreeQueryParam param) {
         List<String> lineList = (List<String>) RequestHolder.get().get(Constant.LINE_PERMISSION_SET);
         return ResponseContent.success(ruleTreeMapper.selectDropdownList(param.getLineNo(), lineList));
+    }
+
+    @Override
+    public List<SceneStruct.RuleTree> queryRuleTreeByRuleTreeNos(Set<String> ruleTreeNos) {
+        return Collections.emptyList();
     }
 
 }

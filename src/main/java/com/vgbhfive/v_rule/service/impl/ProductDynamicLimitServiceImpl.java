@@ -8,12 +8,11 @@ import com.vgbhfive.v_rule.common.utils.NoGenerateUtil;
 import com.vgbhfive.v_rule.common.utils.RequestHolder;
 import com.vgbhfive.v_rule.dto.PageResponse;
 import com.vgbhfive.v_rule.dto.ResponseContent;
+import com.vgbhfive.v_rule.dto.deploy.SceneStruct;
 import com.vgbhfive.v_rule.dto.product.ProductDynamicLimitListDto;
-import com.vgbhfive.v_rule.dto.product.ProductLimitListDto;
 import com.vgbhfive.v_rule.dto.product.ProductQueryParam;
 import com.vgbhfive.v_rule.entity.ProductDynamicLimitEntity;
 import com.vgbhfive.v_rule.entity.ProductEntity;
-import com.vgbhfive.v_rule.entity.ProductLimitEntity;
 import com.vgbhfive.v_rule.mapper.ProductDynamicLimitMapper;
 import com.vgbhfive.v_rule.mapper.ProductMapper;
 import com.vgbhfive.v_rule.service.ProductDynamicLimitService;
@@ -21,11 +20,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
-import java.util.Objects;
-import java.util.zip.DataFormatException;
+import java.util.*;
 
 /**
  * @Author vgbhfive
@@ -118,6 +113,16 @@ public class ProductDynamicLimitServiceImpl implements ProductDynamicLimitServic
         entity.setCreateAt(productDynamicLimitEntity.getCreateAt());
         entity.setUpdateAt(new Date());
         return entity;
+    }
+
+    /**
+     * TODO 动态额度产品
+     * @param productNos
+     * @return
+     */
+    @Override
+    public List<SceneStruct.DynamicProductLimit> queryDynamicLimitByProductNos(Set<String> productNos) {
+        return Collections.emptyList();
     }
 
 }

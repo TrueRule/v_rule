@@ -148,6 +148,7 @@ public class StrategyServiceImpl implements StrategyService {
             strategy.setType(type);
             strategy.setRuleNoList(strategyMapper.queryStrategyDetailRuleNoByStrategyNo(strategy.getNo(), RuleType.RULE.getKey()));
             strategy.setRuleSetNoList(strategyMapper.queryStrategyDetailRuleNoByStrategyNo(strategy.getNo(), RuleType.RULE_SET.getKey()));
+            strategy.setRuleTreeNoList(strategyMapper.queryStrategyDetailRuleNoByStrategyNo(strategy.getNo(), RuleType.RULE_TREE.getKey()));
             strategy.setStrategyDetailList(strategyRuleDetailMapper.queryStrategyDetailByStrategyNo(strategy.getNo()));
         });
         return strategyList;

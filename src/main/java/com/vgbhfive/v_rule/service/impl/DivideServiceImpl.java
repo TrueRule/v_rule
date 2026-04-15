@@ -2,6 +2,7 @@ package com.vgbhfive.v_rule.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.vgbhfive.v_rule.common.constants.Constant;
+import com.vgbhfive.v_rule.common.enums.ProductType;
 import com.vgbhfive.v_rule.common.exception.DataBaseException;
 import com.vgbhfive.v_rule.common.exception.ParamException;
 import com.vgbhfive.v_rule.common.utils.CompareUtil;
@@ -144,17 +145,23 @@ public class DivideServiceImpl implements DivideService {
         List<SceneStruct.Divide> divideList = divideMapper.queryDivideBySceneNo(sceneNo);
         divideList.forEach(divide -> {
             List<String> allProductNoList = new ArrayList<>();
-            List<String> interestNoList = divideProductMapper.queryProductNoListByDivideNo(divide.getNo(), "interest");
-            List<String> periodNoList = divideProductMapper.queryProductNoListByDivideNo(divide.getNo(), "period");
-            List<String> limitNoList = divideProductMapper.queryProductNoListByDivideNo(divide.getNo(), "limit");
-            List<String> customNoList = divideProductMapper.queryProductNoListByDivideNo(divide.getNo(), "custom");
+            List<String> interestNoList = divideProductMapper.queryProductNoListByDivideNo(divide.getNo(), ProductType.INTEREST.getType());
+            List<String> periodNoList = divideProductMapper.queryProductNoListByDivideNo(divide.getNo(), ProductType.PERIOD.getType());
+            List<String> dynamicPeriodNoList = divideProductMapper.queryProductNoListByDivideNo(divide.getNo(), ProductType.DYNAMIC_PERIOD.getType());
+            List<String> limitNoList = divideProductMapper.queryProductNoListByDivideNo(divide.getNo(), ProductType.LIMIT.getType());
+            List<String> dynamicLimitNoList = divideProductMapper.queryProductNoListByDivideNo(divide.getNo(), ProductType.DYNAMIC_LIMIT.getType());
+            List<String> customNoList = divideProductMapper.queryProductNoListByDivideNo(divide.getNo(), ProductType.CUSTOM.getType());
             divide.setProductInterestNoList(interestNoList);
             divide.setProductPeriodNoList(periodNoList);
+            divide.setProductDynamicPeriodNoList(dynamicPeriodNoList);
             divide.setProductLimitNoList(limitNoList);
+            divide.setProductDynamicLimitNoList(dynamicLimitNoList);
             divide.setProductCustomNoList(customNoList);
             allProductNoList.addAll(interestNoList);
             allProductNoList.addAll(periodNoList);
+            allProductNoList.addAll(dynamicPeriodNoList);
             allProductNoList.addAll(limitNoList);
+            allProductNoList.addAll(dynamicLimitNoList);
             allProductNoList.addAll(customNoList);
             divide.setProductNoList(allProductNoList);
         });

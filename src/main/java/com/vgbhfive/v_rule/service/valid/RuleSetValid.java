@@ -4,7 +4,6 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.vgbhfive.v_rule.common.aop.Valid;
 import com.vgbhfive.v_rule.common.enums.ElementTypes;
 import com.vgbhfive.v_rule.common.exception.ParamException;
-import com.vgbhfive.v_rule.entity.RuleEntity;
 import com.vgbhfive.v_rule.entity.RuleSetEntity;
 import com.vgbhfive.v_rule.mapper.RuleSetMapper;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -41,7 +40,7 @@ public class RuleSetValid implements ValidService<RuleSetEntity> {
             }
         }
 
-        // 循环依赖
+        // 循环依赖 TODO
         if (isUpdate && (ruleSetEntity.getRuleSetNo().equals(ruleSetEntity.getFirstNo()) ||
                 ruleSetEntity.getRuleSetNo().equals(ruleSetEntity.getSecondNo()))) {
             throw new ParamException("不允许循环依赖:" + (ruleSetEntity.getRuleSetNo().equals(ruleSetEntity.getFirstNo()) ? ruleSetEntity.getFirstNo() : ruleSetEntity.getSecondNo()));

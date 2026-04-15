@@ -1,8 +1,12 @@
 package com.vgbhfive.v_rule.service;
 
 import com.vgbhfive.v_rule.dto.ResponseContent;
+import com.vgbhfive.v_rule.dto.deploy.SceneStruct;
 import com.vgbhfive.v_rule.dto.ruleTree.RuleTreeQueryParam;
 import com.vgbhfive.v_rule.entity.RuleTreeEntity;
+
+import java.util.List;
+import java.util.Set;
 
 /**
  * @Author vgbhfive
@@ -21,5 +25,7 @@ public interface RuleTreeService {
     ResponseContent detail(Integer id);
 
     ResponseContent dropdownList(RuleTreeQueryParam param);
+
+    List<SceneStruct.RuleTree> queryRuleTreeByRuleTreeNos(Set<String> ruleTreeNos);
 
 }
