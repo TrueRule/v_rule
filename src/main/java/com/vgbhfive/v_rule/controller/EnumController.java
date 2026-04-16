@@ -43,6 +43,12 @@ public class EnumController {
         return ResponseContent.success(CategoryType.allInstance());
     }
 
+    @GetMapping("/categoryScoringType")
+    @Permission
+    public ResponseContent<List<Map<String, Object>>> categoryScoringType() {
+        return ResponseContent.success(CategoryScoreCardScoringType.allInstance());
+    }
+
     @GetMapping("/conditionType")
     @Permission
     public ResponseContent<List<Map<String, Object>>> conditionType() {
