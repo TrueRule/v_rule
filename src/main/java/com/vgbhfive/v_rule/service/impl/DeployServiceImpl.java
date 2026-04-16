@@ -196,10 +196,13 @@ public class DeployServiceImpl implements DeployService {
         deployVersionDiff.setStrategy(strategyService.queryDeployDiff(sceneParams.getStrategyList(), lastSceneParams.getStrategyList()));
         deployVersionDiff.setInterest(productInterestService.queryDeployDiff(sceneParams.getInterestList(), lastSceneParams.getInterestList()));
         deployVersionDiff.setPeriod(productPeriodService.queryDeployDiff(sceneParams.getPeriodList(), lastSceneParams.getPeriodList()));
+        deployVersionDiff.setDynamicPeriod(productDynamicPeriodService.queryDeployDiff(sceneParams.getDynamicPeriodList(), lastSceneParams.getDynamicPeriodList()));
         deployVersionDiff.setLimit(productLimitService.queryDeployDiff(sceneParams.getLimitList(), lastSceneParams.getLimitList()));
+        deployVersionDiff.setDynamicLimit(productDynamicLimitService.queryDeployDiff(sceneParams.getDynamicLimitList(), lastSceneParams.getDynamicLimitList()));
         deployVersionDiff.setCustom(productCustomService.queryDeployDiff(sceneParams.getCustomList(), lastSceneParams.getCustomList()));
         deployVersionDiff.setRule(ruleService.queryDeployDiff(sceneParams.getRuleList(), lastSceneParams.getRuleList()));
         deployVersionDiff.setRuleSet(ruleSetService.queryDeployDiff(sceneParams.getRuleSetList(), lastSceneParams.getRuleSetList()));
+        deployVersionDiff.setRuleTree(ruleTreeService.queryDeployDiff(sceneParams.getRuleTreeList(), lastSceneParams.getRuleTreeList()));
         deployVersionDiff.setDataSource(dataSourceService.queryDeployDiff(sceneParams.getDataSourceList(), lastSceneParams.getDataSourceList()));
         deployVersionDiff.setDataCategory(dataCategoryService.queryDeployDiff(sceneParams.getDataCategoryList(), lastSceneParams.getDataCategoryList()));
 
@@ -295,6 +298,8 @@ public class DeployServiceImpl implements DeployService {
         List<SceneStruct.Line> lineList = new ArrayList<SceneStruct.Line>() {{
             add(line);
         }};
+
+        // 分流器
         List<SceneStruct.Divide> divideList = divideService.queryDivideBySceneNo(sceneNo);
         divideList.forEach(divide -> {
             divideNoList.add(divide.getNo());
@@ -310,11 +315,12 @@ public class DeployServiceImpl implements DeployService {
         List<SceneStruct.Strategy> riskStrategyList = strategyService.queryStrategyByStrategyNos(riskStrategyNoSet, "risk");
         List<SceneStruct.ProductInterest> interestList = productInterestService.queryInterestByProductNos(productNoSet);
         List<SceneStruct.ProductPeriod> periodList = productPeriodService.queryPeriodByProductNos(productNoSet);
-        List<SceneStruct.DynamicProductPeriod> dynamicPeriodList = productDynamicPeriodService.queryDynamicPeriodByProductNos(productNoSet);
+        List<SceneStruct.ProductDynamicPeriod> dynamicPeriodList = productDynamicPeriodService.queryDynamicPeriodByProductNos(productNoSet);
         List<SceneStruct.ProductLimit> limitList = productLimitService.queryLimitByProductNos(productNoSet);
-        List<SceneStruct.DynamicProductLimit> dynamicLimitList = productDynamicLimitService.queryDynamicLimitByProductNos(productNoSet);
+        List<SceneStruct.ProductDynamicLimit> dynamicLimitList = productDynamicLimitService.queryDynamicLimitByProductNos(productNoSet);
         List<SceneStruct.ProductCustom> customList = productCustomService.queryCustomByProductNos(productNoSet);
 
+        // 策略集
         List<SceneStruct.Strategy> strategyList = new ArrayList<>();
         strategyList.addAll(accessStrategyList);
         strategyList.addAll(riskStrategyList);
@@ -324,8 +330,9 @@ public class DeployServiceImpl implements DeployService {
             ruleTreeNoSet.addAll(strategy.getRuleTreeNoList());
         });
 
+        // 规则
         List<SceneStruct.RuleTree> ruleTreeList = ruleTreeService.queryRuleTreeByRuleTreeNos(ruleTreeNoSet);
-        // TODO 递归查询所有规则树下的规则树、规则集、规则
+        this.getRuleTreeList(ruleTreeList, ruleTreeList, ruleNoSet, ruleSetNoSet, ruleTreeNoSet);
         List<SceneStruct.RuleSet> ruleSetList = ruleSetService.queryRuleSetByRuleSetNos(ruleSetNoSet);
         this.getRuleSetList(ruleSetList, ruleSetList, ruleNoSet, ruleSetNoSet);
         List<SceneStruct.Rule> ruleList = ruleService.queryRuleByRuleNos(ruleNoSet);
@@ -333,6 +340,7 @@ public class DeployServiceImpl implements DeployService {
         scene.setRuleSetNoList(new ArrayList<>(ruleSetNoSet));
         scene.setRuleNoList(new ArrayList<>(ruleNoSet));
 
+        // 产品
         interestList.forEach(interest -> {
             if (interest.getValueType().equals(ValueType.DATASOURCE.getType())) {
                 dataSourceNoSet.add(interest.getValue());
@@ -343,9 +351,31 @@ public class DeployServiceImpl implements DeployService {
                 dataSourceNoSet.add(period.getValue());
             }
         });
+        dynamicPeriodList.forEach(dynamicPeriod -> {
+            if (dynamicPeriod.getStartPeriodType().equals(ValueType.DATASOURCE.getType())) {
+                dataSourceNoSet.add(dynamicPeriod.getStartPeriod());
+            }
+            if (dynamicPeriod.getEndPeriodType().equals(ValueType.DATASOURCE.getType())) {
+                dataSourceNoSet.add(dynamicPeriod.getEndPeriod());
+            }
+            if (dynamicPeriod.getPeriodStepType().equals(ValueType.DATASOURCE.getType())) {
+                dataSourceNoSet.add(dynamicPeriod.getPeriodStep());
+            }
+        });
         limitList.forEach(limit -> {
             if (limit.getValueType().equals(ValueType.DATASOURCE.getType())) {
                 dataSourceNoSet.add(limit.getValue());
+            }
+        });
+        dynamicLimitList.forEach(dynamicLimit -> {
+            if (dynamicLimit.getStartLimitType().equals(ValueType.DATASOURCE.getType())) {
+                dataSourceNoSet.add(dynamicLimit.getStartLimit());
+            }
+            if (dynamicLimit.getEndLimitType().equals(ValueType.DATASOURCE.getType())) {
+                dataSourceNoSet.add(dynamicLimit.getEndLimit());
+            }
+            if (dynamicLimit.getLimitStepType().equals(ValueType.DATASOURCE.getType())) {
+                dataSourceNoSet.add(dynamicLimit.getLimitStep());
             }
         });
         customList.forEach(custom -> {
@@ -355,6 +385,8 @@ public class DeployServiceImpl implements DeployService {
                 }
             });
         });
+
+        // 数据源
         ruleList.forEach(rule -> {
             dataSourceNoSet.add(rule.getDataSourceNo());
             if (rule.getThresholdType().equals(ValueType.DATASOURCE.getType())) {
@@ -369,6 +401,7 @@ public class DeployServiceImpl implements DeployService {
         List<SceneStruct.DataCategory> dataCategoryList = dataCategoryService.queryDataCategoryByDataCategoryNos(dataCategoryNoSet);
         scene.setDataCategoryNoList(new ArrayList<>(dataCategoryNoSet));
 
+        // 场景
         ArrayList<SceneStruct.Scene> sceneList = new ArrayList<SceneStruct.Scene>() {{
             add(scene);
         }};
@@ -389,6 +422,9 @@ public class DeployServiceImpl implements DeployService {
         if (!params.getRuleSetList().isEmpty()) {
             ruleSetService.updateRuleSetDeployTime(params.getRuleSetList(), now);
         }
+        if (!params.getRuleTreeList().isEmpty()) {
+            ruleTreeService.updateRuleTreeDeployTime(params.getRuleTreeList(), now);
+        }
         List<String> productNos = new ArrayList<>();
         if (!params.getInterestList().isEmpty()) {
             productNos.addAll(params.getInterestList().stream().map(SceneStruct.ProductInterest::getNo).collect(Collectors.toList()));
@@ -396,8 +432,14 @@ public class DeployServiceImpl implements DeployService {
         if (!params.getPeriodList().isEmpty()) {
             productNos.addAll(params.getPeriodList().stream().map(SceneStruct.ProductPeriod::getNo).collect(Collectors.toList()));
         }
+        if (!params.getDynamicPeriodList().isEmpty()) {
+            productNos.addAll(params.getDynamicPeriodList().stream().map(SceneStruct.ProductDynamicPeriod::getEndPeriod).collect(Collectors.toList()));
+        }
         if (!params.getLimitList().isEmpty()) {
             productNos.addAll(params.getLimitList().stream().map(SceneStruct.ProductLimit::getNo).collect(Collectors.toList()));
+        }
+        if (!params.getDynamicLimitList().isEmpty()) {
+            productNos.addAll(params.getDynamicLimitList().stream().map(SceneStruct.ProductDynamicLimit::getNo).collect(Collectors.toList()));
         }
         if (!params.getCustomList().isEmpty()) {
             productNos.addAll(params.getCustomList().stream().map(SceneStruct.ProductCustom::getNo).collect(Collectors.toList()));
@@ -416,7 +458,7 @@ public class DeployServiceImpl implements DeployService {
      * @param params 场景
      * @param lineNo 业务线编码
      * @param field 场景字段
-     *  @return
+     * @return
      */
     @Transactional(propagation = Propagation.SUPPORTS)
     public Map<String, String> buildDeployKv(SceneParams params, String lineNo, String field) {
@@ -442,13 +484,25 @@ public class DeployServiceImpl implements DeployService {
             String key = String.format(corePrefix, lineNo, field, "product", period.getNo());
             kv.put(key, gson.toJson(period));
         });
+        params.getDynamicPeriodList().forEach(dynamicPeriod -> {
+            String key = String.format(corePrefix, lineNo, field, "product", dynamicPeriod.getNo());
+            kv.put(key, gson.toJson(dynamicPeriod));
+        });
         params.getLimitList().forEach(limit -> {
             String key = String.format(corePrefix, lineNo, field, "product", limit.getNo());
             kv.put(key, gson.toJson(limit));
         });
+        params.getDynamicLimitList().forEach(dynamicLimit -> {
+            String key = String.format(corePrefix, lineNo, field, "product", dynamicLimit.getNo());
+            kv.put(key, gson.toJson(dynamicLimit));
+        });
         params.getCustomList().forEach(custom -> {
             String key = String.format(corePrefix, lineNo, field, "product", custom.getNo());
             kv.put(key, gson.toJson(custom));
+        });
+        params.getRuleTreeList().forEach(ruleTree -> {
+            String key = String.format(corePrefix, lineNo, field, "ruleTree", ruleTree.getNo());
+            kv.put(key, gson.toJson(ruleTree));
         });
         params.getRuleSetList().forEach(ruleSet -> {
             String key = String.format(corePrefix, lineNo, field, "ruleSet", ruleSet.getNo());
@@ -504,6 +558,38 @@ public class DeployServiceImpl implements DeployService {
             List<SceneStruct.RuleSet> nextRuleSetList = ruleSetService.queryRuleSetByRuleSetNos(tmpRuleSetNoSet);
             ruleSetList.addAll(nextRuleSetList);
             getRuleSetList(ruleSetList, nextRuleSetList, ruleNoSet, ruleSetNoSet);
+        }
+    }
+
+    /**
+     * 递归查询所有规则树下的规则树、规则集、规则
+     * @param ruleTreeList 汇总所有的ruleTree
+     * @param tmpRuleTreeList 本次查询的ruleTree
+     * @param ruleNoSet 汇总所有的ruleNoSet
+     * @param ruleSetNoSet 汇总所有的ruleSetNoSet
+     * @param ruleTreeNoSet 汇总所有的ruleTreeNoSet
+     */
+    public void getRuleTreeList(List<SceneStruct.RuleTree> ruleTreeList, List<SceneStruct.RuleTree> tmpRuleTreeList,
+                                Set<String> ruleNoSet, Set<String> ruleSetNoSet, Set<String> ruleTreeNoSet) {
+        Set<String> tmpRuleTreeNoSet = new HashSet<>();
+        tmpRuleTreeList.forEach(ruleTree -> {
+            ruleTree.getDetailList().forEach(ruleTreeDetail -> {
+                if (ruleTreeDetail.getRuleType().equals(RuleType.RULE.getKey())) {
+                    ruleNoSet.add(ruleTreeDetail.getRuleNo());
+                }
+                if (ruleTreeDetail.getRuleType().equals(RuleType.RULE_SET.getKey())) {
+                    ruleSetNoSet.add(ruleTreeDetail.getRuleNo());
+                }
+                if (ruleTreeDetail.getRuleType().equals(RuleType.RULE_TREE.getKey())) {
+                    ruleTreeNoSet.add(ruleTreeDetail.getRuleNo());
+                    tmpRuleTreeNoSet.add(ruleTreeDetail.getRuleNo());
+                }
+            });
+        });
+        if (!tmpRuleTreeNoSet.isEmpty()) {
+            List<SceneStruct.RuleTree> nextRuleTreeList = ruleTreeService.queryRuleTreeByRuleTreeNos(tmpRuleTreeNoSet);
+            ruleTreeList.addAll(nextRuleTreeList);
+            getRuleTreeList(ruleTreeList, nextRuleTreeList, ruleNoSet, ruleSetNoSet, ruleTreeNoSet);
         }
     }
 

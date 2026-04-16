@@ -2,6 +2,7 @@ package com.vgbhfive.v_rule.service;
 
 import com.vgbhfive.v_rule.dto.ResponseContent;
 import com.vgbhfive.v_rule.dto.deploy.SceneStruct;
+import com.vgbhfive.v_rule.dto.deploy.VersionDiffDetail;
 import com.vgbhfive.v_rule.dto.product.ProductQueryParam;
 import com.vgbhfive.v_rule.entity.ProductDynamicPeriodEntity;
 
@@ -20,6 +21,8 @@ public interface ProductDynamicPeriodService {
 
     ResponseContent update(ProductDynamicPeriodEntity productDynamicPeriodEntity);
 
-    List<SceneStruct.DynamicProductPeriod> queryDynamicPeriodByProductNos(Set<String> productNos);
+    List<SceneStruct.ProductDynamicPeriod> queryDynamicPeriodByProductNos(Set<String> productNos);
+
+    List<VersionDiffDetail> queryDeployDiff(List<SceneStruct.ProductDynamicPeriod> productDynamicPeriodList, List<SceneStruct.ProductDynamicPeriod> lastProductDynamicPeriodList) throws Exception;
 
 }

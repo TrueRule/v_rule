@@ -2,9 +2,11 @@ package com.vgbhfive.v_rule.service;
 
 import com.vgbhfive.v_rule.dto.ResponseContent;
 import com.vgbhfive.v_rule.dto.deploy.SceneStruct;
+import com.vgbhfive.v_rule.dto.deploy.VersionDiffDetail;
 import com.vgbhfive.v_rule.dto.ruleTree.RuleTreeQueryParam;
 import com.vgbhfive.v_rule.entity.RuleTreeEntity;
 
+import java.util.Date;
 import java.util.List;
 import java.util.Set;
 
@@ -27,5 +29,9 @@ public interface RuleTreeService {
     ResponseContent dropdownList(RuleTreeQueryParam param);
 
     List<SceneStruct.RuleTree> queryRuleTreeByRuleTreeNos(Set<String> ruleTreeNos);
+
+    List<VersionDiffDetail> queryDeployDiff(List<SceneStruct.RuleTree> ruleTreeList, List<SceneStruct.RuleTree> lastRuleTreeList) throws Exception;
+
+    ResponseContent updateRuleTreeDeployTime(List<SceneStruct.RuleTree> ruleTreeList, Date deployTime);
 
 }

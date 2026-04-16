@@ -64,7 +64,7 @@ public class RuleTreeEntity {
     /**
      * 上线部署时间
      */
-    private Date deployTime;
+    private Date deployAt;
 
     private Integer isValid;
 

@@ -4,11 +4,14 @@ import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.vgbhfive.v_rule.common.constants.Constant;
 import com.vgbhfive.v_rule.common.enums.ProductType;
 import com.vgbhfive.v_rule.common.exception.DataBaseException;
+import com.vgbhfive.v_rule.common.utils.CompareUtil;
 import com.vgbhfive.v_rule.common.utils.NoGenerateUtil;
 import com.vgbhfive.v_rule.common.utils.RequestHolder;
 import com.vgbhfive.v_rule.dto.PageResponse;
 import com.vgbhfive.v_rule.dto.ResponseContent;
+import com.vgbhfive.v_rule.dto.deploy.DetailCompareResult;
 import com.vgbhfive.v_rule.dto.deploy.SceneStruct;
+import com.vgbhfive.v_rule.dto.deploy.VersionDiffDetail;
 import com.vgbhfive.v_rule.dto.product.ProductDynamicPeriodListDto;
 import com.vgbhfive.v_rule.dto.product.ProductQueryParam;
 import com.vgbhfive.v_rule.entity.ProductDynamicPeriodEntity;
@@ -115,14 +118,41 @@ public class ProductDynamicPeriodServiceImpl implements ProductDynamicPeriodServ
         return entity;
     }
 
-    /**
-     * TODO 动态账期产品
-     * @param productNos
-     * @return
-     */
     @Override
-    public List<SceneStruct.DynamicProductPeriod> queryDynamicPeriodByProductNos(Set<String> productNos) {
-        return Collections.emptyList();
+    public List<SceneStruct.ProductDynamicPeriod> queryDynamicPeriodByProductNos(Set<String> productNos) {
+        if (productNos.isEmpty()) {
+            return new ArrayList<>();
+        }
+        return productDynamicPeriodMapper.queryDynamicPeriodByProductNos(productNos);
+    }
+
+    @Override
+    public List<VersionDiffDetail> queryDeployDiff(List<SceneStruct.ProductDynamicPeriod> productDynamicPeriodList, List<SceneStruct.ProductDynamicPeriod> lastProductDynamicPeriodList) throws Exception {
+        List<VersionDiffDetail> versionDiffDetailList = new ArrayList<>();
+        Map<String, SceneStruct.ProductDynamicPeriod> lastProductDynamicPeriodMap = new HashMap<>();
+        lastProductDynamicPeriodList.forEach(dynamicProductPeriod -> lastProductDynamicPeriodMap.put(dynamicProductPeriod.getNo(), dynamicProductPeriod));
+
+        List<String> ignoreList = new ArrayList<>();
+        ignoreList.add("version");
+        for (SceneStruct.ProductDynamicPeriod productDynamicPeriod : productDynamicPeriodList) {
+            List<DetailCompareResult> detailCompareResultList;
+            if (lastProductDynamicPeriodMap.containsKey(productDynamicPeriod.getNo())) {
+                SceneStruct.ProductDynamicPeriod lastProductDynamicPeriod = lastProductDynamicPeriodMap.get(productDynamicPeriod.getNo());
+                detailCompareResultList = CompareUtil.compare(lastProductDynamicPeriod, productDynamicPeriod, ignoreList);
+                lastProductDynamicPeriodList.remove(lastProductDynamicPeriod);
+            } else {
+                detailCompareResultList = CompareUtil.compare(null, productDynamicPeriod, null);
+            }
+            if (!detailCompareResultList.isEmpty()) {
+                versionDiffDetailList.add(new VersionDiffDetail(productDynamicPeriod.getNo(), productDynamicPeriod.getName(), detailCompareResultList));
+            }
+        }
+
+        for (SceneStruct.ProductDynamicPeriod lastProductDynamicPeriod : lastProductDynamicPeriodList) {
+            List<DetailCompareResult> detailCompareResultList = CompareUtil.compare(lastProductDynamicPeriod, null, null);
+            versionDiffDetailList.add(new VersionDiffDetail(lastProductDynamicPeriod.getNo(), lastProductDynamicPeriod.getName(), detailCompareResultList));
+        }
+        return versionDiffDetailList;
     }
 
 }

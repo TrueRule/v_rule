@@ -143,8 +143,13 @@ public class SceneStruct {
      * 动态账期产品
      */
     @Data
-    public static class DynamicProductPeriod extends Product {
-
+    public static class ProductDynamicPeriod extends Product {
+        private String startPeriodType;
+        private String startPeriod;
+        private String endPeriodType;
+        private String endPeriod;
+        private String periodStepType;
+        private String periodStep;
     }
 
     /**
@@ -160,8 +165,13 @@ public class SceneStruct {
      * 动态额度产品
      */
     @Data
-    public static class DynamicProductLimit extends Product {
-
+    public static class ProductDynamicLimit extends Product {
+        private String startLimitType;
+        private String startLimit;
+        private String endLimitType;
+        private String endLimit;
+        private String limitStepType;
+        private String limitStep;
     }
 
     /**

@@ -22,4 +22,10 @@
         </foreach>
     </insert>
 
+    <select id="queryDetailByRuleTreeNo" resultType="com.vgbhfive.v_rule.dto.deploy.SceneStruct$RuleTreeDetail">
+        SELECT `index`, pre_index, node_type, combine, rule_type, rule_no
+        FROM rule_tree_detail
+        WHERE rule_tree_no = #{no} AND is_delete = 0
+    </select>
+
 </mapper>

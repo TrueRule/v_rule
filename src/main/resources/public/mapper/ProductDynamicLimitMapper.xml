@@ -65,4 +65,15 @@
         </trim>
     </select>
 
+    <select id="queryDynamicLimitByProductNos" resultType="com.vgbhfive.v_rule.dto.deploy.SceneStruct$ProductDynamicLimit">
+        SELECT p.product_no as no, p.product_name as name, p.type, p.remark, pdl.start_limit_type, pde.start_limit, pde.end_limit_type, pde.end_limit, pde.limit_step_type, pde.limit_step
+        FROM product p
+        LEFT JOIN product_dynamic_limit pdl ON p.product_no = pdl.product_no
+        WHERE p.product_no IN
+        <foreach collection="productNos" item="no" open="(" separator="," close=")">
+            #{no}
+        </foreach>
+        AND p.is_delete = 0 AND pdl.is_delete = 0 AND p.is_valid = 1
+    </select>
+
 </mapper>

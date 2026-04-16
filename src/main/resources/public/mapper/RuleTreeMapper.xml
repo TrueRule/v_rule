@@ -105,4 +105,24 @@
         </trim>
     </select>
 
+    <select id="queryRuleTreeByRuleTreeNos" resultType="com.vgbhfive.v_rule.dto.deploy.SceneStruct$RuleTree">
+        SELECT rule_tree_no as no, rule_tree_name as name, cond, threshold, result
+        FROM rule_tree
+        WHERE rule_tree_no IN
+        <foreach collection="ruleTreeNos" item="no" open="(" separator="," close=")">
+            #{no}
+        </foreach>
+        AND is_delete = 0 AND is_valid = 1
+    </select>
+
+    <update id="updateDeployTimeBatch">
+        UPDATE rule_tree
+        SET deploy_at = #{deployTime}
+        WHERE rule_tree_no IN
+        <foreach collection="ruleTreeList" item="ruleTree" open="(" separator="," close=")">
+            #{ruleTree.no}
+        </foreach>
+        AND is_delete = 0
+    </update>
+
 </mapper>

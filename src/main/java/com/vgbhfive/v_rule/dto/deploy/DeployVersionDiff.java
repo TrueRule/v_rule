@@ -30,13 +30,19 @@ public class DeployVersionDiff implements Serializable {
 
     private List<VersionDiffDetail> period;
 
+    private List<VersionDiffDetail> dynamicPeriod;
+
     private List<VersionDiffDetail> limit;
+
+    private List<VersionDiffDetail> dynamicLimit;
 
     private List<VersionDiffDetail> custom;
 
     private List<VersionDiffDetail> rule;
 
     private List<VersionDiffDetail> ruleSet;
+
+    private List<VersionDiffDetail> ruleTree;
 
     private List<VersionDiffDetail> dataSource;
 

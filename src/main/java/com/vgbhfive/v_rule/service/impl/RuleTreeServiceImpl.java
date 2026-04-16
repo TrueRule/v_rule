@@ -4,11 +4,14 @@ import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.vgbhfive.v_rule.common.constants.Constant;
 import com.vgbhfive.v_rule.common.exception.DataBaseException;
 import com.vgbhfive.v_rule.common.exception.ParamException;
+import com.vgbhfive.v_rule.common.utils.CompareUtil;
 import com.vgbhfive.v_rule.common.utils.NoGenerateUtil;
 import com.vgbhfive.v_rule.common.utils.RequestHolder;
 import com.vgbhfive.v_rule.dto.PageResponse;
 import com.vgbhfive.v_rule.dto.ResponseContent;
+import com.vgbhfive.v_rule.dto.deploy.DetailCompareResult;
 import com.vgbhfive.v_rule.dto.deploy.SceneStruct;
+import com.vgbhfive.v_rule.dto.deploy.VersionDiffDetail;
 import com.vgbhfive.v_rule.dto.ruleTree.RuleTreeListDto;
 import com.vgbhfive.v_rule.dto.ruleTree.RuleTreeQueryParam;
 import com.vgbhfive.v_rule.entity.RuleTreeDetailEntity;
@@ -138,7 +141,52 @@ public class RuleTreeServiceImpl implements RuleTreeService {
 
     @Override
     public List<SceneStruct.RuleTree> queryRuleTreeByRuleTreeNos(Set<String> ruleTreeNos) {
-        return Collections.emptyList();
+        if (ruleTreeNos.isEmpty()) {
+            return new ArrayList<>();
+        }
+        List<SceneStruct.RuleTree> ruleTreeList = ruleTreeMapper.queryRuleTreeByRuleTreeNos(ruleTreeNos);
+        ruleTreeList.forEach(ruleTree -> {
+            ruleTree.setDetailList(ruleTreeDetailMapper.queryDetailByRuleTreeNo(ruleTree.getNo()));
+        });
+        return ruleTreeList;
+    }
+
+    @Override
+    public List<VersionDiffDetail> queryDeployDiff(List<SceneStruct.RuleTree> ruleTreeList, List<SceneStruct.RuleTree> lastRuleTreeList) throws Exception {
+        List<VersionDiffDetail> versionDiffDetailList = new ArrayList<>();
+        Map<String, SceneStruct.RuleTree> lastRuleTreeMap = new HashMap<>();
+        lastRuleTreeList.forEach(lastRuleTree -> lastRuleTreeMap.put(lastRuleTree.getNo(), lastRuleTree));
+
+        List<String> ignoreList = new ArrayList<>();
+        ignoreList.add("version");
+        for (SceneStruct.RuleTree ruleTree : ruleTreeList) {
+            List<DetailCompareResult> detailCompareResultList;
+            if (lastRuleTreeMap.containsKey(ruleTree.getNo())) {
+                SceneStruct.RuleTree lastRuleTree = lastRuleTreeMap.get(ruleTree.getNo());
+                detailCompareResultList = CompareUtil.compare(lastRuleTree, ruleTree, ignoreList);
+                lastRuleTreeList.remove(lastRuleTree);
+            } else {
+                detailCompareResultList = CompareUtil.compare(null, ruleTree, null);
+            }
+            if (!detailCompareResultList.isEmpty()) {
+                versionDiffDetailList.add(new VersionDiffDetail(ruleTree.getNo(), ruleTree.getName(), detailCompareResultList));
+            }
+        }
+
+        for (SceneStruct.RuleTree lastRuleTree : lastRuleTreeList) {
+            List<DetailCompareResult> detailCompareResultList = CompareUtil.compare(lastRuleTree, null, null);
+            versionDiffDetailList.add(new VersionDiffDetail(lastRuleTree.getNo(), lastRuleTree.getName(), detailCompareResultList));
+        }
+        return versionDiffDetailList;
+    }
+
+    @Override
+    public ResponseContent updateRuleTreeDeployTime(List<SceneStruct.RuleTree> ruleTreeList, Date deployTime) {
+        Integer update = ruleTreeMapper.updateDeployTimeBatch(ruleTreeList, deployTime);
+        if (update != ruleTreeList.size()) {
+            throw new DataBaseException("更新规则树上线时间异常");
+        }
+        return ResponseContent.success();
     }
 
 }

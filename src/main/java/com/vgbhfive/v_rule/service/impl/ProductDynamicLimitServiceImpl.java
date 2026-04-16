@@ -1,14 +1,18 @@
 package com.vgbhfive.v_rule.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
+import com.baomidou.mybatisplus.core.toolkit.CollectionUtils;
 import com.vgbhfive.v_rule.common.constants.Constant;
 import com.vgbhfive.v_rule.common.enums.ProductType;
 import com.vgbhfive.v_rule.common.exception.DataBaseException;
+import com.vgbhfive.v_rule.common.utils.CompareUtil;
 import com.vgbhfive.v_rule.common.utils.NoGenerateUtil;
 import com.vgbhfive.v_rule.common.utils.RequestHolder;
 import com.vgbhfive.v_rule.dto.PageResponse;
 import com.vgbhfive.v_rule.dto.ResponseContent;
+import com.vgbhfive.v_rule.dto.deploy.DetailCompareResult;
 import com.vgbhfive.v_rule.dto.deploy.SceneStruct;
+import com.vgbhfive.v_rule.dto.deploy.VersionDiffDetail;
 import com.vgbhfive.v_rule.dto.product.ProductDynamicLimitListDto;
 import com.vgbhfive.v_rule.dto.product.ProductQueryParam;
 import com.vgbhfive.v_rule.entity.ProductDynamicLimitEntity;
@@ -115,14 +119,41 @@ public class ProductDynamicLimitServiceImpl implements ProductDynamicLimitServic
         return entity;
     }
 
-    /**
-     * TODO 动态额度产品
-     * @param productNos
-     * @return
-     */
     @Override
-    public List<SceneStruct.DynamicProductLimit> queryDynamicLimitByProductNos(Set<String> productNos) {
-        return Collections.emptyList();
+    public List<SceneStruct.ProductDynamicLimit> queryDynamicLimitByProductNos(Set<String> productNos) {
+        if (CollectionUtils.isEmpty(productNos)) {
+            return new ArrayList<>();
+        }
+        return productDynamicLimitMapper.queryDynamicLimitByProductNos(productNos);
+    }
+
+    @Override
+    public List<VersionDiffDetail> queryDeployDiff(List<SceneStruct.ProductDynamicLimit> productDynamicLimitList, List<SceneStruct.ProductDynamicLimit> lastProductDynamicLimitList) throws Exception {
+        List<VersionDiffDetail> versionDiffDetailList = new ArrayList<>();
+        Map<String, SceneStruct.ProductDynamicLimit> lastProductDynamicLimitMap = new HashMap<>();
+        lastProductDynamicLimitList.forEach(lastDynamicProductLimit -> lastProductDynamicLimitMap.put(lastDynamicProductLimit.getNo(), lastDynamicProductLimit));
+
+        List<String> ignoreList = new ArrayList<>();
+        ignoreList.add("version");
+        for (SceneStruct.ProductDynamicLimit productDynamicLimit : productDynamicLimitList) {
+            List<DetailCompareResult> detailCompareResultList;
+            if (lastProductDynamicLimitMap.containsKey(productDynamicLimit.getNo())) {
+                SceneStruct.ProductDynamicLimit lastProductDynamicLimit = lastProductDynamicLimitMap.get(productDynamicLimit.getNo());
+                detailCompareResultList = CompareUtil.compare(lastProductDynamicLimit, productDynamicLimit, ignoreList);
+                lastProductDynamicLimitList.remove(lastProductDynamicLimit);
+            } else {
+                detailCompareResultList = CompareUtil.compare(null, productDynamicLimit, null);
+            }
+            if (!detailCompareResultList.isEmpty()) {
+                versionDiffDetailList.add(new VersionDiffDetail(productDynamicLimit.getNo(), productDynamicLimit.getName(), detailCompareResultList));
+            }
+        }
+
+        for (SceneStruct.ProductDynamicLimit lastProductDynamicLimit : lastProductDynamicLimitList) {
+            List<DetailCompareResult> detailCompareResultList = CompareUtil.compare(lastProductDynamicLimit, null, null);
+            versionDiffDetailList.add(new VersionDiffDetail(lastProductDynamicLimit.getNo(), lastProductDynamicLimit.getName(), detailCompareResultList));
+        }
+        return versionDiffDetailList;
     }
 
 }

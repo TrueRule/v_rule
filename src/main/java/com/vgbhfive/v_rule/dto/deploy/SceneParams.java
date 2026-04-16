@@ -28,11 +28,11 @@ public class SceneParams {
 
     private List<SceneStruct.ProductPeriod> periodList;
 
-    private List<SceneStruct.DynamicProductPeriod> dynamicPeriodList;
+    private List<SceneStruct.ProductDynamicPeriod> dynamicPeriodList;
 
     private List<SceneStruct.ProductLimit> limitList;
 
-    private List<SceneStruct.DynamicProductLimit> dynamicLimitList;
+    private List<SceneStruct.ProductDynamicLimit> dynamicLimitList;
 
     private List<SceneStruct.ProductCustom> customList;
 
