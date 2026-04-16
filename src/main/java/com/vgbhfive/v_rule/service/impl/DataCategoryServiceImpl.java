@@ -130,7 +130,7 @@ public class DataCategoryServiceImpl implements DataCategoryService {
     public ResponseContent update(DataCategoryEntity dataCategoryEntity) {
         Date now = new Date();
         DataCategoryDetailCalcEntity oldDataCategoryDetailCalcEntity = new DataCategoryDetailCalcEntity();
-        oldDataCategoryDetailCalcEntity.setIsDelete(0);
+        oldDataCategoryDetailCalcEntity.setIsDelete(1);
         oldDataCategoryDetailCalcEntity.setUpdateAt(now);
         int updateDetailCalc = dataCategoryDetailCalcMapper.update(oldDataCategoryDetailCalcEntity, new UpdateWrapper<DataCategoryDetailCalcEntity>().
                 eq("data_category_no", dataCategoryEntity.getDataCategoryNo()).eq("is_delete", 0));
