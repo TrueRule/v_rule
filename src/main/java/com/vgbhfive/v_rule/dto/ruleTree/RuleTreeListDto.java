@@ -25,6 +25,8 @@ public class RuleTreeListDto {
 
     private String result;
 
+    private Integer version;
+
     private Integer isValid;
 
     private Date deployAt;

@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.vgbhfive.v_rule.common.aop.Valid;
 import com.vgbhfive.v_rule.common.enums.ElementTypes;
 import com.vgbhfive.v_rule.common.exception.ParamException;
+import com.vgbhfive.v_rule.entity.RuleTreeDetailEntity;
 import com.vgbhfive.v_rule.entity.RuleTreeEntity;
 import com.vgbhfive.v_rule.mapper.RuleTreeMapper;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -11,6 +12,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.Objects;
+import java.util.stream.Collectors;
 
 /**
  * @Author vgbhfive
@@ -41,6 +43,10 @@ public class RuleTreeValid implements ValidService<RuleTreeEntity> {
         }
 
         // 循环依赖 TODO
+        List<String> detailRuleNoList = ruleTreeEntity.getDetailEntityList().stream().map(RuleTreeDetailEntity::getRuleNo).collect(Collectors.toList());
+        if (isUpdate && detailRuleNoList.contains(ruleTreeEntity.getRuleTreeNo())) {
+            throw new ParamException("不允许循环依赖:" + (ruleTreeEntity.getRuleTreeNo()));
+        }
     }
 
 }

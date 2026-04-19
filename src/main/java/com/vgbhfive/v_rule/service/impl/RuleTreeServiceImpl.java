@@ -88,7 +88,7 @@ public class RuleTreeServiceImpl implements RuleTreeService {
         oldRuleTreeDetailEntity.setUpdateAt(now);
         int updateDetail = ruleTreeDetailMapper.update(oldRuleTreeDetailEntity,
                 new UpdateWrapper<RuleTreeDetailEntity>().eq("rule_tree_no", ruleTreeEntity.getRuleTreeNo()).eq("is_delete", 0));
-        if (updateDetail != ruleTreeEntity.getDetailEntityList().size()) {
+        if (updateDetail < 0) {
             throw new DataBaseException("更新规则树失败");
         }
         RuleTreeEntity oldRuleTreeEntity = new RuleTreeEntity();

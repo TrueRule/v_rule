@@ -88,12 +88,12 @@ public class DataCategoryServiceImpl implements DataCategoryService {
         dataCategoryEntity.setUpdateAt(now);
 
         buildDetailCaleEntityList(dataCategoryEntity.getDetailCalcList(), dataCategoryEntity);
-        int insertDetailCalc = dataCategoryDetailCalcMapper.batchInsertDetails(dataCategoryEntity.getDetailCalcList());
+        int insertDetailCalc = batchInsertDataCategoryDetailCalcList(dataCategoryEntity.getDetailCalcList());
         if (insertDetailCalc != dataCategoryEntity.getDetailCalcList().size()) {
             throw new DataBaseException("创建数据源分类失败");
         }
         buildDetailEntityList(dataCategoryEntity.getDetailList(), dataCategoryEntity);
-        int insertDetail = dataCategoryDetailMapper.batchInsertDetails(dataCategoryEntity.getDetailList());
+        int insertDetail = batchInsertDataCategoryDetailList(dataCategoryEntity.getDetailList());
         if (insertDetail != dataCategoryEntity.getDetailList().size()) {
             throw new DataBaseException("创建数据源分类失败");
         }
@@ -115,6 +115,13 @@ public class DataCategoryServiceImpl implements DataCategoryService {
         });
     }
 
+    private Integer batchInsertDataCategoryDetailList(List<DataCategoryDetailEntity> detailEntityList) {
+        if (Objects.isNull(detailEntityList) || detailEntityList.isEmpty()) {
+            return 0;
+        }
+        return dataCategoryDetailMapper.batchInsertDetails(detailEntityList);
+    }
+
     private void buildDetailCaleEntityList(List<DataCategoryDetailCalcEntity> detailCalcEntityList, DataCategoryEntity dataCategoryEntity) {
         Date now = new Date();
         detailCalcEntityList.forEach(detail -> {
@@ -124,6 +131,13 @@ public class DataCategoryServiceImpl implements DataCategoryService {
             detail.setCreateAt(dataCategoryEntity.getCreateAt());
             detail.setUpdateAt(now);
         });
+    }
+
+    private Integer batchInsertDataCategoryDetailCalcList(List<DataCategoryDetailCalcEntity> detailCalcEntityList) {
+        if (Objects.isNull(detailCalcEntityList) || detailCalcEntityList.isEmpty()) {
+            return 0;
+        }
+        return dataCategoryDetailCalcMapper.batchInsertDetails(detailCalcEntityList);
     }
 
     @Override
