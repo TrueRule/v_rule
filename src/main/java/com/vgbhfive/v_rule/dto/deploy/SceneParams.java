@@ -4,6 +4,7 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -16,34 +17,34 @@ import java.util.List;
 @EqualsAndHashCode
 public class SceneParams {
 
-    private List<SceneStruct.Line> lineList;
+    private List<SceneStruct.Line> lineList = new ArrayList<>();
 
-    private List<SceneStruct.Scene> sceneList;
+    private List<SceneStruct.Scene> sceneList = new ArrayList<>();
 
-    private List<SceneStruct.Divide> divideList;
+    private List<SceneStruct.Divide> divideList = new ArrayList<>();
 
-    private List<SceneStruct.Strategy> strategyList;
+    private List<SceneStruct.Strategy> strategyList = new ArrayList<>();
 
-    private List<SceneStruct.ProductInterest> interestList;
+    private List<SceneStruct.ProductInterest> interestList = new ArrayList<>();
 
-    private List<SceneStruct.ProductPeriod> periodList;
+    private List<SceneStruct.ProductPeriod> periodList = new ArrayList<>();
 
-    private List<SceneStruct.ProductDynamicPeriod> dynamicPeriodList;
+    private List<SceneStruct.ProductDynamicPeriod> dynamicPeriodList = new ArrayList<>();
 
-    private List<SceneStruct.ProductLimit> limitList;
+    private List<SceneStruct.ProductLimit> limitList = new ArrayList<>();
 
-    private List<SceneStruct.ProductDynamicLimit> dynamicLimitList;
+    private List<SceneStruct.ProductDynamicLimit> dynamicLimitList = new ArrayList<>();
 
-    private List<SceneStruct.ProductCustom> customList;
+    private List<SceneStruct.ProductCustom> customList = new ArrayList<>();
 
-    private List<SceneStruct.RuleTree> ruleTreeList;
+    private List<SceneStruct.RuleTree> ruleTreeList = new ArrayList<>();
 
-    private List<SceneStruct.RuleSet> ruleSetList;
+    private List<SceneStruct.RuleSet> ruleSetList = new ArrayList<>();
 
-    private List<SceneStruct.Rule> ruleList;
+    private List<SceneStruct.Rule> ruleList = new ArrayList<>();
 
-    private List<SceneStruct.DataSource> dataSourceList;
+    private List<SceneStruct.DataSource> dataSourceList = new ArrayList<>();
 
-    private List<SceneStruct.DataCategory> dataCategoryList;
+    private List<SceneStruct.DataCategory> dataCategoryList = new ArrayList<>();
 
 }

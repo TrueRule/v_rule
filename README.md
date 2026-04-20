@@ -49,7 +49,7 @@
    - 专属模型、特征开发
 
 ### 文档
-[Doc](https://truerule.github.io/v_rule-doc/#/)
+[Doc](https://doc.vrule.cn)
 
 ### 联系
 vgbhfive@foxmail.com

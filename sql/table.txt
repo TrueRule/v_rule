@@ -137,6 +137,9 @@ INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid,
 INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(144, '策略管理-策略集管理-详情', 'strategy_manage_detail', 1, 141, 1, now(), now());
 INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(145, '策略管理-策略集管理-生效/失效', 'strategy_manage_valid', 1, 141, 1, now(), now());
 
+INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(150, 'DAG', 'dag_manage', 1, 0, 1, now(), now());
+INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(151, 'DAG-场景详情', 'dag_info', 1, 150, 1, now(), now());
+
 INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(160, '发布管理', 'deploy_data_manage', 1, 0, 1, now(), now());
 INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(161, '发布管理-部署上线管理', 'deploy_manage', 1, 160, 1, now(), now());
 INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(162, '发布管理-部署上线管理-发布', 'deploy_manage_deploy', 1, 161, 1, now(), now());
