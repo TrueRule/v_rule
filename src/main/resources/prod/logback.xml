@@ -78,7 +78,6 @@ debug：当此属性设置为true时，将打印出logback内部日志信息，�
 <!--    <logger name="org.apache.ibatis" level="info" />-->
 <!--    <logger name="org.springframework" level="info" />-->
     <logger name="com.vgbhfive" level="info" additivity="true"/>
-    <logger name="com.vgbhfive.v_rule.mapper" level="DEBUG" />
 
     <!-- 
     root与logger是父子关系，没有特别定义则默认为root，任何一个类只会和一个logger对应，
