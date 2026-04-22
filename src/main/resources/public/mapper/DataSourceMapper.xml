@@ -96,4 +96,10 @@
         </trim>
     </select>
 
+    <select id="queryDataSourceByCategory" resultType="com.vgbhfive.v_rule.entity.DataSourceEntity">
+        SELECT *
+        FROM data_source
+        WHERE data_category_no = #{dataCategoryNo} AND field = #{field}
+    </select>
+
 </mapper>

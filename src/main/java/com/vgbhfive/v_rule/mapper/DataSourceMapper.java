@@ -27,4 +27,6 @@ public interface DataSourceMapper extends BaseMapper<DataSourceEntity> {
 
     List<DropdownList> selectDropdownList(@Param("lineNo") String lineNo, @Param("list") List<String> lineNoList);
 
+    DataSourceEntity queryDataSourceByCategory(@Param("dataCategoryNo") String dataCategoryNo, @Param("field") String field);
+
 }

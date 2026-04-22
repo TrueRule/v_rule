@@ -4,6 +4,8 @@ import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.baomidou.mybatisplus.core.toolkit.StringUtils;
 import com.google.gson.Gson;
 import com.vgbhfive.v_rule.common.constants.Constant;
+import com.vgbhfive.v_rule.common.enums.CategoryType;
+import com.vgbhfive.v_rule.common.enums.FieldType;
 import com.vgbhfive.v_rule.common.exception.DataBaseException;
 import com.vgbhfive.v_rule.common.exception.ParamException;
 import com.vgbhfive.v_rule.common.utils.CompareUtil;
@@ -17,14 +19,8 @@ import com.vgbhfive.v_rule.dto.datacategory.DataCategoryQueryParam;
 import com.vgbhfive.v_rule.dto.deploy.DetailCompareResult;
 import com.vgbhfive.v_rule.dto.deploy.SceneStruct;
 import com.vgbhfive.v_rule.dto.deploy.VersionDiffDetail;
-import com.vgbhfive.v_rule.entity.DataCategoryDetailCalcEntity;
-import com.vgbhfive.v_rule.entity.DataCategoryDetailEntity;
-import com.vgbhfive.v_rule.entity.DataCategoryEntity;
-import com.vgbhfive.v_rule.entity.LineEntity;
-import com.vgbhfive.v_rule.mapper.DataCategoryDetailCalcMapper;
-import com.vgbhfive.v_rule.mapper.DataCategoryDetailMapper;
-import com.vgbhfive.v_rule.mapper.DataCategoryMapper;
-import com.vgbhfive.v_rule.mapper.LineMapper;
+import com.vgbhfive.v_rule.entity.*;
+import com.vgbhfive.v_rule.mapper.*;
 import com.vgbhfive.v_rule.service.DataCategoryService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -54,6 +50,8 @@ public class DataCategoryServiceImpl implements DataCategoryService {
     private Gson gson;
     @Resource
     private HttpUtil httpUtil;
+    @Autowired
+    private DataSourceMapper dataSourceMapper;
 
     @Override
     public ResponseContent queryList(DataCategoryQueryParam param) {
@@ -101,6 +99,9 @@ public class DataCategoryServiceImpl implements DataCategoryService {
         if (insert < 1) {
             throw new DataBaseException("创建数据源分类失败");
         }
+
+        // 新增对应的数据源
+        autoCreateDataSource(dataCategoryEntity, "score"); // 评分卡分值
         return ResponseContent.success(String.format("%s数据源分类成功", isUpdate ? "修改" : "新增"));
     }
 
@@ -138,6 +139,34 @@ public class DataCategoryServiceImpl implements DataCategoryService {
             return 0;
         }
         return dataCategoryDetailCalcMapper.batchInsertDetails(detailCalcEntityList);
+    }
+
+    /**
+     * 自动新增数据源分类对应的数据源
+     * @param dataCategoryEntity
+     * @param field
+     */
+    private void autoCreateDataSource(DataCategoryEntity dataCategoryEntity, String field) {
+        Date now = new Date();
+        if (dataCategoryEntity.getSourceFrom().equals(CategoryType.SCORECARD.getKey())) {
+            DataSourceEntity entity = dataSourceMapper.queryDataSourceByCategory(dataCategoryEntity.getDataCategoryNo(), field);
+            if (Objects.isNull(entity)) {
+                DataSourceEntity newEntity = new DataSourceEntity();
+                newEntity.setLineNo(dataCategoryEntity.getLineNo());
+                newEntity.setDataSourceName(String.format("%s_%s_score", dataCategoryEntity.getLineNo(), dataCategoryEntity.getSourceType()));
+                newEntity.setDataSourceNo(noGenerateUtil.generateNo(Constant.NO_SJY));
+                newEntity.setDataCategoryNo(dataCategoryEntity.getDataCategoryNo());
+                newEntity.setField(field);
+                newEntity.setType(FieldType.NUMBER.getType());
+                newEntity.setFormat("");
+                newEntity.setVersion(1);
+                newEntity.setIsValid(1);
+                newEntity.setIsDelete(0);
+                newEntity.setCreateAt(now);
+                newEntity.setUpdateAt(now);
+                dataSourceMapper.insert(newEntity);
+            }
+        }
     }
 
     @Override
