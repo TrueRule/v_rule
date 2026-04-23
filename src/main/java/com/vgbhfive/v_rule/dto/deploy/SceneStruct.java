@@ -255,6 +255,14 @@ public class SceneStruct {
         private String field;
         private String type;
         private String format;
+        private DataSourceFunction function;
+    }
+
+    @Data
+    public static class DataSourceFunction {
+        private String type;
+        private String func;
+        private String params;
     }
 
     /**
@@ -288,6 +296,7 @@ public class SceneStruct {
         private String cond;
         private String threshold;
         private String res;
+        private Integer priority;
     }
 
 }

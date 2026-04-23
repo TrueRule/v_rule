@@ -1,6 +1,7 @@
 package com.vgbhfive.v_rule.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.vgbhfive.v_rule.dto.deploy.SceneStruct;
 import com.vgbhfive.v_rule.entity.DataSourceFunctionEntity;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
@@ -14,5 +15,7 @@ import org.apache.ibatis.annotations.Param;
 public interface DataSourceFunctionMapper extends BaseMapper<DataSourceFunctionEntity> {
 
     DataSourceFunctionEntity selectByDataSourceNo(@Param("dataSourceNo") String dataSourceNo);
+
+    SceneStruct.DataSourceFunction selectDataSourceFuncByDataSourceNo(@Param("dataSourceNo") String dataSourceNo);
 
 }

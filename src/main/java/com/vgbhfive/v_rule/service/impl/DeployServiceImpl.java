@@ -433,7 +433,7 @@ public class DeployServiceImpl implements DeployService {
             productNos.addAll(params.getPeriodList().stream().map(SceneStruct.ProductPeriod::getNo).collect(Collectors.toList()));
         }
         if (!params.getDynamicPeriodList().isEmpty()) {
-            productNos.addAll(params.getDynamicPeriodList().stream().map(SceneStruct.ProductDynamicPeriod::getEndPeriod).collect(Collectors.toList()));
+            productNos.addAll(params.getDynamicPeriodList().stream().map(SceneStruct.ProductDynamicPeriod::getNo).collect(Collectors.toList()));
         }
         if (!params.getLimitList().isEmpty()) {
             productNos.addAll(params.getLimitList().stream().map(SceneStruct.ProductLimit::getNo).collect(Collectors.toList()));

@@ -8,4 +8,10 @@
         WHERE data_source_no = #{dataSourceNo} AND is_delete = 0
     </select>
 
+    <select id="selectDataSourceFuncByDataSourceNo" resultType="com.vgbhfive.v_rule.dto.deploy.SceneStruct$DataSourceFunction">
+        SELECT type, func, params
+        FROM data_source_function
+        WHERE data_source_no = #{dataSourceNo} AND is_delete = 0
+    </select>
+
 </mapper>

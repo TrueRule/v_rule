@@ -134,7 +134,11 @@ public class DataSourceServiceImpl implements DataSourceService {
         if (dataSourceNoSet.isEmpty()) {
             return new ArrayList<>();
         }
-        return dataSourceMapper.queryDataSourceByDataSourceNos(dataSourceNoSet);
+        List<SceneStruct.DataSource> dataSourceList = dataSourceMapper.queryDataSourceByDataSourceNos(dataSourceNoSet);
+        dataSourceList.forEach(dataSourceEntity -> {
+           dataSourceEntity.setFunction(dataSourceFunctionMapper.selectDataSourceFuncByDataSourceNo(dataSourceEntity.getNo()));
+        });
+        return dataSourceList;
     }
 
     @Override
