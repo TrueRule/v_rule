@@ -60,6 +60,12 @@ public class ProductDynamicPeriodEntity {
      */
     private String periodStep;
 
+    /**
+     * 账期类型
+     * @see com.vgbhfive.v_rule.common.enums.PeriodType
+     */
+    private String periodType;
+
     private Integer version;
 
     private Integer isDelete;

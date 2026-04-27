@@ -31,6 +31,8 @@ public class ProductDynamicPeriodListDto {
 
     private String periodStep;
 
+    private String periodType;
+
     private String remark;
 
     private Integer version;

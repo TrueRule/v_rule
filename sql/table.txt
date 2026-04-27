@@ -419,6 +419,7 @@ CREATE TABLE `product_dynamic_period` (
   `end_period` varchar(16) NOT NULL COMMENT '截止账期值',
   `period_step_type` varchar(16) NOT NULL COMMENT '账期步进值类型 fixed/dataSource',
   `period_step` varchar(16) NOT NULL COMMENT '账期步进值',
+  `period_type` varchar(16) NOT NULL COMMENT '账期类型 day/week/month/year',
   `version` int(11) NOT NULL COMMENT '版本',
   `is_delete` tinyint(1) NOT NULL COMMENT '是否删除',
   `create_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,

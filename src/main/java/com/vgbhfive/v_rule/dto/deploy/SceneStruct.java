@@ -150,6 +150,7 @@ public class SceneStruct {
         private String endPeriod;
         private String periodStepType;
         private String periodStep;
+        private String periodType;
     }
 
     /**
