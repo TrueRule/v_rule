@@ -282,4 +282,26 @@ public class DataCategoryServiceImpl implements DataCategoryService {
         return gson.fromJson(resp, ResponseContent.class);
     }
 
+    @Override
+    public ResponseContent localTableTables(DataCategoryQueryParam param) {
+        LineEntity lineEntity = lineMapper.selectByLineNo(param.getLineNo());
+        if (StringUtils.isBlank(lineEntity.getUrl())) {
+            return ResponseContent.error("业务线配置异常！");
+        }
+        String url = lineEntity.getUrl() + "/deploy/tables";
+        String resp = httpUtil.post(url, gson.toJson(param));
+        return gson.fromJson(resp, ResponseContent.class);
+    }
+
+    @Override
+    public ResponseContent localTableColumns(DataCategoryQueryParam param) {
+        LineEntity lineEntity = lineMapper.selectByLineNo(param.getLineNo());
+        if (StringUtils.isBlank(lineEntity.getUrl())) {
+            return ResponseContent.error("业务线配置异常！");
+        }
+        String url = lineEntity.getUrl() + "/deploy/columns";
+        String resp = httpUtil.post(url, gson.toJson(param));
+        return gson.fromJson(resp, ResponseContent.class);
+    }
+
 }

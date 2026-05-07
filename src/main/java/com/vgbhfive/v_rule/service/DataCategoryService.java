@@ -34,4 +34,8 @@ public interface DataCategoryService {
 
     ResponseContent trial(DataCategoryEntity dataCategoryEntity);
 
+    ResponseContent localTableTables(DataCategoryQueryParam param);
+
+    ResponseContent localTableColumns(DataCategoryQueryParam param);
+
 }

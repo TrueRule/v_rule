@@ -23,4 +23,6 @@ public class DataCategoryQueryParam extends PageRequest {
 
     private List<String> lineNoList;
 
+    private String tableName;
+
 }

@@ -77,4 +77,18 @@ public class DataCategoryController {
         return dataCategoryService.trial(dataCategoryEntity);
     }
 
+    @PostMapping("/local/table/tables")
+    @Log
+    @Permission
+    public ResponseContent localTableTables(@RequestBody DataCategoryQueryParam param) {
+        return dataCategoryService.localTableTables(param);
+    }
+
+    @PostMapping("/local/table/columns")
+    @Log
+    @Permission
+    public ResponseContent localTableColumns(@RequestBody DataCategoryQueryParam param) {
+        return dataCategoryService.localTableColumns(param);
+    }
+
 }
