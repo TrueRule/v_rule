@@ -177,7 +177,7 @@ public class DataCategoryServiceImpl implements DataCategoryService {
         oldDataCategoryDetailCalcEntity.setUpdateAt(now);
         int updateDetailCalc = dataCategoryDetailCalcMapper.update(oldDataCategoryDetailCalcEntity, new UpdateWrapper<DataCategoryDetailCalcEntity>().
                 eq("data_category_no", dataCategoryEntity.getDataCategoryNo()).eq("is_delete", 0));
-        if (updateDetailCalc < 1) {
+        if (updateDetailCalc < 0) {
             throw new DataBaseException("更新数据源分类失败");
         }
         DataCategoryDetailEntity oldDataCategoryDetailEntity = new DataCategoryDetailEntity();
@@ -185,7 +185,7 @@ public class DataCategoryServiceImpl implements DataCategoryService {
         oldDataCategoryDetailEntity.setUpdateAt(now);
         int updateDetail = dataCategoryDetailMapper.update(oldDataCategoryDetailEntity, new UpdateWrapper<DataCategoryDetailEntity>().
                 eq("data_category_no", dataCategoryEntity.getDataCategoryNo()).eq("is_delete", 0));
-        if (updateDetail < 1) {
+        if (updateDetail < 0) {
             throw new DataBaseException("更新数据源分类失败");
         }
         DataCategoryEntity oldDataCategoryEntity = new DataCategoryEntity();
