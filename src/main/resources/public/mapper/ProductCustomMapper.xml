@@ -119,7 +119,7 @@
     </select>
 
     <select id="queryCustomDetailByProductNo" resultType="com.vgbhfive.v_rule.dto.deploy.SceneStruct$ProductCustomDetail">
-        SELECT product_no, value_type, value, key_name, version
+        SELECT product_no, value_type, value, key_name as `key`, version
         FROM product_custom
         WHERE product_no = #{productNo} AND is_delete = 0
     </select>

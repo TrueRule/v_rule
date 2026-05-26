@@ -501,11 +501,11 @@ public class DeployServiceImpl implements DeployService {
             kv.put(key, gson.toJson(custom));
         });
         params.getRuleTreeList().forEach(ruleTree -> {
-            String key = String.format(corePrefix, lineNo, field, "ruleTree", ruleTree.getNo());
+            String key = String.format(corePrefix, lineNo, field, "rule_tree", ruleTree.getNo());
             kv.put(key, gson.toJson(ruleTree));
         });
         params.getRuleSetList().forEach(ruleSet -> {
-            String key = String.format(corePrefix, lineNo, field, "ruleSet", ruleSet.getNo());
+            String key = String.format(corePrefix, lineNo, field, "rule_set", ruleSet.getNo());
             kv.put(key, gson.toJson(ruleSet));
         });
         params.getRuleList().forEach(rule -> {
