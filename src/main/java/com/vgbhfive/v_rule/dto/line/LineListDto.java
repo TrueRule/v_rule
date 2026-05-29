@@ -20,6 +20,12 @@ public class LineListDto {
 
     private String url;
 
+    private String reportUrl;
+
+    private String gatewayUrl;
+
+    private String webhookUrl;
+
     private Integer isValid;
 
     private Date createAt;

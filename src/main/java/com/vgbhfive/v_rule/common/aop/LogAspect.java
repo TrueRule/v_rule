@@ -62,6 +62,8 @@ public class LogAspect {
                 logger.info("input params = {}", paramVO.toString());
             } else if (arg instanceof String) {
                 logger.info("input params = {}", arg);
+            } else {
+                logger.info("input params = {}", arg);
             }
         }
     }

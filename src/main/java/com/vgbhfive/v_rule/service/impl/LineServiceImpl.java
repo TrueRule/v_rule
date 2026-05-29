@@ -146,4 +146,14 @@ public class LineServiceImpl implements LineService {
         return ResponseContent.success(lineMapper.selectDropdownList(lineList));
     }
 
+    /**
+     * TODO 测试URL 连通性
+     * @param lineEntity
+     * @return
+     */
+    @Override
+    public ResponseContent testAlive(LineEntity lineEntity) {
+        return ResponseContent.success();
+    }
+
 }

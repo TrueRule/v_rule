@@ -56,4 +56,11 @@ public class LineController {
         return lineService.dropdownList();
     }
 
+    @PostMapping("/test")
+    @Log
+    @Permission
+    public ResponseContent testAlive(@Valid @RequestBody LineEntity lineEntity) {
+        return lineService.testAlive(lineEntity);
+    }
+
 }

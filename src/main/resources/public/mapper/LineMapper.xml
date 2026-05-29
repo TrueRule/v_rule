@@ -4,7 +4,7 @@
 
     <select id="queryList" resultType="com.vgbhfive.v_rule.dto.line.LineListDto">
         SELECT
-            id, line_name, line_no, url, is_valid, is_delete, create_at, update_at
+            id, line_name, line_no, url, report_url, gateway_url, webhook_url, is_valid, is_delete, create_at, update_at
         FROM line
         <trim prefix="WHERE" prefixOverrides="AND">
             <if test="param.lineNo != null and param.lineNo != ''">
@@ -24,6 +24,7 @@
             </if>
             AND is_delete = 0
         </trim>
+        ORDER BY create_at ASC
         LIMIT #{start}, #{limit}
     </select>
 

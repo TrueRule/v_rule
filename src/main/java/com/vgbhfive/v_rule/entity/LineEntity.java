@@ -39,10 +39,25 @@ public class LineEntity {
     private String lineNo;
 
     /**
-     * 引擎url
+     * 引擎URL
      */
     @NotBlank(message = "业务线所属 URL 不能为空")
     private String url;
+
+    /**
+     * BI服务URL
+     */
+    private String reportUrl;
+
+    /**
+     * 公共网关服务URL
+     */
+    private String gatewayUrl;
+
+    /**
+     * 消息通知webhook URL
+     */
+    private String webhookUrl;
 
     private Integer isValid;
 

@@ -19,4 +19,6 @@ public interface LineService {
 
     ResponseContent dropdownList();
 
+    ResponseContent testAlive(LineEntity lineEntity);
+
 }
