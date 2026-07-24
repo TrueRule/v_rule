@@ -30,6 +30,14 @@ public class HttpUtil {
         return request.execute().body();
     }
 
+    public String post(String url, Map<String, Object> data) {
+        HttpRequest request = HttpRequest.
+                post(url).
+                header(Header.CONTENT_TYPE, "application/json; charset=utf-8").
+                body(gson.toJson(data));
+        return request.execute().body();
+    }
+
     public String post(String url, String data, boolean isPrint) {
         HttpRequest request = HttpRequest.
                 post(url).

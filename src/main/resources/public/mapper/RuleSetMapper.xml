@@ -4,7 +4,7 @@
 
     <select id="queryList" resultType="com.vgbhfive.v_rule.dto.ruleSet.RuleSetListDto">
         SELECT
-            id, line_no, rule_set_name, rule_set_no, first_no, first_type, second_no, second_type, combine, cond, threshold, result, version, deploy_at, is_valid, create_at
+            id, line_no, rule_set_name, rule_set_no, first_no, first_type, second_no, second_type, combine, cond, threshold, result, result_action, version, deploy_at, is_valid, create_at
         FROM rule_set
         <trim prefix="WHERE" prefixOverrides="AND">
             <if test="param.lineNo != null and param.lineNo != ''">
@@ -58,7 +58,7 @@
     </select>
 
     <select id="queryRuleSetByRuleSetNos" resultType="com.vgbhfive.v_rule.dto.deploy.SceneStruct$RuleSet">
-        SELECT rule_set_no as no, rule_set_name as name, first_no, first_type, second_no, second_type, combine, cond, threshold, result, version, is_valid
+        SELECT rule_set_no as no, rule_set_name as name, first_no, first_type, second_no, second_type, combine, cond, threshold, result, result_action, version, is_valid
         FROM rule_set
         WHERE rule_set_no IN
         <foreach collection="ruleSetNos" item="no" open="(" separator="," close=")">
@@ -92,6 +92,16 @@
             </if>
             AND is_valid = 1 AND is_delete = 0
         </trim>
+    </select>
+
+    <select id="selectListByRuleSetNoList" resultType="com.vgbhfive.v_rule.entity.RuleSetEntity">
+        SELECT *
+        FROM rule_set
+        WHERE rule_set_no IN
+        <foreach collection="ruleSetNoList" open="(" close=")" separator="," item="no">
+            #{no}
+        </foreach>
+        AND is_valid = 1 AND is_delete = 0
     </select>
 
 </mapper>

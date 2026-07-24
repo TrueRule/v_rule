@@ -14,6 +14,19 @@ CREATE TABLE `user` (
 
 INSERT INTO user (email, password, salt, status, name, mobile, create_at, update_at)VALUES('admin', 'c466d84fd47d2a2f3b1276447eec62fc', 1, 0, 'admin', 'admin', now(), now());
 
+CREATE TABLE `operation_log` (
+  `id` int(11) NOT NULL AUTO_INCREMENT COMMENT '自增主键',
+  `type` varchar(64) NOT NULL COMMENT '类型',
+  `request` mediumtext NOT NULL COMMENT '请求体',
+  `response` mediumtext NOT NULL COMMENT '响应体',
+  `cost` tinyint(1) NOT NULL COMMENT '耗时',
+  `operator_id` varchar(32) NOT NULL COMMENT '姓名',
+  `operator_name` varchar(32) NOT NULL COMMENT '手机号',
+  `create_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `type_idx` (`type`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 COMMENT='操作记录表';
+
 CREATE TABLE `line` (
   `id` int(11) NOT NULL AUTO_INCREMENT COMMENT '自增主键',
   `line_name` varchar(64) NOT NULL COMMENT '业务线名称',
@@ -22,6 +35,8 @@ CREATE TABLE `line` (
   `report_url` varchar(128) NOT NULL DEFAULT '' COMMENT 'BI服务url',
   `gateway_url` varchar(128) NOT NULL DEFAULT '' COMMENT '公共网关服务url',
   `webhook_url` varchar(128) NOT NULL DEFAULT '' COMMENT '消息通知webhook url',
+  `model_url` varchar(128) NOT NULL DEFAULT '' COMMENT '模型服务 url',
+  `feature_url` varchar(128) NOT NULL DEFAULT '' COMMENT '特征服务 url',
   `is_valid` tinyint(1) NOT NULL COMMENT '是否有效',
   `is_delete` tinyint(1) NOT NULL COMMENT '是否删除',
   `create_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -262,6 +277,7 @@ CREATE TABLE `rule` (
   `threshold` varchar(256) NOT NULL COMMENT '阈值',
   `threshold_type` varchar(256) NOT NULL COMMENT '阈值类型 fixed-固定值/datasource-数据源',
   `result` varchar(16) NOT NULL COMMENT '结果',
+  `result_action` varchar(32) NOT NULL DEFAULT '' COMMENT '结果动作',
   `demotion_strategy` tinyint(4) NOT NULL DEFAULT '1' COMMENT '子规则降级策略 1-不处理/2-忽略异常通过/3-忽略异常拒绝',
   `version` int(11) NOT NULL COMMENT '版本',
   `deploy_at` timestamp NULL DEFAULT NULL COMMENT '部署时间',
@@ -286,6 +302,7 @@ CREATE TABLE `rule_set` (
   `cond` varchar(32) NOT NULL COMMENT '条件',
   `threshold` varchar(16) NOT NULL COMMENT '阈值',
   `result` varchar(16) NOT NULL COMMENT '结果',
+  `result_action` varchar(32) NOT NULL DEFAULT '' COMMENT '结果动作',
   `version` int(11) NOT NULL COMMENT '版本',
   `deploy_at` timestamp NULL DEFAULT NULL COMMENT '部署时间',
   `is_valid` tinyint(1) NOT NULL COMMENT '是否有效',
@@ -304,6 +321,7 @@ CREATE TABLE `rule_tree` (
   `cond` varchar(32) NOT NULL COMMENT '条件',
   `threshold` varchar(16) NOT NULL COMMENT '阈值',
   `result` varchar(16) NOT NULL COMMENT '结果',
+  `result_action` varchar(32) NOT NULL DEFAULT '' COMMENT '结果动作',
   `version` int(11) NOT NULL COMMENT '版本',
   `deploy_at` timestamp NULL DEFAULT NULL COMMENT '部署时间',
   `is_valid` tinyint(1) NOT NULL COMMENT '是否有效',
@@ -512,3 +530,57 @@ CREATE TABLE `deploy` (
   KEY `line_no` (`line_no`),
   KEY `index_create_at` (`create_at`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COMMENT='场景发布表';
+
+CREATE TABLE `result_action` (
+  `id` int(11) NOT NULL AUTO_INCREMENT COMMENT '自增主键',
+  `line_no` varchar(32) NOT NULL COMMENT '业务线编码',
+  `result` varchar(32) NOT NULL COMMENT '规则结果 review/reject',
+  `action` varchar(32) NOT NULL COMMENT '动作',
+  `comment` varchar(32) NOT NULL COMMENT '描述',
+  `priority` int(11) NOT NULL COMMENT '优先级',
+  `version` int(11) NOT NULL COMMENT '版本',
+  `is_valid` tinyint(1) NOT NULL COMMENT '是否有效',
+  `is_delete` tinyint(1) NOT NULL COMMENT '是否删除',
+  `create_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `update_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `line_no` (`line_no`),
+  KEY `index_create_at` (`create_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 COMMENT='结果动作配置表';
+
+CREATE TABLE `model` (
+  `id` int(11) NOT NULL AUTO_INCREMENT COMMENT '自增主键',
+  `line_no` varchar(32) NOT NULL COMMENT '业务线编码',
+  `model_name` varchar(32) NOT NULL COMMENT '模型名称',
+  `model` Blob NOT NULL COMMENT '模型二进制数据',
+  `score_type` varchar(32) NOT NULL COMMENT '模型分值类型 AB/Prob',
+  `score_a` int(11) NULL DEFAULT NULL COMMENT 'A值',
+  `score_b` int(11) NULL DEFAULT NULL COMMENT 'B值',
+  `status` varchar(32) NOT NULL COMMENT '状态 inti/trial/success',
+  `deploy_at` timestamp NULL DEFAULT NULL COMMENT '部署时间',
+  `remark` varchar(32) NOT NULL COMMENT '备注',
+  `is_delete` tinyint(1) NOT NULL COMMENT '是否删除',
+  `create_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `update_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `line_no` (`line_no`),
+  KEY `index_create_at` (`create_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 COMMENT='模型配置表';
+
+CREATE TABLE `list_manage` (
+  `id` int(11) NOT NULL AUTO_INCREMENT COMMENT '自增主键',
+  `line_no` varchar(32) NOT NULL COMMENT '业务线编码',
+  `name` varchar(32) NOT NULL COMMENT '名称',
+  `list_type` varchar(32) NOT NULL COMMENT '名单类型 黑名单blackList/白名单whiteList/普通名单normalList',
+  `data_source_no` varchar(32) NOT NULL COMMENT '名单主体-数据源编码',
+  `deploy_at` timestamp NULL DEFAULT NULL COMMENT '部署时间',
+  `remark` varchar(32) NOT NULL COMMENT '备注',
+  `version` tinyint(11) NOT NULL COMMENT '版本',
+  `is_valid` tinyint(1) NOT NULL COMMENT '是否有效',
+  `is_delete` tinyint(1) NOT NULL COMMENT '是否删除',
+  `create_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `update_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `line_no` (`line_no`),
+  KEY `index_create_at` (`create_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 COMMENT='名单管理配置表';

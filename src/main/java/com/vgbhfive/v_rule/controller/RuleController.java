@@ -2,6 +2,7 @@ package com.vgbhfive.v_rule.controller;
 
 import com.vgbhfive.v_rule.common.aop.CheckParams;
 import com.vgbhfive.v_rule.common.aop.Log;
+import com.vgbhfive.v_rule.common.aop.OperationLog;
 import com.vgbhfive.v_rule.common.aop.Permission;
 import com.vgbhfive.v_rule.common.enums.ElementTypes;
 import com.vgbhfive.v_rule.common.enums.PermissionType;
@@ -36,6 +37,7 @@ public class RuleController {
     @Log
     @Permission(sign = "rule_manage_create", checkPermission = true, type = PermissionType.BUTTON)
     @CheckParams(type = ElementTypes.RULE)
+    @OperationLog(type = "rule_manage_create")
     public ResponseContent create(@RequestBody RuleEntity ruleEntity) {
         return ruleService.create(ruleEntity, false);
     }
@@ -44,6 +46,7 @@ public class RuleController {
     @Log
     @Permission(sign = "rule_manage_update", checkPermission = true, type = PermissionType.BUTTON)
     @CheckParams(type = ElementTypes.RULE, isUpdate = true)
+    @OperationLog(type = "rule_manage_update")
     public ResponseContent update(@RequestBody RuleEntity ruleEntity) {
         return ruleService.update(ruleEntity);
     }
@@ -51,6 +54,7 @@ public class RuleController {
     @PostMapping("/valid")
     @Log
     @Permission(sign = "rule_manage_valid", checkPermission = true, type = PermissionType.BUTTON)
+    @OperationLog(type = "rule_manage_valid")
     public ResponseContent valid(@RequestBody RuleEntity ruleEntity) {
         return ruleService.updateValid(ruleEntity.getId(), ruleEntity.getIsValid());
     }

@@ -66,7 +66,7 @@ public class SceneServiceImpl implements SceneService {
         sceneEntity.setId(null);
         sceneEntity.setIsDelete(0);
         sceneEntity.setUpdateAt(now);
-        Integer insert = sceneMapper.insert(sceneEntity);
+        int insert = sceneMapper.insert(sceneEntity);
         if (insert < 1) {
             throw new DataBaseException("创建场景失败");
         }

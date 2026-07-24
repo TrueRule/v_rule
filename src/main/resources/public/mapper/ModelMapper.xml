@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.vgbhfive.v_rule.mapper.ModelMapper">
+
+    <select id="queryList" resultType="com.vgbhfive.v_rule.dto.model.ModelListDto">
+        SELECT
+            id, line_no, model_name, score_type, score_a, score_b, status, deploy_at, remark, create_at
+        FROM model
+        <trim prefix="WHERE" prefixOverrides="AND">
+            <if test="param.lineNo != null and param.lineNo != ''">
+                line_no = #{param.lineNo}
+            </if>
+            <if test="param.modelName != null and param.modelName != ''">
+                AND model_name = #{param.modelName}
+            </if>
+            <if test="param.status != null and param.status != ''">
+                AND status = #{param.status}
+            </if>
+            <if test="param.lineNoList != null">
+                AND line_no IN
+                <foreach collection="param.lineNoList" open="(" close=")" separator="," item="no">
+                    #{no}
+                </foreach>
+            </if>
+            AND is_delete = 0
+        </trim>
+        ORDER BY create_at DESC
+        LIMIT #{start}, #{limit}
+    </select>
+
+    <select id="queryTotalCount" resultType="java.lang.Integer">
+        SELECT COUNT(*)
+        FROM model
+        <trim prefix="WHERE" prefixOverrides="AND">
+            <if test="param.lineNo != null and param.lineNo != ''">
+                line_no = #{param.lineNo}
+            </if>
+            <if test="param.modelName != null and param.modelName != ''">
+                AND model_name = #{param.modelName}
+            </if>
+            <if test="param.status != null and param.status != ''">
+                AND status = #{param.status}
+            </if>
+            <if test="param.lineNoList != null">
+                AND line_no IN
+                <foreach collection="param.lineNoList" open="(" close=")" separator="," item="no">
+                    #{no}
+                </foreach>
+            </if>
+            AND is_delete = 0
+        </trim>
+    </select>
+
+    <update id="updateStatusTrial">
+        UPDATE model
+        SET status = #{status}, update_at = now()
+        WHERE id = #{id}
+    </update>
+
+</mapper>

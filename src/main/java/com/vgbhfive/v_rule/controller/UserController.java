@@ -1,6 +1,7 @@
 package com.vgbhfive.v_rule.controller;
 
 import com.vgbhfive.v_rule.common.aop.Log;
+import com.vgbhfive.v_rule.common.aop.OperationLog;
 import com.vgbhfive.v_rule.common.aop.Permission;
 import com.vgbhfive.v_rule.common.enums.PermissionType;
 import com.vgbhfive.v_rule.dto.ResponseContent;
@@ -50,6 +51,7 @@ public class UserController {
     @PostMapping("/resetPassword")
     @Log
     @Permission(sign = "user_manage_reset_password", checkPermission = true, type = PermissionType.BUTTON)
+    @OperationLog(type = "user_manage_reset_password")
     public ResponseContent resetPassword(@RequestBody UserQueryParam param) {
         return userService.resetPassword(param.getEmail());
     }
@@ -57,6 +59,7 @@ public class UserController {
     @PostMapping("/freeze")
     @Log
     @Permission(sign = "user_manage_freeze", checkPermission = true, type = PermissionType.BUTTON)
+    @OperationLog(type = "user_manage_freeze")
     public ResponseContent freeze(@RequestBody UserQueryParam param) {
         return userService.freeze(param.getEmail());
     }
@@ -64,6 +67,7 @@ public class UserController {
     @PostMapping("/normal")
     @Log
     @Permission(sign = "user_manage_normal", checkPermission = true, type = PermissionType.BUTTON)
+    @OperationLog(type = "user_manage_normal")
     public ResponseContent normal(@RequestBody UserQueryParam param) {
         return userService.normal(param.getEmail());
     }

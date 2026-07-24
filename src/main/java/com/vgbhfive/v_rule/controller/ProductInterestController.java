@@ -2,6 +2,7 @@ package com.vgbhfive.v_rule.controller;
 
 import com.vgbhfive.v_rule.common.aop.CheckParams;
 import com.vgbhfive.v_rule.common.aop.Log;
+import com.vgbhfive.v_rule.common.aop.OperationLog;
 import com.vgbhfive.v_rule.common.aop.Permission;
 import com.vgbhfive.v_rule.common.enums.ElementTypes;
 import com.vgbhfive.v_rule.common.enums.PermissionType;
@@ -40,6 +41,7 @@ public class ProductInterestController {
     @Log
     @Permission(sign = "product_interest_manage_create", checkPermission = true, type = PermissionType.BUTTON)
     @CheckParams(type = ElementTypes.PRODUCT_INTEREST)
+    @OperationLog(type = "product_interest_manage_create")
     public ResponseContent create(@RequestBody ProductInterestEntity productInterestEntity) {
         return productInterestService.create(productInterestEntity, false);
     }
@@ -48,6 +50,7 @@ public class ProductInterestController {
     @Log
     @Permission(sign = "product_interest_manage_update", checkPermission = true, type = PermissionType.BUTTON)
     @CheckParams(type = ElementTypes.PRODUCT_INTEREST, isUpdate = true)
+    @OperationLog(type = "product_interest_manage_update")
     public ResponseContent update(@RequestBody ProductInterestEntity productInterestEntity) {
         return productInterestService.update(productInterestEntity);
     }
@@ -55,6 +58,7 @@ public class ProductInterestController {
     @PostMapping("/valid")
     @Log
     @Permission(sign = "product_interest_manage_valid", checkPermission = true, type = PermissionType.BUTTON)
+    @OperationLog(type = "product_interest_manage_valid")
     public ResponseContent valid(@RequestBody ProductInterestEntity productInterestEntity) {
         return productService.updateValid(productInterestEntity.getId(), productInterestEntity.getIsValid());
     }

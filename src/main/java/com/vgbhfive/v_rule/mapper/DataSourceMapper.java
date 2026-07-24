@@ -29,4 +29,6 @@ public interface DataSourceMapper extends BaseMapper<DataSourceEntity> {
 
     DataSourceEntity queryDataSourceByCategory(@Param("dataCategoryNo") String dataCategoryNo, @Param("field") String field);
 
+    List<DataSourceEntity> queryDataSourceListByCategoryNo(@Param("dataCategoryNo") String dataCategoryNo);
+
 }

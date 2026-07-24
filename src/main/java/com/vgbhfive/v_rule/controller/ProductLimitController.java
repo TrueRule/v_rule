@@ -2,6 +2,7 @@ package com.vgbhfive.v_rule.controller;
 
 import com.vgbhfive.v_rule.common.aop.CheckParams;
 import com.vgbhfive.v_rule.common.aop.Log;
+import com.vgbhfive.v_rule.common.aop.OperationLog;
 import com.vgbhfive.v_rule.common.aop.Permission;
 import com.vgbhfive.v_rule.common.enums.ElementTypes;
 import com.vgbhfive.v_rule.common.enums.PermissionType;
@@ -41,6 +42,7 @@ public class ProductLimitController {
     @Log
     @Permission(sign = "product_limit_manage_create", checkPermission = true, type = PermissionType.BUTTON)
     @CheckParams(type = ElementTypes.PRODUCT_LIMIT)
+    @OperationLog(type = "product_limit_manage_create")
     public ResponseContent create(@RequestBody ProductLimitEntity productLimitEntity) {
         return productLimitService.create(productLimitEntity, false);
     }
@@ -49,6 +51,7 @@ public class ProductLimitController {
     @Log
     @Permission(sign = "product_limit_manage_update", checkPermission = true, type = PermissionType.BUTTON)
     @CheckParams(type = ElementTypes.PRODUCT_LIMIT, isUpdate = true)
+    @OperationLog(type = "product_limit_manage_update")
     public ResponseContent update(@RequestBody ProductLimitEntity productLimitEntity) {
         return productLimitService.update(productLimitEntity);
     }
@@ -56,6 +59,7 @@ public class ProductLimitController {
     @PostMapping("/valid")
     @Log
     @Permission(sign = "product_limit_manage_valid", checkPermission = true, type = PermissionType.BUTTON)
+    @OperationLog(type = "product_limit_manage_valid")
     public ResponseContent valid(@RequestBody ProductInterestEntity productInterestEntity) {
         return productService.updateValid(productInterestEntity.getId(), productInterestEntity.getIsValid());
     }

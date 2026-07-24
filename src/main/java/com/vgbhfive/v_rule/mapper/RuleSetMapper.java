@@ -30,4 +30,6 @@ public interface RuleSetMapper extends BaseMapper<RuleSetEntity> {
 
     List<DropdownList> selectDropdownList(@Param("lineNo") String lineNo, @Param("list") List<String> lineNoList);
 
+    List<RuleSetEntity> selectListByRuleSetNoList(@Param("ruleSetNoList") List<String> ruleSetNoList);
+
 }

@@ -69,7 +69,7 @@ public class LineServiceImpl implements LineService {
         lineEntity.setId(null);
         lineEntity.setIsDelete(0);
         lineEntity.setUpdateAt(now);
-        Integer insert = lineMapper.insert(lineEntity);
+        int insert = lineMapper.insert(lineEntity);
         if (insert < 1) {
             throw new DataBaseException("新增业务线失败");
         }
@@ -132,7 +132,7 @@ public class LineServiceImpl implements LineService {
         LineEntity oldLineEntity = new LineEntity();
         oldLineEntity.setIsDelete(1);
         oldLineEntity.setUpdateAt(new Date());
-        Integer update = lineMapper.update(oldLineEntity,
+        int update = lineMapper.update(oldLineEntity,
                 new UpdateWrapper<LineEntity>().eq("id", lineEntity.getId()).eq("is_delete", 0));
         if (update < 1) {
             throw new DataBaseException("修改业务线失败");

@@ -4,14 +4,17 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.vgbhfive.v_rule.common.aop.Valid;
 import com.vgbhfive.v_rule.common.enums.CategoryType;
 import com.vgbhfive.v_rule.common.enums.ElementTypes;
+import com.vgbhfive.v_rule.common.enums.ValueType;
 import com.vgbhfive.v_rule.common.exception.ParamException;
+import com.vgbhfive.v_rule.entity.DataCategoryDetailEntity;
 import com.vgbhfive.v_rule.entity.DataCategoryEntity;
+import com.vgbhfive.v_rule.entity.DataSourceEntity;
 import com.vgbhfive.v_rule.mapper.DataCategoryMapper;
+import com.vgbhfive.v_rule.mapper.DataSourceMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
-import java.util.Objects;
+import java.util.*;
 
 /**
  * @Author vgbhfive
@@ -23,6 +26,8 @@ public class DataCategoryValid implements ValidService<com.vgbhfive.v_rule.entit
 
     @Autowired
     private DataCategoryMapper dataCategoryMapper;
+    @Autowired
+    private DataSourceMapper dataSourceMapper;
 
     @Override
     public void checkParams(DataCategoryEntity dataCategoryEntity, boolean isUpdate) {
@@ -66,11 +71,96 @@ public class DataCategoryValid implements ValidService<com.vgbhfive.v_rule.entit
         }
 
         // HTTP 数据源分类一级来源必须为【http】
-        if (dataCategoryEntity.getCategoryType().equals(CategoryType.HTTP.getType())) {
-            if (!dataCategoryEntity.getSourceFrom().equals(CategoryType.HTTP.getKey())) {
-                throw new ParamException("HTTP 数据源分类一级来源必须为【http】" + dataCategoryEntity.getSourceFrom());
+        if (dataCategoryEntity.getCategoryType().equals(CategoryType.HTTP.getType()) &&
+                !dataCategoryEntity.getSourceFrom().equals(CategoryType.HTTP.getKey())) {
+            throw new ParamException("HTTP 数据源分类一级来源必须为【http】" + dataCategoryEntity.getSourceFrom());
+        }
+
+        // 评分卡数据源分类一级来源必须为【scoreCard】
+        if (dataCategoryEntity.getCategoryType().equals(CategoryType.SCORECARD.getType()) &&
+                !dataCategoryEntity.getSourceFrom().equals(CategoryType.SCORECARD.getKey())) {
+            throw new ParamException("评分卡数据源分类一级来源必须为【scoreCard】" + dataCategoryEntity.getSourceFrom());
+        }
+
+        // 本地表数据源分类一级来源必须为【localTable】
+        if (dataCategoryEntity.getCategoryType().equals(CategoryType.LOCAL_TABLE.getType()) &&
+                !dataCategoryEntity.getSourceFrom().equals(CategoryType.LOCAL_TABLE.getKey())) {
+            throw new ParamException("本地表数据源分类一级来源必须为【localTable】" + dataCategoryEntity.getSourceFrom());
+        }
+
+        // 循环依赖
+        if (checkCircleDependency(dataCategoryEntity, isUpdate)) {
+            throw new ParamException("当前数据源分类依赖的数据源中存在循环依赖，请仔细检查！");
+        }
+    }
+
+    /**
+     * 检查数据源分类依赖的数据源是否存在循环依赖
+     * @param entity 数据源分类
+     * @param isUpdate 是否更新操作
+     * @return
+     */
+    private boolean checkCircleDependency(DataCategoryEntity entity, boolean isUpdate) {
+        if (Objects.isNull(entity) || Objects.isNull(entity.getDetailList()) || entity.getDetailList().isEmpty()) {
+            return false;
+        }
+
+        Set<String> visited = new HashSet<>(); // 已访问的 dataSourceNo 集合
+        Set<String> globalVisited = new HashSet<>(); // 全局已访问的 dataSourceNo 集合
+        if (isUpdate) {
+            // 更新时将当前数据源分类下属的数据源编码加入visited 中，避免自身循环依赖
+            List<DataSourceEntity> dataSourceEntityList = dataSourceMapper.queryDataSourceListByCategoryNo(entity.getDataCategoryNo());
+            dataSourceEntityList.forEach(dataSourceEntity -> {
+                visited.add(dataSourceEntity.getDataSourceNo());
+            });
+        }
+        for (DataCategoryDetailEntity detailEntity : entity.getDetailList()) {
+            if (ValueType.DATASOURCE.getType().equals(detailEntity.getValueType())) {
+                if (dfsCheck(detailEntity.getValue(), visited, globalVisited)) {
+                    return true;
+                }
             }
         }
+        return false;
+    }
+
+    /**
+     * 深度优先搜索检测环
+     * @param dataSourceNo 数据源编码
+     * @param visited 已访问的 dataSourceNo 集合
+     * @param globalVisited 全局已访问的 dataSourceNo 集合
+     * @return
+     */
+    private boolean dfsCheck(String dataSourceNo, Set<String> visited, Set<String> globalVisited) {
+        if (Objects.isNull(dataSourceNo)) {
+            return false;
+        }
+
+        // 1. 检查当前路径中是否存在循环依赖
+        if (visited.contains(dataSourceNo)) {
+            return true;
+        }
+        // 2. 全局无循环依赖
+        if (globalVisited.contains(dataSourceNo)) {
+            return false;
+        }
+        visited.add(dataSourceNo); // 标记
+
+        // 3. 根据dataSourceNo 反查其对应的DataCategoryEntity
+        DataCategoryEntity entity = dataCategoryMapper.queryEntityByDataSourceNo(dataSourceNo);
+        if (Objects.nonNull(entity.getDetailList())) {
+            for (DataCategoryDetailEntity detailEntity : entity.getDetailList()) {
+                if (ValueType.DATASOURCE.getType().equals(detailEntity.getValueType())) {
+                    if (dfsCheck(detailEntity.getValue(), visited, globalVisited)) {
+                        return true;
+                    }
+                }
+            }
+        }
+
+        visited.remove(dataSourceNo); // 回溯
+        globalVisited.add(dataSourceNo); // 全局标记
+        return false;
     }
 
 }

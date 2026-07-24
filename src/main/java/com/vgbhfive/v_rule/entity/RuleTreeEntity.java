@@ -59,6 +59,12 @@ public class RuleTreeEntity {
      */
     private String result;
 
+    /**
+     * 处置动作
+     * @see ResultActionEntity
+     */
+    private String resultAction;
+
     private Integer version;
 
     /**

@@ -2,6 +2,7 @@ package com.vgbhfive.v_rule.controller;
 
 import com.vgbhfive.v_rule.common.aop.CheckParams;
 import com.vgbhfive.v_rule.common.aop.Log;
+import com.vgbhfive.v_rule.common.aop.OperationLog;
 import com.vgbhfive.v_rule.common.aop.Permission;
 import com.vgbhfive.v_rule.common.enums.ElementTypes;
 import com.vgbhfive.v_rule.common.enums.PermissionType;
@@ -36,6 +37,7 @@ public class DivideController {
     @Log
     @Permission(sign = "divide_manage_create", checkPermission = true, type = PermissionType.BUTTON)
     @CheckParams(type = ElementTypes.DIVIDE)
+    @OperationLog(type = "divide_manage_create")
     public ResponseContent create(@RequestBody DivideEntity divideEntity) {
         return divideService.create(divideEntity, false);
     }
@@ -44,6 +46,7 @@ public class DivideController {
     @Log
     @Permission(sign = "divide_manage_update", checkPermission = true, type = PermissionType.BUTTON)
     @CheckParams(type = ElementTypes.DIVIDE, isUpdate = true)
+    @OperationLog(type = "divide_manage_update")
     public ResponseContent update(@RequestBody DivideEntity divideEntity) {
         return divideService.update(divideEntity);
     }
@@ -58,6 +61,7 @@ public class DivideController {
     @PostMapping("/valid")
     @Log
     @Permission(sign = "divide_manage_valid", checkPermission = true, type = PermissionType.BUTTON)
+    @OperationLog(type = "divide_manage_valid")
     public ResponseContent valid(@RequestBody DivideEntity divideEntity) {
         return divideService.updateValid(divideEntity.getId(), divideEntity.getIsValid());
     }

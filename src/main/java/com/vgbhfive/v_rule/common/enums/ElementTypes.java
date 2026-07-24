@@ -24,6 +24,7 @@ public enum ElementTypes {
     RULE_SET("ruleSet"),
     RULE_TREE("ruleTree"),
     RULE("rule"),
+    RESULT_ACTION("resultAction"),
     DATA_CATEGORY("dataCategory"),
     DATA_SOURCE("dataSource"),
     ;

@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.vgbhfive.v_rule.mapper.ResultActionMapper">
+
+    <select id="queryList" resultType="com.vgbhfive.v_rule.dto.resultAction.ReviewActionListDto">
+        SELECT
+            id, line_no, result, action, comment, priority, is_valid, version, create_at
+        FROM result_action
+        <trim prefix="WHERE" prefixOverrides="AND">
+            <if test="param.lineNo != null and param.lineNo != ''">
+                line_no = #{param.lineNo}
+            </if>
+            <if test="param.result != null and param.result != ''">
+                AND result = #{param.result}
+            </if>
+            <if test="param.comment != null and param.comment != ''">
+                AND comment like CONCAT(#{param.comment}, '%')
+            </if>
+            <if test="param.action != null and param.action != ''">
+                AND action = #{param.action}
+            </if>
+            <if test="param.isValid != null">
+                AND is_valid = #{param.isValid}
+            </if>
+            <if test="param.lineNoList != null">
+                AND line_no IN
+                <foreach collection="param.lineNoList" open="(" close=")" separator="," item="no">
+                    #{no}
+                </foreach>
+            </if>
+            AND is_delete = 0
+        </trim>
+        ORDER BY create_at DESC
+        LIMIT #{start}, #{limit}
+    </select>
+
+    <select id="queryTotalCount" resultType="java.lang.Integer">
+        SELECT COUNT(*)
+        FROM result_action
+        <trim prefix="WHERE" prefixOverrides="AND">
+            <if test="param.lineNo != null and param.lineNo != ''">
+                line_no = #{param.lineNo}
+            </if>
+            <if test="param.result != null and param.result != ''">
+                AND result = #{param.result}
+            </if>
+            <if test="param.comment != null and param.comment != ''">
+                AND comment like CONCAT(#{param.comment}, '%')
+            </if>
+            <if test="param.action != null and param.action != ''">
+                AND action = #{param.action}
+            </if>
+            <if test="param.isValid != null">
+                AND is_valid = #{param.isValid}
+            </if>
+            <if test="param.lineNoList != null">
+                AND line_no IN
+                <foreach collection="param.lineNoList" open="(" close=")" separator="," item="no">
+                    #{no}
+                </foreach>
+            </if>
+            AND is_delete = 0
+        </trim>
+    </select>
+
+    <select id="selectDropdownList" resultType="com.vgbhfive.v_rule.dto.DropdownList">
+        SELECT action as value, comment as `key`
+        FROM result_action
+        <trim prefix="WHERE" prefixOverrides="AND">
+            <if test="lineNo != null and lineNo != ''">
+                line_no = #{lineNo}
+            </if>
+            <if test="result != null and result != ''">
+                AND result = #{result}
+            </if>
+            <if test="list != null">
+                AND line_no IN
+                <foreach collection="list" open="(" close=")" separator="," item="no">
+                    #{no}
+                </foreach>
+            </if>
+            AND is_valid = 1 AND is_delete = 0
+        </trim>
+    </select>
+
+</mapper>

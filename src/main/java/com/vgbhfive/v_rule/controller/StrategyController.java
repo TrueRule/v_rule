@@ -2,6 +2,7 @@ package com.vgbhfive.v_rule.controller;
 
 import com.vgbhfive.v_rule.common.aop.CheckParams;
 import com.vgbhfive.v_rule.common.aop.Log;
+import com.vgbhfive.v_rule.common.aop.OperationLog;
 import com.vgbhfive.v_rule.common.aop.Permission;
 import com.vgbhfive.v_rule.common.enums.ElementTypes;
 import com.vgbhfive.v_rule.common.enums.PermissionType;
@@ -36,6 +37,7 @@ public class StrategyController {
     @Log
     @Permission(sign = "strategy_manage_create", checkPermission = true, type = PermissionType.BUTTON)
     @CheckParams(type = ElementTypes.STRATEGY)
+    @OperationLog(type = "strategy_manage_create")
     public ResponseContent create(@RequestBody StrategyEntity strategyEntity) {
         return strategyService.create(strategyEntity, false);
     }
@@ -51,6 +53,7 @@ public class StrategyController {
     @Log
     @Permission(sign = "strategy_manage_update", checkPermission = true, type = PermissionType.BUTTON)
     @CheckParams(type = ElementTypes.STRATEGY, isUpdate = true)
+    @OperationLog(type = "strategy_manage_update")
     public ResponseContent update(@RequestBody StrategyEntity strategyEntity) {
         return strategyService.update(strategyEntity);
     }
@@ -58,6 +61,7 @@ public class StrategyController {
     @PostMapping("/valid")
     @Log
     @Permission(sign = "strategy_manage_valid", checkPermission = true, type = PermissionType.BUTTON)
+    @OperationLog(type = "strategy_manage_valid")
     public ResponseContent updateValid(@RequestBody StrategyEntity strategyEntity) {
         return strategyService.updateValid(strategyEntity.getId(), strategyEntity.getIsValid());
     }

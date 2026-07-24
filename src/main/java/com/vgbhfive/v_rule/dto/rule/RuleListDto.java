@@ -29,6 +29,8 @@ public class RuleListDto {
 
     private String result;
 
+    private String resultAction;
+
     private Integer demotionStrategy;
 
     private Integer version;

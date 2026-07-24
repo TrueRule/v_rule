@@ -3,10 +3,7 @@ package com.vgbhfive.v_rule.common.enums;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 /**
  * @projectName: v_rule
@@ -39,5 +36,16 @@ public enum ResultType {
         return values;
     }
 
+    public static List<Map<String, Object>> allResultActionInstance() {
+        List<Map<String, Object>> values = new ArrayList<>();
+        for (ResultType value : Arrays.asList(ResultType.REJECT, ResultType.REVIEW)) {
+            Map<String, Object> tmp = new HashMap<>();
+            tmp.put("id", value.getId());
+            tmp.put("name", value.getName());
+            tmp.put("result", value.getResult());
+            values.add(tmp);
+        }
+        return values;
+    }
 
 }

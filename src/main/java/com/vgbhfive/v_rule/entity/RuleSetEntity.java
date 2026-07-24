@@ -86,6 +86,12 @@ public class RuleSetEntity {
     private String result;
 
     /**
+     * 处置动作
+     * @see ResultActionEntity
+     */
+    private String resultAction;
+
+    /**
      * 版本
      */
     private Integer version;

@@ -36,6 +36,15 @@ public class RedisUtil {
         redisTemplate.opsForValue().set(key, value, time, unit);
     }
 
+    public void setSet(String key, Object value, Integer time, TimeUnit unit) {
+        redisTemplate.opsForSet().add(key, value);
+        redisTemplate.expire(key, time, unit);
+    }
+
+    public Long getSetSize(String key) {
+        return redisTemplate.opsForSet().size(key);
+    }
+
     public void expire(String key, long timeout, TimeUnit unit) {
         redisTemplate.expire(key, timeout, unit);
     }

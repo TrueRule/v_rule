@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.vgbhfive.v_rule.mapper.OperationLogMapper">
+
+    <select id="queryList" resultType="com.vgbhfive.v_rule.dto.operation.OperationLogListDto">
+        SELECT
+            id, type, cost, request, operator_id, operator_name, create_at
+        FROM operation_log
+        <trim prefix="WHERE" prefixOverrides="AND">
+            <if test="param.type != null and param.type != ''">
+                type = #{param.type}
+            </if>
+            <if test="param.operatorName != null and param.operatorName != ''">
+                AND operator_name = #{param.operatorName}
+            </if>
+            <if test="param.lineNoList != null">
+                AND line_no IN
+                <foreach collection="param.lineNoList" open="(" close=")" separator="," item="no">
+                    #{no}
+                </foreach>
+            </if>
+        </trim>
+        ORDER BY create_at DESC
+        LIMIT #{start}, #{limit}
+    </select>
+
+    <select id="queryTotalCount" resultType="java.lang.Integer">
+        SELECT COUNT(*)
+        FROM operation_log
+        <trim prefix="WHERE" prefixOverrides="AND">
+            <if test="param.type != null and param.type != ''">
+                type = #{param.type}
+            </if>
+            <if test="param.operatorName != null and param.operatorName != ''">
+                AND operator_name = #{param.operatorName}
+            </if>
+            <if test="param.lineNoList != null">
+                AND line_no IN
+                <foreach collection="param.lineNoList" open="(" close=")" separator="," item="no">
+                    #{no}
+                </foreach>
+            </if>
+        </trim>
+    </select>
+
+</mapper>

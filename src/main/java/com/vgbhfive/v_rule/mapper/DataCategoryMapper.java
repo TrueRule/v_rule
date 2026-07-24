@@ -30,4 +30,6 @@ public interface DataCategoryMapper extends BaseMapper<DataCategoryEntity> {
 
     List<DropdownList> selectDropdownList(@Param("lineNo") String lineNo, @Param("list") List<String> lineNoList);
 
+    DataCategoryEntity queryEntityByDataSourceNo(@Param("dataSourceNo") String dataSourceNo);
+
 }

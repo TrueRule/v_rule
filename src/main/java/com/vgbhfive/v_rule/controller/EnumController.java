@@ -115,10 +115,40 @@ public class EnumController {
         return ResponseContent.success(ResultType.allInstance());
     }
 
+    @GetMapping("/resultActionType")
+    @Permission
+    public ResponseContent<List<Map<String, Object>>> resultActionType() {
+        return ResponseContent.success(ResultType.allResultActionInstance());
+    }
+
     @GetMapping("/sceneType")
     @Permission
     public ResponseContent<List<Map<String, Object>>> sceneType() {
         return ResponseContent.success(SceneType.allInstance());
+    }
+
+    @GetMapping("/modelScoreType")
+    @Permission
+    public ResponseContent<List<Map<String, Object>>> modelScoreType() {
+        return ResponseContent.success(ModelScoreType.allInstance());
+    }
+
+    @GetMapping("/modelStatusType")
+    @Permission
+    public ResponseContent<List<Map<String, Object>>> modelStatusType() {
+        return ResponseContent.success(ModelStatusType.allInstance());
+    }
+
+    @GetMapping("/featureStatusType")
+    @Permission
+    public ResponseContent<List<Map<String, Object>>> featureStatusType() {
+        return ResponseContent.success(FeatureStatusType.allInstance());
+    }
+
+    @GetMapping("/listManageType")
+    @Permission
+    public ResponseContent<List<Map<String, Object>>> listManageType() {
+        return ResponseContent.success(ListTypeEnum.allInstance());
     }
 
 }

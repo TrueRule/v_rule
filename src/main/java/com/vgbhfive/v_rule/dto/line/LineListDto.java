@@ -26,6 +26,10 @@ public class LineListDto {
 
     private String webhookUrl;
 
+    private String modelUrl;
+
+    private String featureUrl;
+
     private Integer isValid;
 
     private Date createAt;

@@ -2,6 +2,7 @@ package com.vgbhfive.v_rule.controller;
 
 import com.vgbhfive.v_rule.common.aop.CheckParams;
 import com.vgbhfive.v_rule.common.aop.Log;
+import com.vgbhfive.v_rule.common.aop.OperationLog;
 import com.vgbhfive.v_rule.common.aop.Permission;
 import com.vgbhfive.v_rule.common.enums.ElementTypes;
 import com.vgbhfive.v_rule.common.enums.PermissionType;
@@ -37,6 +38,7 @@ public class DataCategoryController {
     @Log
     @Permission(sign = "data_category_manage_create", checkPermission = true, type = PermissionType.BUTTON)
     @CheckParams(type = ElementTypes.DATA_CATEGORY)
+    @OperationLog(type = "data_category_manage_create")
     public ResponseContent create(@RequestBody DataCategoryEntity dataCategoryEntity) {
         return dataCategoryService.create(dataCategoryEntity, false);
     }
@@ -45,6 +47,7 @@ public class DataCategoryController {
     @Log
     @Permission(sign = "data_category_manage_update", checkPermission = true, type = PermissionType.BUTTON)
     @CheckParams(type = ElementTypes.DATA_CATEGORY, isUpdate = true)
+    @OperationLog(type = "data_category_manage_update")
     public ResponseContent update(@RequestBody DataCategoryEntity dataCategoryEntity) {
         return dataCategoryService.update(dataCategoryEntity);
     }
@@ -52,6 +55,7 @@ public class DataCategoryController {
     @PostMapping("/valid")
     @Log
     @Permission(sign = "data_category_manage_valid", checkPermission = true, type = PermissionType.BUTTON)
+    @OperationLog(type = "data_category_manage_valid")
     public ResponseContent valid(@RequestBody DataCategoryEntity dataCategoryEntity) {
         return dataCategoryService.updateValid(dataCategoryEntity.getId(), dataCategoryEntity.getIsValid());
     }

@@ -112,4 +112,33 @@
         </trim>
     </select>
 
+    <select id="queryEntityByDataSourceNo" resultMap="queryDetailById">
+        SELECT
+            dc.id,
+            dc.line_no,
+            dc.data_category_name,
+            dc.data_category_no,
+            dc.source_from,
+            dc.source_type,
+            dc.category_type,
+            dc.priority,
+            dc.version,
+            dc.is_valid,
+            dc.is_delete,
+            dc.create_at,
+            dcd.key,
+            dcd.value_type,
+            dcd.value,
+            dcd.trial_value
+        FROM data_category dc
+        INNER JOIN (
+            SELECT DISTINCT data_category_no
+            FROM data_source
+            WHERE data_source_no = #{dataSourceNo}
+            AND is_delete = 0
+        ) ds_temp ON dc.data_category_no = ds_temp.data_category_no
+        LEFT JOIN data_category_detail dcd ON dc.data_category_no = dcd.data_category_no AND dcd.is_delete = 0
+        WHERE dc.is_delete = 0 AND dc.is_valid = 1
+    </select>
+
 </mapper>

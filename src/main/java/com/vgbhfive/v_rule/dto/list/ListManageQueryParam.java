@@ -11,14 +11,16 @@ import java.util.List;
  * @Date 2026/5/28 12:12
  */
 @Data
-public class BlackListQueryParam extends PageRequest {
+public class ListManageQueryParam extends PageRequest {
 
     @NotBlank
     private String lineNo;
 
-    private String valueType;
+    private String name;
 
-    private String value;
+    private String listType;
+
+    private String dataSourceNo;
 
     private Integer isValid;
 

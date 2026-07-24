@@ -65,7 +65,7 @@ public class RuleServiceImpl implements RuleService {
         ruleEntity.setId(null);
         ruleEntity.setIsDelete(0);
         ruleEntity.setUpdateAt(now);
-        Integer insert = ruleMapper.insert(ruleEntity);
+        int insert = ruleMapper.insert(ruleEntity);
         if (insert < 1) {
             throw new DataBaseException("创建规则失败");
         }
@@ -77,7 +77,7 @@ public class RuleServiceImpl implements RuleService {
         RuleEntity oldRuleEntity = new RuleEntity();
         oldRuleEntity.setIsDelete(1);
         oldRuleEntity.setUpdateAt(new Date());
-        Integer update = ruleMapper.update(oldRuleEntity,
+        int update = ruleMapper.update(oldRuleEntity,
                 new UpdateWrapper<RuleEntity>().eq("id", ruleEntity.getId()).eq("is_delete", 0));
         if (update < 1) {
             throw new DataBaseException("更新规则失败");

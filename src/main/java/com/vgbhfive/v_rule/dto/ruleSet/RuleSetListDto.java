@@ -35,6 +35,8 @@ public class RuleSetListDto {
 
     private String result;
 
+    private String resultAction;
+
     private Integer version;
 
     private Date deployAt;

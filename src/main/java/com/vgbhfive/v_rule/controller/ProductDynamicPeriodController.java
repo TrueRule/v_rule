@@ -2,6 +2,7 @@ package com.vgbhfive.v_rule.controller;
 
 import com.vgbhfive.v_rule.common.aop.CheckParams;
 import com.vgbhfive.v_rule.common.aop.Log;
+import com.vgbhfive.v_rule.common.aop.OperationLog;
 import com.vgbhfive.v_rule.common.aop.Permission;
 import com.vgbhfive.v_rule.common.enums.ElementTypes;
 import com.vgbhfive.v_rule.common.enums.PermissionType;
@@ -42,6 +43,7 @@ public class ProductDynamicPeriodController {
     @Log
     @Permission(sign = "product_dynamic_period_manage_create", checkPermission = true, type = PermissionType.BUTTON)
     @CheckParams(type = ElementTypes.PRODUCT_DYNAMIC_PERIOD)
+    @OperationLog(type = "product_dynamic_period_manage_create")
     public ResponseContent create(@RequestBody ProductDynamicPeriodEntity productDynamicPeriodEntity) {
         return productDynamicPeriodService.create(productDynamicPeriodEntity, false);
     }
@@ -50,6 +52,7 @@ public class ProductDynamicPeriodController {
     @Log
     @Permission(sign = "product_dynamic_period_manage_update", checkPermission = true, type = PermissionType.BUTTON)
     @CheckParams(type = ElementTypes.PRODUCT_DYNAMIC_PERIOD, isUpdate = true)
+    @OperationLog(type = "product_dynamic_period_manage_update")
     public ResponseContent update(@RequestBody ProductDynamicPeriodEntity productDynamicPeriodEntity) {
         return productDynamicPeriodService.update(productDynamicPeriodEntity);
     }
@@ -57,6 +60,7 @@ public class ProductDynamicPeriodController {
     @PostMapping("/valid")
     @Log
     @Permission(sign = "product_dynamic_period_manage_valid", checkPermission = true, type = PermissionType.BUTTON)
+    @OperationLog(type = "product_dynamic_period_manage_valid")
     public ResponseContent valid(@RequestBody ProductDynamicPeriodEntity productDynamicPeriodEntity) {
         return productService.updateValid(productDynamicPeriodEntity.getId(), productDynamicPeriodEntity.getIsValid());
     }

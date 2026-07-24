@@ -202,6 +202,8 @@ public class SceneStruct {
         private String threshold;
         private String thresholdType;
         private String result;
+        private String resultAction;
+        private Integer resultActionPriority;
         private Integer demotionStrategy;
     }
 
@@ -220,6 +222,8 @@ public class SceneStruct {
         private String cond;
         private String threshold;
         private String result;
+        private String resultAction;
+        private Integer resultActionPriority;
     }
 
     /**
@@ -232,6 +236,8 @@ public class SceneStruct {
         private String cond;
         private String threshold;
         private String result;
+        private String resultAction;
+        private Integer resultActionPriority;
         private List<RuleTreeDetail> detailList;
     }
 

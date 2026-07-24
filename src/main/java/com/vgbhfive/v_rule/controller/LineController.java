@@ -2,6 +2,7 @@ package com.vgbhfive.v_rule.controller;
 
 import com.vgbhfive.v_rule.common.aop.CheckParams;
 import com.vgbhfive.v_rule.common.aop.Log;
+import com.vgbhfive.v_rule.common.aop.OperationLog;
 import com.vgbhfive.v_rule.common.aop.Permission;
 import com.vgbhfive.v_rule.common.enums.ElementTypes;
 import com.vgbhfive.v_rule.common.enums.PermissionType;
@@ -37,6 +38,7 @@ public class LineController {
     @Log
     @Permission(sign = "line_manage_create", checkPermission = true, type = PermissionType.BUTTON)
     @CheckParams(type = ElementTypes.LINE)
+    @OperationLog(type = "line_manage_create")
     public ResponseContent create(@Valid @RequestBody LineEntity lineEntity) {
         return lineService.create(lineEntity, false);
     }
@@ -45,6 +47,7 @@ public class LineController {
     @Log
     @Permission(sign = "line_manage_update", checkPermission = true, type = PermissionType.BUTTON)
     @CheckParams(type = ElementTypes.LINE, isUpdate = true)
+    @OperationLog(type = "line_manage_update")
     public ResponseContent update(@Valid @RequestBody LineEntity lineEntity) {
         return lineService.update(lineEntity);
     }

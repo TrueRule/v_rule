@@ -59,6 +59,16 @@ public class LineEntity {
      */
     private String webhookUrl;
 
+    /**
+     * 模型服务URL
+     */
+    private String modelUrl;
+
+    /**
+     * 特征服务URL
+     */
+    private String featureUrl;
+
     private Integer isValid;
 
     private Integer isDelete;

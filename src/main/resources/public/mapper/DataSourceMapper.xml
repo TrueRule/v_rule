@@ -102,4 +102,10 @@
         WHERE data_category_no = #{dataCategoryNo} AND field = #{field}
     </select>
 
+    <select id="queryDataSourceListByCategoryNo" resultType="com.vgbhfive.v_rule.entity.DataSourceEntity">
+        SELECT *
+        FROM data_source
+        WHERE data_category_no = #{dataCategoryNo}
+    </select>
+
 </mapper>
