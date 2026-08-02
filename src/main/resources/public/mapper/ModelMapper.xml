@@ -4,7 +4,7 @@
 
     <select id="queryList" resultType="com.vgbhfive.v_rule.dto.model.ModelListDto">
         SELECT
-            id, line_no, model_name, score_type, score_a, score_b, status, deploy_at, remark, create_at
+            id, line_no, model_version, model_name, score_type, score_a, score_b, status, deploy_at, remark, create_at
         FROM model
         <trim prefix="WHERE" prefixOverrides="AND">
             <if test="param.lineNo != null and param.lineNo != ''">
@@ -56,5 +56,11 @@
         SET status = #{status}, update_at = now()
         WHERE id = #{id}
     </update>
+
+    <select id="queryByLineNoAndVersionAndStatus" resultType="com.vgbhfive.v_rule.entity.ModelEntity">
+        SELECT id
+        FROM model
+        WHERE line_no = #{lineNo} AND model_version = #{modelVersion} AND status = #{status}
+    </select>
 
 </mapper>

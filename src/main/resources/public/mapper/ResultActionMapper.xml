@@ -4,14 +4,11 @@
 
     <select id="queryList" resultType="com.vgbhfive.v_rule.dto.resultAction.ReviewActionListDto">
         SELECT
-            id, line_no, result, action, comment, priority, is_valid, version, create_at
+            id, line_no, action, comment, priority, is_valid, version, create_at
         FROM result_action
         <trim prefix="WHERE" prefixOverrides="AND">
             <if test="param.lineNo != null and param.lineNo != ''">
                 line_no = #{param.lineNo}
-            </if>
-            <if test="param.result != null and param.result != ''">
-                AND result = #{param.result}
             </if>
             <if test="param.comment != null and param.comment != ''">
                 AND comment like CONCAT(#{param.comment}, '%')
@@ -41,9 +38,6 @@
             <if test="param.lineNo != null and param.lineNo != ''">
                 line_no = #{param.lineNo}
             </if>
-            <if test="param.result != null and param.result != ''">
-                AND result = #{param.result}
-            </if>
             <if test="param.comment != null and param.comment != ''">
                 AND comment like CONCAT(#{param.comment}, '%')
             </if>
@@ -69,9 +63,6 @@
         <trim prefix="WHERE" prefixOverrides="AND">
             <if test="lineNo != null and lineNo != ''">
                 line_no = #{lineNo}
-            </if>
-            <if test="result != null and result != ''">
-                AND result = #{result}
             </if>
             <if test="list != null">
                 AND line_no IN

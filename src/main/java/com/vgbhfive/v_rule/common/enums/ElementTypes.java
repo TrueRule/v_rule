@@ -27,6 +27,7 @@ public enum ElementTypes {
     RESULT_ACTION("resultAction"),
     DATA_CATEGORY("dataCategory"),
     DATA_SOURCE("dataSource"),
+    MODEL("model"),
     ;
 
     private String name;

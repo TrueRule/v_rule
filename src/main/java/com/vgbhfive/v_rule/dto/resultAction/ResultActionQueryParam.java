@@ -14,8 +14,6 @@ public class ResultActionQueryParam extends PageRequest {
 
     private String lineNo;
 
-    private String result;
-
     private String comment;
 
     private String action;

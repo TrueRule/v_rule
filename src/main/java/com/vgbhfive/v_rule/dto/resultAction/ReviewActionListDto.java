@@ -15,8 +15,6 @@ public class ReviewActionListDto {
 
     private String lineNo;
 
-    private String result;
-
     private String action;
 
     private String comment;

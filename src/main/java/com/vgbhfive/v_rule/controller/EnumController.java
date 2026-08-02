@@ -115,12 +115,6 @@ public class EnumController {
         return ResponseContent.success(ResultType.allInstance());
     }
 
-    @GetMapping("/resultActionType")
-    @Permission
-    public ResponseContent<List<Map<String, Object>>> resultActionType() {
-        return ResponseContent.success(ResultType.allResultActionInstance());
-    }
-
     @GetMapping("/sceneType")
     @Permission
     public ResponseContent<List<Map<String, Object>>> sceneType() {

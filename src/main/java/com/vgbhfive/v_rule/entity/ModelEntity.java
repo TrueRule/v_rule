@@ -34,14 +34,19 @@ public class ModelEntity {
     private String lineNo;
 
     /**
-     * 模型名称
+     * 模型版本
      */
-    private String modelName;
+    private String modelVersion;
 
     /**
      * 模型文件数据（二进制数据）
      */
-    private String model;
+    private byte[] model;
+
+    /**
+     * 模型名称
+     */
+    private String modelName;
 
     /**
      * 模型分值类型

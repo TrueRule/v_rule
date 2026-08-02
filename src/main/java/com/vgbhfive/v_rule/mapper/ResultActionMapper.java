@@ -22,6 +22,6 @@ public interface ResultActionMapper extends BaseMapper<ResultActionEntity> {
 
     int queryTotalCount(@Param("param") ResultActionQueryParam param);
 
-    List<DropdownList> selectDropdownList(@Param("lineNo") String lineNo, @Param("result") String result, @Param("list") List<String> lineNoList);
+    List<DropdownList> selectDropdownList(@Param("lineNo") String lineNo, @Param("list") List<String> lineNoList);
 
 }

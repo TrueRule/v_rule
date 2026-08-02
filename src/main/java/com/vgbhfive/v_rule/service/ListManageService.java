@@ -16,4 +16,6 @@ public interface ListManageService {
 
     ResponseContent update(ListManageEntity entity);
 
+    ResponseContent updateValid(Integer id, Integer status);
+
 }

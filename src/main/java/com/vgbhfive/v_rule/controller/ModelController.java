@@ -1,17 +1,17 @@
 package com.vgbhfive.v_rule.controller;
 
+import com.vgbhfive.v_rule.common.aop.CheckParams;
 import com.vgbhfive.v_rule.common.aop.Log;
 import com.vgbhfive.v_rule.common.aop.Permission;
+import com.vgbhfive.v_rule.common.enums.ElementTypes;
 import com.vgbhfive.v_rule.common.enums.PermissionType;
 import com.vgbhfive.v_rule.dto.ResponseContent;
 import com.vgbhfive.v_rule.dto.model.ModelListQueryParam;
 import com.vgbhfive.v_rule.entity.ModelEntity;
 import com.vgbhfive.v_rule.service.ModelService;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.http.MediaType;
+import org.springframework.web.bind.annotation.*;
 
 import javax.validation.Valid;
 
@@ -33,25 +33,27 @@ public class ModelController {
         return modelService.queryList(param);
     }
 
-    @PostMapping("/create")
+    @PostMapping(value = "/create", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @Log
     @Permission(sign = "model_manage_create", checkPermission = true, type = PermissionType.BUTTON)
-    public ResponseContent create(@Valid @RequestBody ModelEntity modelEntity) {
+    @CheckParams(type = ElementTypes.MODEL)
+    public ResponseContent create(@ModelAttribute ModelEntity modelEntity) {
         return modelService.create(modelEntity, false);
     }
 
-    @PostMapping("/update")
+    @PostMapping(value = "/update", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @Log
     @Permission(sign = "model_manage_update", checkPermission = true, type = PermissionType.BUTTON)
-    public ResponseContent update(@Valid @RequestBody ModelEntity modelEntity) {
+    @CheckParams(type = ElementTypes.MODEL, isUpdate = true)
+    public ResponseContent update(@ModelAttribute ModelEntity modelEntity) {
         return modelService.update(modelEntity);
     }
 
-    @PostMapping("/info")
+    @PostMapping("/detail/{id}")
     @Log
     @Permission
-    public ResponseContent info(@Valid @RequestBody ModelEntity modelEntity) {
-        return modelService.info(modelEntity);
+    public ResponseContent info(@PathVariable("id") Integer id) {
+        return modelService.info(id);
     }
 
     @PostMapping("/trial")

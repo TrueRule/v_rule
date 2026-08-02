@@ -3,6 +3,7 @@ package com.vgbhfive.v_rule.service.impl;
 import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.vgbhfive.v_rule.common.constants.Constant;
 import com.vgbhfive.v_rule.common.exception.DataBaseException;
+import com.vgbhfive.v_rule.common.exception.ParamException;
 import com.vgbhfive.v_rule.common.utils.RequestHolder;
 import com.vgbhfive.v_rule.dto.PageResponse;
 import com.vgbhfive.v_rule.dto.ResponseContent;
@@ -75,7 +76,23 @@ public class ListManageServiceImpl implements ListManageService {
         if (update < 1) {
             throw new DataBaseException("修改名单管理配置失败");
         }
-        return this.create(oldListManageEntity, true);
+        return this.create(entity, true);
+    }
+
+    @Override
+    public ResponseContent updateValid(Integer id, Integer status) {
+        if (Objects.isNull(id)) {
+            throw new ParamException("无效参数");
+        }
+        ListManageEntity oldListManageEntity = new ListManageEntity();
+        oldListManageEntity.setIsValid(status);
+        oldListManageEntity.setUpdateAt(new Date());
+        int update = listManageMapper.update(oldListManageEntity,
+                new UpdateWrapper<ListManageEntity>().eq("id", id));
+        if (update < 1) {
+            throw new DataBaseException("更新名单管理状态失败");
+        }
+        return ResponseContent.success("更新名单管理状态成功");
     }
 
 }

@@ -22,6 +22,7 @@ public enum CategoryType {
     HTTP(3, "HTTP", "http", 2),
     SCORECARD(4, "评分卡", "scoreCard", 3),
     LOCAL_TABLE(5, "本地表", "localTable", 4),
+    MODEL(6, "模型", "model", 5),
     ;
 
     private Integer id;

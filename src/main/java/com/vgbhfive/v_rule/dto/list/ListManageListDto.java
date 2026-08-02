@@ -21,7 +21,11 @@ public class ListManageListDto {
 
     private String dataSourceNo;
 
+    private String remark;
+
     private Date deployAt;
+
+    private Integer version;
 
     private Integer isValid;
 

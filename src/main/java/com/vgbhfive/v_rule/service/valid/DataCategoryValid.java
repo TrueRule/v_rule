@@ -4,13 +4,16 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.vgbhfive.v_rule.common.aop.Valid;
 import com.vgbhfive.v_rule.common.enums.CategoryType;
 import com.vgbhfive.v_rule.common.enums.ElementTypes;
+import com.vgbhfive.v_rule.common.enums.ModelStatusType;
 import com.vgbhfive.v_rule.common.enums.ValueType;
 import com.vgbhfive.v_rule.common.exception.ParamException;
 import com.vgbhfive.v_rule.entity.DataCategoryDetailEntity;
 import com.vgbhfive.v_rule.entity.DataCategoryEntity;
 import com.vgbhfive.v_rule.entity.DataSourceEntity;
+import com.vgbhfive.v_rule.entity.ModelEntity;
 import com.vgbhfive.v_rule.mapper.DataCategoryMapper;
 import com.vgbhfive.v_rule.mapper.DataSourceMapper;
+import com.vgbhfive.v_rule.mapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -28,6 +31,8 @@ public class DataCategoryValid implements ValidService<com.vgbhfive.v_rule.entit
     private DataCategoryMapper dataCategoryMapper;
     @Autowired
     private DataSourceMapper dataSourceMapper;
+    @Autowired
+    private ModelMapper  modelMapper;
 
     @Override
     public void checkParams(DataCategoryEntity dataCategoryEntity, boolean isUpdate) {
@@ -86,6 +91,20 @@ public class DataCategoryValid implements ValidService<com.vgbhfive.v_rule.entit
         if (dataCategoryEntity.getCategoryType().equals(CategoryType.LOCAL_TABLE.getType()) &&
                 !dataCategoryEntity.getSourceFrom().equals(CategoryType.LOCAL_TABLE.getKey())) {
             throw new ParamException("本地表数据源分类一级来源必须为【localTable】" + dataCategoryEntity.getSourceFrom());
+        }
+
+        // 模型数据源分类一级来源必须为【model】
+        if (dataCategoryEntity.getCategoryType().equals(CategoryType.MODEL.getType()) &&
+                !dataCategoryEntity.getSourceFrom().equals(CategoryType.MODEL.getKey())) {
+            throw new ParamException("模型数据源分类一级来源必须为【model】" + dataCategoryEntity.getSourceFrom());
+        }
+        if (dataCategoryEntity.getCategoryType().equals(CategoryType.MODEL.getType())) {
+            // 检查模型数据源分类的二级来源是否存在且已上线
+            ModelEntity modelEntity = modelMapper.queryByLineNoAndVersionAndStatus(
+                    dataCategoryEntity.getLineNo(), dataCategoryEntity.getSourceType(), ModelStatusType.SUCCESS.getType());
+            if (Objects.isNull(modelEntity)) {
+                throw new ParamException("模型数据源分类依赖的模型不存在" + dataCategoryEntity.getSourceType());
+            }
         }
 
         // 循环依赖

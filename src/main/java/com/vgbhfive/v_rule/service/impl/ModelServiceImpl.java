@@ -18,10 +18,21 @@ import com.vgbhfive.v_rule.mapper.LineMapper;
 import com.vgbhfive.v_rule.mapper.ModelMapper;
 import com.vgbhfive.v_rule.service.ModelService;
 import org.apache.logging.log4j.util.Strings;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.io.ByteArrayResource;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+import org.springframework.util.LinkedMultiValueMap;
+import org.springframework.util.MultiValueMap;
+import org.springframework.web.client.RestTemplate;
 
 import javax.annotation.Resource;
+import java.io.IOException;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
 
@@ -31,6 +42,8 @@ import java.util.concurrent.TimeUnit;
  */
 @Service
 public class ModelServiceImpl implements ModelService {
+
+    private static final Logger logger = LoggerFactory.getLogger(ModelServiceImpl.class);
 
     @Autowired
     private ModelMapper modelMapper;
@@ -42,6 +55,8 @@ public class ModelServiceImpl implements ModelService {
     private HttpUtil httpUtil;
     @Resource
     private Gson gson;
+    @Resource
+    private RestTemplate restTemplate;
 
     @Override
     public ResponseContent queryList(ModelListQueryParam param) {
@@ -66,14 +81,19 @@ public class ModelServiceImpl implements ModelService {
         if (!isUpdate) {
             modelEntity.setCreateAt(now);
         }
-        modelEntity.setId(null);
-//        modelEntity.setModel(modelEntity.getFile().getBytes()); TODO
-        modelEntity.setStatus(ModelStatusType.INIT.getType());
-        modelEntity.setIsDelete(0);
-        modelEntity.setUpdateAt(now);
-        int insert = modelMapper.insert(modelEntity);
-        if (insert < 1) {
-            throw new DataBaseException("新增模型失败");
+        try {
+            modelEntity.setId(null);
+            modelEntity.setModel(modelEntity.getFile().getBytes()); // file转换为二进制数据
+            modelEntity.setModelName(modelEntity.getFile().getOriginalFilename());
+            modelEntity.setStatus(ModelStatusType.INIT.getType());
+            modelEntity.setIsDelete(0);
+            modelEntity.setUpdateAt(now);
+            int insert = modelMapper.insert(modelEntity);
+            if (insert < 1) {
+                throw new DataBaseException("新增模型失败");
+            }
+        } catch (IOException e) {
+            throw new RuntimeException(e);
         }
         return ResponseContent.success(String.format("模型%s成功", isUpdate ? "修改" : "新增"));
     }
@@ -95,8 +115,8 @@ public class ModelServiceImpl implements ModelService {
     }
 
     @Override
-    public ResponseContent info(ModelEntity modelEntity) {
-        return ResponseContent.success(modelMapper.selectById(modelEntity.getId()));
+    public ResponseContent info(Integer id) {
+        return ResponseContent.success(modelMapper.selectById(id));
     }
 
     @Override
@@ -106,28 +126,51 @@ public class ModelServiceImpl implements ModelService {
             throw new DataBaseException("模型试算部署异常！");
         }
 
+        ModelEntity entity = modelMapper.selectById(modelEntity.getId());
+        if (Objects.isNull(entity)) {
+            throw new DataBaseException("模型试算部署异常！");
+        }
+
         String modelUrl = lineEntity.getModelUrl();
         // 1. 模型部署并试算
-        String trialUrl = modelUrl + "/saturn/trial/" + modelEntity.getLineNo() + "/" + modelEntity.getModelName();
-        Map<String, Object> params = new HashMap<>();
-        params.put("lineNo", modelEntity.getLineNo());
-        params.put("modelName", modelEntity.getModelName());
-        params.put("model", modelEntity.getFile());
-        params.put("scoreType", modelEntity.getScoreType());
-        params.put("scoreA", modelEntity.getScoreA());
-        params.put("scoreB", modelEntity.getScoreB());
-        String resp = httpUtil.post(trialUrl, params);
+        String trialUrl = modelUrl + "/internal/trial";
 
+        MultiValueMap<String, Object> body = new LinkedMultiValueMap<>();
+        body.add("model_file", new NamedByteArrayResource(entity.getModel(), entity.getModelName()));
+        body.add("line_no", entity.getLineNo());
+        body.add("model_version", entity.getModelVersion());
+        body.add("model_name", entity.getModelName());
+        body.add("score_type", entity.getScoreType());
+        body.add("req_id", modelEntity.getReqId());
+        if (entity.getScoreA() != null) {
+            body.add("score_a", entity.getScoreA().toString());
+        }
+        if (entity.getScoreB() != null) {
+            body.add("score_b", entity.getScoreB().toString());
+        }
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.MULTIPART_FORM_DATA);
+
+        ResponseEntity<String> responseEntity;
+        try {
+            responseEntity = restTemplate.postForEntity(trialUrl, new HttpEntity<>(body, headers), String.class);
+        } catch (Exception e) {
+            logger.error("trial 请求失败 url={} error={}", trialUrl, e.getMessage());
+            throw new DataBaseException("模型试算部署异常！");
+        }
+
+        String resp = responseEntity.getBody();
         Map<String, Object> response = gson.fromJson(resp, Map.class);
         if (Objects.isNull(response) || !response.containsKey("status") || !response.get("status").equals(0)) {
             throw new DataBaseException("模型试算部署异常！");
         }
 
         // 2. 成功返回后将key 放入redis，连续两次在10分钟内成功后则修改模型状态为[试算]
-        String key = String.format("%s_%s", modelEntity.getLineNo(), modelEntity.getModelName());
-        redisUtil.setSet(key, modelEntity.getReqId(), 10, TimeUnit.MINUTES);
+        String key = String.format("%s_%s", entity.getLineNo(), entity.getModelName());
+        redisUtil.setSet(key, entity.getReqId(), 10, TimeUnit.MINUTES);
         if (redisUtil.getSetSize(key) >= 2) {
-            modelMapper.updateStatusTrial(ModelStatusType.TRIAL.getType(), modelEntity.getId());
+            modelMapper.updateStatusTrial(ModelStatusType.TRIAL.getType(), entity.getId());
         }
         return ResponseContent.success(resp);
     }
@@ -139,20 +182,65 @@ public class ModelServiceImpl implements ModelService {
             throw new DataBaseException("模型上线部署异常！");
         }
 
+        ModelEntity entity = modelMapper.selectById(modelEntity.getId());
+        if (Objects.isNull(entity)) {
+            throw new DataBaseException("模型上线部署异常！");
+        }
+
         String modelUrl = lineEntity.getModelUrl();
         // 1. 模型部署
-        String deployUrl = modelUrl + "/saturn/deploy";
-        Map<String, Object> params = new HashMap<>();
-        params.put("lineNo", modelEntity.getLineNo());
-        params.put("modelName", modelEntity.getModelName());
-        params.put("model", modelEntity.getFile());
-        params.put("scoreType", modelEntity.getScoreType());
-        params.put("scoreA", modelEntity.getScoreA());
-        params.put("scoreB", modelEntity.getScoreB());
-        params.put("deployAt", new Date());
-        String resp = httpUtil.post(deployUrl, params);
+        String deployUrl = modelUrl + "/internal/online";
 
-        return ResponseContent.success(resp);
+        MultiValueMap<String, Object> body = new LinkedMultiValueMap<>();
+        body.add("model_file", new NamedByteArrayResource(entity.getModel(), entity.getModelName()));
+        body.add("line_no", entity.getLineNo());
+        body.add("model_version", entity.getModelVersion());
+        body.add("model_name", entity.getModelName());
+        body.add("score_type", entity.getScoreType());
+        if (entity.getScoreA() != null) {
+            body.add("score_a", entity.getScoreA().toString());
+        }
+        if (entity.getScoreB() != null) {
+            body.add("score_b", entity.getScoreB().toString());
+        }
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.MULTIPART_FORM_DATA);
+
+        ResponseEntity<String> responseEntity;
+        try {
+            responseEntity = restTemplate.postForEntity(deployUrl, new HttpEntity<>(body, headers), String.class);
+        } catch (Exception e) {
+            logger.error("trial 请求失败 url={} error={}", deployUrl, e.getMessage());
+            throw new DataBaseException("模型上线部署异常！");
+        }
+        String resp = responseEntity.getBody();
+        Map<String, Object> response = gson.fromJson(resp, Map.class);
+        logger.info("response={}", response);
+
+        // 2. 更新模型状态
+        modelMapper.updateStatusTrial(ModelStatusType.SUCCESS.getType(), entity.getId());
+
+        return ResponseContent.success(response.get("message"));
+    }
+
+    /**
+     * ByteArrayResource 子类，覆写 getFilename() 使 RestTemplate 在 Content-Disposition
+     * 中正确写入 filename，服务端据此判断文件格式（.pkl / .joblib）。
+     */
+    private static class NamedByteArrayResource extends ByteArrayResource {
+
+        private final String filename;
+
+        NamedByteArrayResource(byte[] byteArray, String filename) {
+            super(byteArray);
+            this.filename = filename;
+        }
+
+        @Override
+        public String getFilename() {
+            return filename;
+        }
     }
 
 }

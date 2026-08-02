@@ -7,6 +7,7 @@ import com.vgbhfive.v_rule.common.enums.PermissionType;
 import com.vgbhfive.v_rule.dto.ResponseContent;
 import com.vgbhfive.v_rule.dto.list.ListManageQueryParam;
 import com.vgbhfive.v_rule.entity.ListManageEntity;
+import com.vgbhfive.v_rule.entity.RuleEntity;
 import com.vgbhfive.v_rule.service.ListManageService;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -48,6 +49,14 @@ public class ListManageController {
     @OperationLog(type = "list_manage_update")
     public ResponseContent update(@Valid @RequestBody ListManageEntity listManageEntity) {
         return listManageService.update(listManageEntity);
+    }
+
+    @PostMapping("/valid")
+    @Log
+    @Permission(sign = "list_manage_valid", checkPermission = true, type = PermissionType.BUTTON)
+    @OperationLog(type = "list_manage_valid")
+    public ResponseContent valid(@RequestBody RuleEntity ruleEntity) {
+        return listManageService.updateValid(ruleEntity.getId(), ruleEntity.getIsValid());
     }
 
 }

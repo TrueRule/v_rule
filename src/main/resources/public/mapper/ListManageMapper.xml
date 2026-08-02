@@ -4,7 +4,7 @@
 
     <select id="queryList" resultType="com.vgbhfive.v_rule.dto.list.ListManageListDto">
         SELECT
-            id, line_no, name, list_type, data_source_no, remark, deploy_at, is_valid, remark, create_at
+            id, line_no, name, list_type, data_source_no, remark, version, deploy_at, is_valid, create_at
         FROM list_manage
         <trim prefix="WHERE" prefixOverrides="AND">
             <if test="param.lineNo != null and param.lineNo != ''">

@@ -23,4 +23,6 @@ public interface ModelMapper extends BaseMapper<ModelEntity> {
 
     void updateStatusTrial(@Param("status") String status, @Param("id") Integer id);
 
+    ModelEntity queryByLineNoAndVersionAndStatus(@Param("lineNo") String lineNo, @Param("modelVersion") String modelVersion, @Param("status") String status);
+
 }

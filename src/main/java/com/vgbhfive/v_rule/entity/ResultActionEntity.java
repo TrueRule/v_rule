@@ -30,12 +30,6 @@ public class ResultActionEntity {
     private String lineNo;
 
     /**
-     * 规则结果
-     * @see com.vgbhfive.v_rule.common.enums.ResultType
-     */
-    private String result;
-
-    /**
      * 动作
      */
     private String action;

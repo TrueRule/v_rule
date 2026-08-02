@@ -98,6 +98,6 @@ public class ReviewActionServiceImpl implements ResulActionService {
     @Override
     public ResponseContent dropdownList(ResultActionQueryParam param) {
         List<String> lineList = (List<String>) RequestHolder.get().get(Constant.LINE_PERMISSION_SET);
-        return ResponseContent.success(resultActionMapper.selectDropdownList(param.getLineNo(), param.getResult(), lineList));
+        return ResponseContent.success(resultActionMapper.selectDropdownList(param.getLineNo(), lineList));
     }
 }

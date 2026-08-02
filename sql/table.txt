@@ -534,7 +534,6 @@ CREATE TABLE `deploy` (
 CREATE TABLE `result_action` (
   `id` int(11) NOT NULL AUTO_INCREMENT COMMENT '自增主键',
   `line_no` varchar(32) NOT NULL COMMENT '业务线编码',
-  `result` varchar(32) NOT NULL COMMENT '规则结果 review/reject',
   `action` varchar(32) NOT NULL COMMENT '动作',
   `comment` varchar(32) NOT NULL COMMENT '描述',
   `priority` int(11) NOT NULL COMMENT '优先级',
@@ -551,8 +550,9 @@ CREATE TABLE `result_action` (
 CREATE TABLE `model` (
   `id` int(11) NOT NULL AUTO_INCREMENT COMMENT '自增主键',
   `line_no` varchar(32) NOT NULL COMMENT '业务线编码',
+  `model_version` varchar(32) NOT NULL COMMENT '模型版本',
+  `model` MEDIUMBLOB NOT NULL COMMENT '模型二进制数据',
   `model_name` varchar(32) NOT NULL COMMENT '模型名称',
-  `model` Blob NOT NULL COMMENT '模型二进制数据',
   `score_type` varchar(32) NOT NULL COMMENT '模型分值类型 AB/Prob',
   `score_a` int(11) NULL DEFAULT NULL COMMENT 'A值',
   `score_b` int(11) NULL DEFAULT NULL COMMENT 'B值',

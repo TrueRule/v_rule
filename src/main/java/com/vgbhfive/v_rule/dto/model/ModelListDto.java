@@ -15,6 +15,8 @@ public class ModelListDto {
 
     private String lineNo;
 
+    private String modelVersion;
+
     private String modelName;
 
     private String scoreType;

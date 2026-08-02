@@ -17,7 +17,7 @@ public interface ModelService {
 
     ResponseContent update(ModelEntity modelEntity);
 
-    ResponseContent info(ModelEntity modelEntity);
+    ResponseContent info(Integer id);
 
     /**
      * 模型试算
