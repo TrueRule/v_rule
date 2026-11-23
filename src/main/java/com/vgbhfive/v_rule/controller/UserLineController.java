@@ -8,7 +8,7 @@ import com.vgbhfive.v_rule.entity.UserLineEntity;
 import com.vgbhfive.v_rule.service.UserLineService;
 import org.springframework.web.bind.annotation.*;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 import java.util.List;
 
 /**

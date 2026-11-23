@@ -12,8 +12,8 @@ import com.vgbhfive.v_rule.entity.LineEntity;
 import com.vgbhfive.v_rule.service.LineService;
 import org.springframework.web.bind.annotation.*;
 
-import javax.annotation.Resource;
-import javax.validation.Valid;
+import jakarta.annotation.Resource;
+import jakarta.validation.Valid;
 
 /**
  * @projectName: v_rule

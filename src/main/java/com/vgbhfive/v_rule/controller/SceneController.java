@@ -12,7 +12,7 @@ import com.vgbhfive.v_rule.entity.SceneEntity;
 import com.vgbhfive.v_rule.service.SceneService;
 import org.springframework.web.bind.annotation.*;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 
 /**
  * @projectName: v_rule

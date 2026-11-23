@@ -10,7 +10,7 @@ spring:
     url: jdbc:mysql://localhost:3306/v_rule
     username: root
     password: 12345678
-    driver-call-name: com.mysql.cj.jdbc.Driver
+    driver-class-name: com.mysql.cj.jdbc.Driver
     type: com.alibaba.druid.pool.DruidDataSource
     druid:
       initial-size: 5
@@ -20,12 +20,13 @@ spring:
       validation-query: SELECT 1
       test-while-idle: true
 
-  redis:
-    database: 1
-    host: localhost
-    port: 6379
-    lettuce:
-      pool:
-        max-idle: 8
-        max-active: 16
-        min-idle: 2
+  data:
+    redis:
+      database: 1
+      host: localhost
+      port: 6379
+      lettuce:
+        pool:
+          max-idle: 8
+          max-active: 16
+          min-idle: 2

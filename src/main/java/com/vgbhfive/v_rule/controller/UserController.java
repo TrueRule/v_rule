@@ -12,9 +12,9 @@ import com.vgbhfive.v_rule.entity.UserEntity;
 import com.vgbhfive.v_rule.service.UserService;
 import org.springframework.web.bind.annotation.*;
 
-import javax.annotation.Resource;
-import javax.servlet.http.HttpServletRequest;
-import javax.validation.Valid;
+import jakarta.annotation.Resource;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.Valid;
 
 /**
  * @projectName: v_rule

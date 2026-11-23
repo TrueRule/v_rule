@@ -3,7 +3,7 @@ package com.vgbhfive.v_rule.common.utils;
 import com.vgbhfive.v_rule.common.constants.Constant;
 import org.springframework.stereotype.Component;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;

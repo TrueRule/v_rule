@@ -12,8 +12,8 @@ import com.vgbhfive.v_rule.entity.DivideEntity;
 import com.vgbhfive.v_rule.service.DivideService;
 import org.springframework.web.bind.annotation.*;
 
-import javax.annotation.Resource;
-import javax.validation.Valid;
+import jakarta.annotation.Resource;
+import jakarta.validation.Valid;
 
 /**
  * @Author vgbhfive

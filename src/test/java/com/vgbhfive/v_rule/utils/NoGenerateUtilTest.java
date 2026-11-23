@@ -5,7 +5,7 @@ import com.vgbhfive.v_rule.common.utils.NoGenerateUtil;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 
 /**
  * @projectName: v_rule

@@ -7,7 +7,7 @@ import com.vgbhfive.v_rule.dto.user.UserInfo;
 import com.vgbhfive.v_rule.dto.user.UserQueryParam;
 import com.vgbhfive.v_rule.entity.UserEntity;
 
-import javax.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequest;
 
 /**
  * @Author vgbhfive
