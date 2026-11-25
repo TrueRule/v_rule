@@ -6,13 +6,17 @@ CREATE TABLE `user` (
   `status` tinyint(1) NOT NULL COMMENT '状态 0-正常/1-冻结/2-默认密码',
   `name` varchar(32) NOT NULL COMMENT '姓名',
   `mobile` varchar(32) NOT NULL COMMENT '手机号',
+  `create_by_id` int(11) NOT NULL DEFAULT 0 COMMENT '创建人ID',
+  `create_by` varchar(32) NOT NULL DEFAULT 'system' COMMENT '创建人名称',
   `create_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `update_by_id` int(11) NOT NULL DEFAULT 0 COMMENT '更新人ID',
+  `update_by` varchar(32) NOT NULL DEFAULT 'system' COMMENT '更新人名称',
   `update_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   KEY `email` (`email`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COMMENT='用户表';
 
-INSERT INTO user (email, password, salt, status, name, mobile, create_at, update_at)VALUES('admin', 'c466d84fd47d2a2f3b1276447eec62fc', 1, 0, 'admin', 'admin', now(), now());
+INSERT INTO user (email, password, salt, status, name, mobile, create_at, update_at)VALUES('admin', '$2a$10$xZs4bn1RDpHpkEeI5.B3guDmwQQwaFwXKD5GHzkOAKR2NBKtdeBbW', 1, 0, 'admin', 'admin', now(), now());
 
 CREATE TABLE `operation_log` (
   `id` int(11) NOT NULL AUTO_INCREMENT COMMENT '自增主键',
@@ -22,7 +26,12 @@ CREATE TABLE `operation_log` (
   `cost` tinyint(1) NOT NULL COMMENT '耗时',
   `operator_id` varchar(32) NOT NULL COMMENT '姓名',
   `operator_name` varchar(32) NOT NULL COMMENT '手机号',
+  `create_by_id` int(11) NOT NULL DEFAULT 0 COMMENT '创建人ID',
+  `create_by` varchar(32) NOT NULL DEFAULT 'system' COMMENT '创建人名称',
   `create_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `update_by_id` int(11) NOT NULL DEFAULT 0 COMMENT '更新人ID',
+  `update_by` varchar(32) NOT NULL DEFAULT 'system' COMMENT '更新人名称',
+  `update_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   KEY `type_idx` (`type`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COMMENT='操作记录表';
@@ -39,7 +48,11 @@ CREATE TABLE `line` (
   `feature_url` varchar(128) NOT NULL DEFAULT '' COMMENT '特征服务 url',
   `is_valid` tinyint(1) NOT NULL COMMENT '是否有效',
   `is_delete` tinyint(1) NOT NULL COMMENT '是否删除',
+  `create_by_id` int(11) NOT NULL DEFAULT 0 COMMENT '创建人ID',
+  `create_by` varchar(32) NOT NULL DEFAULT 'system' COMMENT '创建人名称',
   `create_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `update_by_id` int(11) NOT NULL DEFAULT 0 COMMENT '更新人ID',
+  `update_by` varchar(32) NOT NULL DEFAULT 'system' COMMENT '更新人名称',
   `update_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   KEY `line_no` (`line_no`)
@@ -50,7 +63,11 @@ CREATE TABLE `user_line` (
   `user_id` int(11) NOT NULL COMMENT '角色ID',
   `line_no` varchar(32) NOT NULL COMMENT '业务线编码',
   `is_delete` int(11) NOT NULL COMMENT '是否删除',
+  `create_by_id` int(11) NOT NULL DEFAULT 0 COMMENT '创建人ID',
+  `create_by` varchar(32) NOT NULL DEFAULT 'system' COMMENT '创建人名称',
   `create_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `update_by_id` int(11) NOT NULL DEFAULT 0 COMMENT '更新人ID',
+  `update_by` varchar(32) NOT NULL DEFAULT 'system' COMMENT '更新人名称',
   `update_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COMMENT='用户业务线表';
@@ -62,7 +79,11 @@ CREATE TABLE `operate_permission` (
   `type` int(11) NOT NULL COMMENT '类型 1-页面  2-按钮',
   `parent_id` int(11) NOT NULL COMMENT '上级id',
   `is_valid` int(11) NOT NULL COMMENT '是否有效',
+  `create_by_id` int(11) NOT NULL DEFAULT 0 COMMENT '创建人ID',
+  `create_by` varchar(32) NOT NULL DEFAULT 'system' COMMENT '创建人名称',
   `create_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `update_by_id` int(11) NOT NULL DEFAULT 0 COMMENT '更新人ID',
+  `update_by` varchar(32) NOT NULL DEFAULT 'system' COMMENT '更新人名称',
   `update_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COMMENT='操作权限表';
@@ -170,7 +191,11 @@ CREATE TABLE `user_operate` (
   `unique_sign` varchar(64) NOT NULL COMMENT '标识',
   `type` int(11) NOT NULL COMMENT '类型 1-页面  2-按钮',
   `is_delete` int(11) NOT NULL COMMENT '是否删除',
+  `create_by_id` int(11) NOT NULL DEFAULT 0 COMMENT '创建人ID',
+  `create_by` varchar(32) NOT NULL DEFAULT 'system' COMMENT '创建人名称',
   `create_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `update_by_id` int(11) NOT NULL DEFAULT 0 COMMENT '更新人ID',
+  `update_by` varchar(32) NOT NULL DEFAULT 'system' COMMENT '更新人名称',
   `update_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COMMENT='用户操作权限表';
@@ -183,7 +208,11 @@ CREATE TABLE `scene` (
   `scene_no` varchar(32) NOT NULL COMMENT '场景编码',
   `is_valid` tinyint(1) NOT NULL COMMENT '是否有效',
   `is_delete` tinyint(1) NOT NULL COMMENT '是否删除',
+  `create_by_id` int(11) NOT NULL DEFAULT 0 COMMENT '创建人ID',
+  `create_by` varchar(32) NOT NULL DEFAULT 'system' COMMENT '创建人名称',
   `create_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `update_by_id` int(11) NOT NULL DEFAULT 0 COMMENT '更新人ID',
+  `update_by` varchar(32) NOT NULL DEFAULT 'system' COMMENT '更新人名称',
   `update_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   KEY `scene_no` (`scene_no`)
@@ -201,7 +230,11 @@ CREATE TABLE `data_source` (
   `version` int(11) NOT NULL COMMENT '版本',
   `is_valid` tinyint(1) NOT NULL COMMENT '是否有效',
   `is_delete` tinyint(1) NOT NULL COMMENT '是否删除',
+  `create_by_id` int(11) NOT NULL DEFAULT 0 COMMENT '创建人ID',
+  `create_by` varchar(32) NOT NULL DEFAULT 'system' COMMENT '创建人名称',
   `create_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `update_by_id` int(11) NOT NULL DEFAULT 0 COMMENT '更新人ID',
+  `update_by` varchar(32) NOT NULL DEFAULT 'system' COMMENT '更新人名称',
   `update_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   KEY `data_source_no` (`data_source_no`)
@@ -215,6 +248,12 @@ CREATE TABLE `data_source_function` (
   `params` varchar(32) NOT NULL COMMENT '参数',
   `trial` varchar(32) NOT NULL COMMENT '试算',
   `is_delete` tinyint(1) NOT NULL COMMENT '是否删除',
+  `create_by_id` int(11) NOT NULL DEFAULT 0 COMMENT '创建人ID',
+  `create_by` varchar(32) NOT NULL DEFAULT 'system' COMMENT '创建人名称',
+  `create_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `update_by_id` int(11) NOT NULL DEFAULT 0 COMMENT '更新人ID',
+  `update_by` varchar(32) NOT NULL DEFAULT 'system' COMMENT '更新人名称',
+  `update_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   KEY `data_source_no` (`data_source_no`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COMMENT='数据源函数表';
@@ -231,7 +270,11 @@ CREATE TABLE `data_category` (
   `version` int(11) NOT NULL COMMENT '版本',
   `is_valid` tinyint(1) NOT NULL COMMENT '是否有效',
   `is_delete` tinyint(1) NOT NULL COMMENT '是否删除',
+  `create_by_id` int(11) NOT NULL DEFAULT 0 COMMENT '创建人ID',
+  `create_by` varchar(32) NOT NULL DEFAULT 'system' COMMENT '创建人名称',
   `create_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `update_by_id` int(11) NOT NULL DEFAULT 0 COMMENT '更新人ID',
+  `update_by` varchar(32) NOT NULL DEFAULT 'system' COMMENT '更新人名称',
   `update_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   KEY `data_category_no` (`data_category_no`)
@@ -246,7 +289,11 @@ CREATE TABLE `data_category_detail` (
   `trial_value` varchar(512) NOT NULL COMMENT '试算值',
   `version` int(11) NOT NULL COMMENT '版本',
   `is_delete` tinyint(1) NOT NULL COMMENT '是否删除',
+  `create_by_id` int(11) NOT NULL DEFAULT 0 COMMENT '创建人ID',
+  `create_by` varchar(32) NOT NULL DEFAULT 'system' COMMENT '创建人名称',
   `create_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `update_by_id` int(11) NOT NULL DEFAULT 0 COMMENT '更新人ID',
+  `update_by` varchar(32) NOT NULL DEFAULT 'system' COMMENT '更新人名称',
   `update_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COMMENT='数据源分类详情表';
@@ -262,7 +309,11 @@ CREATE TABLE `data_category_detail_calc` (
   `priority` int(11) NOT NULL COMMENT '优先级',
   `version` int(11) NOT NULL COMMENT '版本',
   `is_delete` tinyint(1) NOT NULL COMMENT '是否删除',
+  `create_by_id` int(11) NOT NULL DEFAULT 0 COMMENT '创建人ID',
+  `create_by` varchar(32) NOT NULL DEFAULT 'system' COMMENT '创建人名称',
   `create_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `update_by_id` int(11) NOT NULL DEFAULT 0 COMMENT '更新人ID',
+  `update_by` varchar(32) NOT NULL DEFAULT 'system' COMMENT '更新人名称',
   `update_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COMMENT='数据源分类详情计算表';
@@ -283,7 +334,11 @@ CREATE TABLE `rule` (
   `deploy_at` timestamp NULL DEFAULT NULL COMMENT '部署时间',
   `is_valid` tinyint(1) NOT NULL COMMENT '是否有效',
   `is_delete` tinyint(1) NOT NULL COMMENT '是否删除',
+  `create_by_id` int(11) NOT NULL DEFAULT 0 COMMENT '创建人ID',
+  `create_by` varchar(32) NOT NULL DEFAULT 'system' COMMENT '创建人名称',
   `create_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `update_by_id` int(11) NOT NULL DEFAULT 0 COMMENT '更新人ID',
+  `update_by` varchar(32) NOT NULL DEFAULT 'system' COMMENT '更新人名称',
   `update_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   KEY `rule_no` (`rule_no`)
@@ -307,7 +362,11 @@ CREATE TABLE `rule_set` (
   `deploy_at` timestamp NULL DEFAULT NULL COMMENT '部署时间',
   `is_valid` tinyint(1) NOT NULL COMMENT '是否有效',
   `is_delete` tinyint(1) NOT NULL COMMENT '是否删除',
+  `create_by_id` int(11) NOT NULL DEFAULT 0 COMMENT '创建人ID',
+  `create_by` varchar(32) NOT NULL DEFAULT 'system' COMMENT '创建人名称',
   `create_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `update_by_id` int(11) NOT NULL DEFAULT 0 COMMENT '更新人ID',
+  `update_by` varchar(32) NOT NULL DEFAULT 'system' COMMENT '更新人名称',
   `update_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   KEY `rule_set_no` (`rule_set_no`)
@@ -326,7 +385,11 @@ CREATE TABLE `rule_tree` (
   `deploy_at` timestamp NULL DEFAULT NULL COMMENT '部署时间',
   `is_valid` tinyint(1) NOT NULL COMMENT '是否有效',
   `is_delete` tinyint(1) NOT NULL COMMENT '是否删除',
+  `create_by_id` int(11) NOT NULL DEFAULT 0 COMMENT '创建人ID',
+  `create_by` varchar(32) NOT NULL DEFAULT 'system' COMMENT '创建人名称',
   `create_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `update_by_id` int(11) NOT NULL DEFAULT 0 COMMENT '更新人ID',
+  `update_by` varchar(32) NOT NULL DEFAULT 'system' COMMENT '更新人名称',
   `update_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   KEY `rule_tree_no` (`rule_tree_no`)
@@ -342,7 +405,11 @@ CREATE TABLE `rule_tree_detail` (
   `rule_type` varchar(16) NOT NULL COMMENT '规则类型 rule-规则/rule_set-规则集/rule_tree-规则树',
   `rule_no` varchar(32) NOT NULL COMMENT '规则编码',
   `is_delete` tinyint(1) NOT NULL COMMENT '是否删除',
+  `create_by_id` int(11) NOT NULL DEFAULT 0 COMMENT '创建人ID',
+  `create_by` varchar(32) NOT NULL DEFAULT 'system' COMMENT '创建人名称',
   `create_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `update_by_id` int(11) NOT NULL DEFAULT 0 COMMENT '更新人ID',
+  `update_by` varchar(32) NOT NULL DEFAULT 'system' COMMENT '更新人名称',
   `update_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COMMENT='规则树详情表';
@@ -358,7 +425,11 @@ CREATE TABLE `product` (
   `deploy_at` timestamp NULL DEFAULT NULL COMMENT '部署时间',
   `is_valid` tinyint(1) NOT NULL COMMENT '是否有效',
   `is_delete` tinyint(1) NOT NULL COMMENT '是否删除',
+  `create_by_id` int(11) NOT NULL DEFAULT 0 COMMENT '创建人ID',
+  `create_by` varchar(32) NOT NULL DEFAULT 'system' COMMENT '创建人名称',
   `create_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `update_by_id` int(11) NOT NULL DEFAULT 0 COMMENT '更新人ID',
+  `update_by` varchar(32) NOT NULL DEFAULT 'system' COMMENT '更新人名称',
   `update_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   KEY `product_no` (`product_no`)
@@ -372,7 +443,11 @@ CREATE TABLE `product_interest` (
   `unit` varchar(16) NOT NULL COMMENT '单位 百分位-%/千分位-‰/万分位-‱',
   `version` int(11) NOT NULL COMMENT '版本',
   `is_delete` tinyint(1) NOT NULL COMMENT '是否删除',
+  `create_by_id` int(11) NOT NULL DEFAULT 0 COMMENT '创建人ID',
+  `create_by` varchar(32) NOT NULL DEFAULT 'system' COMMENT '创建人名称',
   `create_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `update_by_id` int(11) NOT NULL DEFAULT 0 COMMENT '更新人ID',
+  `update_by` varchar(32) NOT NULL DEFAULT 'system' COMMENT '更新人名称',
   `update_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COMMENT='产品利率表';
@@ -385,7 +460,11 @@ CREATE TABLE `product_period` (
   `period_type` varchar(16) NOT NULL COMMENT '账期类型 day/week/month/year',
   `version` int(11) NOT NULL COMMENT '版本',
   `is_delete` tinyint(1) NOT NULL COMMENT '是否删除',
+  `create_by_id` int(11) NOT NULL DEFAULT 0 COMMENT '创建人ID',
+  `create_by` varchar(32) NOT NULL DEFAULT 'system' COMMENT '创建人名称',
   `create_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `update_by_id` int(11) NOT NULL DEFAULT 0 COMMENT '更新人ID',
+  `update_by` varchar(32) NOT NULL DEFAULT 'system' COMMENT '更新人名称',
   `update_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COMMENT='产品账期表';
@@ -397,7 +476,11 @@ CREATE TABLE `product_limit` (
   `value` varchar(16) NOT NULL COMMENT '值',
   `version` int(11) NOT NULL COMMENT '版本',
   `is_delete` tinyint(1) NOT NULL COMMENT '是否删除',
+  `create_by_id` int(11) NOT NULL DEFAULT 0 COMMENT '创建人ID',
+  `create_by` varchar(32) NOT NULL DEFAULT 'system' COMMENT '创建人名称',
   `create_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `update_by_id` int(11) NOT NULL DEFAULT 0 COMMENT '更新人ID',
+  `update_by` varchar(32) NOT NULL DEFAULT 'system' COMMENT '更新人名称',
   `update_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COMMENT='产品额度表';
@@ -410,7 +493,11 @@ CREATE TABLE `product_custom` (
   `value` varchar(16) NOT NULL COMMENT '值',
   `version` int(11) NOT NULL COMMENT '版本',
   `is_delete` tinyint(1) NOT NULL COMMENT '是否删除',
+  `create_by_id` int(11) NOT NULL DEFAULT 0 COMMENT '创建人ID',
+  `create_by` varchar(32) NOT NULL DEFAULT 'system' COMMENT '创建人名称',
   `create_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `update_by_id` int(11) NOT NULL DEFAULT 0 COMMENT '更新人ID',
+  `update_by` varchar(32) NOT NULL DEFAULT 'system' COMMENT '更新人名称',
   `update_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COMMENT='产品自定义表';
@@ -426,7 +513,11 @@ CREATE TABLE `product_dynamic_limit` (
   `limit_step` varchar(16) NOT NULL COMMENT '额度步进值',
   `version` int(11) NOT NULL COMMENT '版本',
   `is_delete` tinyint(1) NOT NULL COMMENT '是否删除',
+  `create_by_id` int(11) NOT NULL DEFAULT 0 COMMENT '创建人ID',
+  `create_by` varchar(32) NOT NULL DEFAULT 'system' COMMENT '创建人名称',
   `create_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `update_by_id` int(11) NOT NULL DEFAULT 0 COMMENT '更新人ID',
+  `update_by` varchar(32) NOT NULL DEFAULT 'system' COMMENT '更新人名称',
   `update_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COMMENT='产品动态额度表';
@@ -443,7 +534,11 @@ CREATE TABLE `product_dynamic_period` (
   `period_type` varchar(16) NOT NULL COMMENT '账期类型 day/week/month/year',
   `version` int(11) NOT NULL COMMENT '版本',
   `is_delete` tinyint(1) NOT NULL COMMENT '是否删除',
+  `create_by_id` int(11) NOT NULL DEFAULT 0 COMMENT '创建人ID',
+  `create_by` varchar(32) NOT NULL DEFAULT 'system' COMMENT '创建人名称',
   `create_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `update_by_id` int(11) NOT NULL DEFAULT 0 COMMENT '更新人ID',
+  `update_by` varchar(32) NOT NULL DEFAULT 'system' COMMENT '更新人名称',
   `update_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COMMENT='产品动态账期表';
@@ -458,7 +553,11 @@ CREATE TABLE `strategy` (
   `deploy_at` timestamp NULL DEFAULT NULL COMMENT '部署时间',
   `is_valid` tinyint(1) NOT NULL COMMENT '是否有效',
   `is_delete` tinyint(1) NOT NULL COMMENT '是否删除',
+  `create_by_id` int(11) NOT NULL DEFAULT 0 COMMENT '创建人ID',
+  `create_by` varchar(32) NOT NULL DEFAULT 'system' COMMENT '创建人名称',
   `create_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `update_by_id` int(11) NOT NULL DEFAULT 0 COMMENT '更新人ID',
+  `update_by` varchar(32) NOT NULL DEFAULT 'system' COMMENT '更新人名称',
   `update_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   KEY `strategy_no` (`strategy_no`)
@@ -472,7 +571,11 @@ CREATE TABLE `strategy_rule_detail` (
   `priority` int(11) NOT NULL COMMENT '优先级',
   `version` int(11) NOT NULL COMMENT '版本',
   `is_delete` tinyint(1) NOT NULL COMMENT '是否删除',
+  `create_by_id` int(11) NOT NULL DEFAULT 0 COMMENT '创建人ID',
+  `create_by` varchar(32) NOT NULL DEFAULT 'system' COMMENT '创建人名称',
   `create_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `update_by_id` int(11) NOT NULL DEFAULT 0 COMMENT '更新人ID',
+  `update_by` varchar(32) NOT NULL DEFAULT 'system' COMMENT '更新人名称',
   `update_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COMMENT='策略集所属规则详情表表';
@@ -490,7 +593,11 @@ CREATE TABLE `divide` (
   `deploy_at` timestamp NULL DEFAULT NULL COMMENT '部署时间',
   `is_valid` tinyint(1) NOT NULL COMMENT '是否有效',
   `is_delete` tinyint(1) NOT NULL COMMENT '是否删除',
+  `create_by_id` int(11) NOT NULL DEFAULT 0 COMMENT '创建人ID',
+  `create_by` varchar(32) NOT NULL DEFAULT 'system' COMMENT '创建人名称',
   `create_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `update_by_id` int(11) NOT NULL DEFAULT 0 COMMENT '更新人ID',
+  `update_by` varchar(32) NOT NULL DEFAULT 'system' COMMENT '更新人名称',
   `update_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   KEY `divide_no` (`divide_no`)
@@ -503,7 +610,11 @@ CREATE TABLE `divide_product` (
   `type` varchar(16) NOT NULL COMMENT '产品类型 interest/limit/dynamic_limit/period/custom',
   `version` int(11) NOT NULL COMMENT '版本',
   `is_delete` tinyint(1) NOT NULL COMMENT '是否删除',
+  `create_by_id` int(11) NOT NULL DEFAULT 0 COMMENT '创建人ID',
+  `create_by` varchar(32) NOT NULL DEFAULT 'system' COMMENT '创建人名称',
   `create_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `update_by_id` int(11) NOT NULL DEFAULT 0 COMMENT '更新人ID',
+  `update_by` varchar(32) NOT NULL DEFAULT 'system' COMMENT '更新人名称',
   `update_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COMMENT='分流器所属产品表';
@@ -524,7 +635,11 @@ CREATE TABLE `deploy` (
   `version` int(11) NOT NULL COMMENT '版本',
   `core_version` varchar(128) NOT NULL COMMENT '核心版本',
   `is_valid` tinyint(1) NOT NULL COMMENT '是否有效',
+  `create_by_id` int(11) NOT NULL DEFAULT 0 COMMENT '创建人ID',
+  `create_by` varchar(32) NOT NULL DEFAULT 'system' COMMENT '创建人名称',
   `create_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `update_by_id` int(11) NOT NULL DEFAULT 0 COMMENT '更新人ID',
+  `update_by` varchar(32) NOT NULL DEFAULT 'system' COMMENT '更新人名称',
   `update_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   KEY `line_no` (`line_no`),
@@ -540,7 +655,11 @@ CREATE TABLE `result_action` (
   `version` int(11) NOT NULL COMMENT '版本',
   `is_valid` tinyint(1) NOT NULL COMMENT '是否有效',
   `is_delete` tinyint(1) NOT NULL COMMENT '是否删除',
+  `create_by_id` int(11) NOT NULL DEFAULT 0 COMMENT '创建人ID',
+  `create_by` varchar(32) NOT NULL DEFAULT 'system' COMMENT '创建人名称',
   `create_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `update_by_id` int(11) NOT NULL DEFAULT 0 COMMENT '更新人ID',
+  `update_by` varchar(32) NOT NULL DEFAULT 'system' COMMENT '更新人名称',
   `update_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   KEY `line_no` (`line_no`),
@@ -560,7 +679,11 @@ CREATE TABLE `model` (
   `deploy_at` timestamp NULL DEFAULT NULL COMMENT '部署时间',
   `remark` varchar(32) NOT NULL COMMENT '备注',
   `is_delete` tinyint(1) NOT NULL COMMENT '是否删除',
+  `create_by_id` int(11) NOT NULL DEFAULT 0 COMMENT '创建人ID',
+  `create_by` varchar(32) NOT NULL DEFAULT 'system' COMMENT '创建人名称',
   `create_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `update_by_id` int(11) NOT NULL DEFAULT 0 COMMENT '更新人ID',
+  `update_by` varchar(32) NOT NULL DEFAULT 'system' COMMENT '更新人名称',
   `update_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   KEY `line_no` (`line_no`),
@@ -578,9 +701,86 @@ CREATE TABLE `list_manage` (
   `version` tinyint(11) NOT NULL COMMENT '版本',
   `is_valid` tinyint(1) NOT NULL COMMENT '是否有效',
   `is_delete` tinyint(1) NOT NULL COMMENT '是否删除',
+  `create_by_id` int(11) NOT NULL DEFAULT 0 COMMENT '创建人ID',
+  `create_by` varchar(32) NOT NULL DEFAULT 'system' COMMENT '创建人名称',
   `create_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `update_by_id` int(11) NOT NULL DEFAULT 0 COMMENT '更新人ID',
+  `update_by` varchar(32) NOT NULL DEFAULT 'system' COMMENT '更新人名称',
   `update_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   KEY `line_no` (`line_no`),
   KEY `index_create_at` (`create_at`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COMMENT='名单管理配置表';
+
+CREATE TABLE `feature` (
+  `id` int(11) NOT NULL AUTO_INCREMENT COMMENT '自增主键',
+  `line_no` varchar(32) NOT NULL COMMENT '业务线编码',
+  `feature_key` varchar(32) NOT NULL COMMENT '特征字段',
+  `feature_name` varchar(64) NOT NULL COMMENT '特征名称',
+  `feature_type` varchar(32) NOT NULL COMMENT '特征类型 sql/python',
+  `sql_context` varchar(512) NULL DEFAULT NULL COMMENT 'sql语句',
+  `python_context` varchar(512) NULL DEFAULT NULL COMMENT 'python代码',
+  `timeout` int(11) NOT NULL COMMENT '超时时间',
+  `remark` varchar(32) NOT NULL COMMENT '备注',
+  `status` varchar(32) NOT NULL COMMENT '状态 inti/trial/success',
+  `version` tinyint(11) NOT NULL COMMENT '版本',
+  `is_valid` tinyint(1) NOT NULL COMMENT '是否有效',
+  `is_delete` tinyint(1) NOT NULL COMMENT '是否删除',
+  `create_by_id` int(11) NOT NULL DEFAULT 0 COMMENT '创建人ID',
+  `create_by` varchar(32) NOT NULL DEFAULT 'system' COMMENT '创建人名称',
+  `create_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `update_by_id` int(11) NOT NULL DEFAULT 0 COMMENT '更新人ID',
+  `update_by` varchar(32) NOT NULL DEFAULT 'system' COMMENT '更新人名称',
+  `update_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `line_no` (`line_no`),
+  KEY `index_feature_key` (`feature_key`),
+  KEY `index_create_at` (`create_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 COMMENT='特征配置表';
+
+CREATE TABLE `feature_detail` (
+  `id` int(11) NOT NULL AUTO_INCREMENT COMMENT '自增主键',
+  `feature_key` varchar(32) NOT NULL COMMENT '特征key',
+  `param` varchar(32) NOT NULL COMMENT '参数名',
+  `value_type` varchar(32) NULL DEFAULT NULL COMMENT '值类型',
+  `value` varchar(32) NULL DEFAULT NULL COMMENT '值',
+  `trial_value` varchar(64) NULL DEFAULT NULL COMMENT '试算值',
+  `is_delete` tinyint(1) NOT NULL COMMENT '是否删除',
+  `create_by_id` int(11) NOT NULL DEFAULT 0 COMMENT '创建人ID',
+  `create_by` varchar(32) NOT NULL DEFAULT 'system' COMMENT '创建人名称',
+  `create_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `update_by_id` int(11) NOT NULL DEFAULT 0 COMMENT '更新人ID',
+  `update_by` varchar(32) NOT NULL DEFAULT 'system' COMMENT '更新人名称',
+  `update_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `index_feature_key` (`feature_key`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 COMMENT='特征配置详情表';
+
+-- ----------------------------
+-- AI 密钥表
+-- ----------------------------
+CREATE TABLE `ai_key` (
+  `id` int(11) NOT NULL AUTO_INCREMENT COMMENT '自增主键',
+  `key_value` varchar(255) NOT NULL COMMENT '密钥明文，vk_ 前缀',
+  `key_name` varchar(128) NOT NULL COMMENT '名称/备注',
+  `is_valid` tinyint(1) NOT NULL DEFAULT '1' COMMENT '是否有效 1-生效 0-失效',
+  `expire_at` timestamp NOT NULL COMMENT '到期时间',
+  `is_delete` tinyint(1) NOT NULL DEFAULT '0' COMMENT '是否删除',
+  `create_by_id` int(11) NOT NULL DEFAULT 0 COMMENT '创建人ID',
+  `create_by` varchar(32) NOT NULL DEFAULT 'system' COMMENT '创建人名称',
+  `create_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `update_by_id` int(11) NOT NULL DEFAULT 0 COMMENT '更新人ID',
+  `update_by` varchar(32) NOT NULL DEFAULT 'system' COMMENT '更新人名称',
+  `update_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `idx_create_by_id` (`create_by_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 COMMENT='AI密钥表';
+
+-- AI 密钥管理相关权限码（id 从 180 起，避免与现有 1~164 冲突）
+INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(180, 'AI密钥管理', 'ai_key_manage', 1, 1, 1, now(), now());
+INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(181, 'AI密钥管理-个人密钥-生成', 'ai_key_manage_create', 2, 180, 1, now(), now());
+INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(182, 'AI密钥管理-个人密钥-生效/失效', 'ai_key_manage_valid', 2, 180, 1, now(), now());
+INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(183, 'AI密钥管理-个人密钥-删除', 'ai_key_manage_delete', 2, 180, 1, now(), now());
+INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(184, 'AI密钥管理-全部密钥', 'ai_key_manage_all', 1, 180, 1, now(), now());
+INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(185, 'AI密钥管理-全部密钥-生效/失效', 'ai_key_manage_all_valid', 2, 180, 1, now(), now());
+INSERT INTO operate_permission(id, name, unique_sign, type, parent_id, is_valid, create_at, update_at)VALUES(186, 'AI密钥管理-全部密钥-删除', 'ai_key_manage_all_delete', 2, 180, 1, now(), now());

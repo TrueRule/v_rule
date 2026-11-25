@@ -1,11 +1,13 @@
 package com.vgbhfive.v_rule.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.vgbhfive.v_rule.common.config.AuditMetaObjectHandler;
 import com.vgbhfive.v_rule.common.constants.Constant;
 import com.vgbhfive.v_rule.common.enums.PermissionType;
 import com.vgbhfive.v_rule.common.enums.UserStatus;
 import com.vgbhfive.v_rule.common.exception.DataBaseException;
-import com.vgbhfive.v_rule.common.utils.Md5Util;
+import com.vgbhfive.v_rule.common.exception.UnauthorizedException;
+import com.vgbhfive.v_rule.common.utils.PasswordUtil;
 import com.vgbhfive.v_rule.common.utils.RedisUtil;
 import com.vgbhfive.v_rule.dto.PageResponse;
 import com.vgbhfive.v_rule.dto.ResponseContent;
@@ -38,6 +40,8 @@ public class UserServiceImpl implements UserService {
     private UserLineMapper userLineMapper;
     @Autowired
     private UserOperateMapper userOperateMapper;
+    @Autowired
+    private AuditMetaObjectHandler auditMetaObjectHandler;
     @Resource
     private RedisUtil redisUtil;
 
@@ -46,12 +50,12 @@ public class UserServiceImpl implements UserService {
         UserEntity entity = userMapper.selectByEmail(loginReq.getEmail());
         if (Objects.nonNull(entity)) {
             if (entity.getStatus().equals(UserStatus.FROZEN.getCode())) {
-                return ResponseContent.success("账户已被冻结，请联系管理员");
+                throw new UnauthorizedException("账户已被冻结，请联系管理员");
             }
             if (entity.getStatus().equals(UserStatus.DEFAULT_PASSWORD.getCode())) {
-                return ResponseContent.success("请修改初始密码后登陆");
+                throw new UnauthorizedException("请修改初始密码后登陆");
             }
-            boolean isEqual = Md5Util.verify(loginReq.getPassword(), entity.getSalt(), entity.getPassword());
+            boolean isEqual = PasswordUtil.matches(loginReq.getPassword(), entity.getPassword());
             if (isEqual) {
                 String token = UUID.randomUUID().toString().replace("-", "");
                 UserInfo userInfo = buildUserInfo(entity);
@@ -60,7 +64,7 @@ public class UserServiceImpl implements UserService {
                         userInfo.getPagePermission(), userInfo.getButtonPermission()));
             }
         }
-        return ResponseContent.success("用户名或密码错误");
+        throw new UnauthorizedException("用户名或密码错误");
     }
 
     private UserInfo buildUserInfo(UserEntity entity) {
@@ -102,14 +106,10 @@ public class UserServiceImpl implements UserService {
             return ResponseContent.success("用户已存在");
         }
         int salt = new SecureRandom().nextInt(100000);
-        String md5Password = Md5Util.md5(Constant.DEFAULT_PASSWORD + salt);
-        Date now = new Date();
         userEntity.setId(null);
         userEntity.setSalt(salt);
-        userEntity.setPassword(md5Password);
+        userEntity.setPassword(PasswordUtil.encode(Constant.DEFAULT_PASSWORD));
         userEntity.setStatus(UserStatus.DEFAULT_PASSWORD.getCode());
-        userEntity.setCreateAt(now);
-        userEntity.setUpdateAt(now);
         Integer insert = userMapper.insert(userEntity);
         if (insert < 1) {
             throw new DataBaseException("创建用户失败");
@@ -124,13 +124,12 @@ public class UserServiceImpl implements UserService {
             return ResponseContent.success("邮箱不存在");
         }
         int salt = new SecureRandom().nextInt(100000);
-        String md5Password = Md5Util.md5(Constant.DEFAULT_PASSWORD + salt);
         UserEntity updateEntity = new UserEntity();
         updateEntity.setEmail(email);
-        updateEntity.setPassword(md5Password);
+        updateEntity.setPassword(PasswordUtil.encode(Constant.DEFAULT_PASSWORD));
         updateEntity.setSalt(salt);
         updateEntity.setStatus(UserStatus.DEFAULT_PASSWORD.getCode());
-        updateEntity.setUpdateAt(new Date());
+        auditMetaObjectHandler.fillUpdate(updateEntity);
         userMapper.updateByEmail(updateEntity);
         return ResponseContent.success("密码已重置");
     }
@@ -183,18 +182,18 @@ public class UserServiceImpl implements UserService {
         if (!newPassword.equals(newDupPassword)) {
             return ResponseContent.success("两次输入密码不一致");
         }
-        boolean isEqual = Md5Util.verify(oldPassword, entity.getSalt(), entity.getPassword());
+        boolean isEqual = PasswordUtil.matches(oldPassword, entity.getPassword());
         if (!isEqual) {
             return ResponseContent.success("原密码错误");
         }
         int salt = new SecureRandom().nextInt(100000);
-        String md5Password = Md5Util.md5(newPassword + salt);
+        String encodedPassword = PasswordUtil.encode(newPassword);
         UserEntity updateEntity = new UserEntity();
         updateEntity.setEmail(param.getEmail());
-        updateEntity.setPassword(md5Password);
+        updateEntity.setPassword(encodedPassword);
         updateEntity.setSalt(salt);
         updateEntity.setStatus(UserStatus.NORMAL.getCode());
-        updateEntity.setUpdateAt(new Date());
+        auditMetaObjectHandler.fillUpdate(updateEntity);
         userMapper.updateByEmail(updateEntity);
         return ResponseContent.success("修改密码成功");
     }
@@ -235,7 +234,7 @@ public class UserServiceImpl implements UserService {
         List<UserListDto> userListDtoList = userMapper.queryList(param, start, limit);
         int totalCount = userMapper.queryTotalCount(param);
 
-        int totalPage = (totalCount - 1) / limit + 1;
+        int totalPage = totalCount == 0 ? 0 : (totalCount - 1) / limit + 1;
         PageResponse<UserListDto> result = new PageResponse<>(param.getCurrPage(), limit, totalCount, totalPage, userListDtoList);
         return ResponseContent.success(result);
     }
