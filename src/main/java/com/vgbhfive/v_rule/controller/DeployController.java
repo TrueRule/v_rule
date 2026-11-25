@@ -1,5 +1,8 @@
 package com.vgbhfive.v_rule.controller;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+
 import com.vgbhfive.v_rule.common.aop.Log;
 import com.vgbhfive.v_rule.common.aop.Permission;
 import com.vgbhfive.v_rule.common.enums.PermissionType;
@@ -18,6 +21,7 @@ import jakarta.validation.Valid;
  * @author: vgbhfive
  * @date: 2025/11/29 1:09
  */
+@Tag(name = "发布管理", description = "场景上线、版本差异、发布记录与回滚")
 @RestController
 @RequestMapping("/deploy")
 public class DeployController {
@@ -30,6 +34,7 @@ public class DeployController {
      * @param param
      * @return
      */
+    @Operation(summary = "可上线场景列表")
     @PostMapping("/list")
     @Log
     @Permission(sign = "deploy_manage", checkPermission = true, type = PermissionType.PAGE)
@@ -42,6 +47,7 @@ public class DeployController {
      * @param param
      * @return
      */
+    @Operation(summary = "已上线场景记录")
     @PostMapping("/done/list")
     @Log
     @Permission
@@ -49,6 +55,7 @@ public class DeployController {
         return deployService.queryDoneList(param);
     }
 
+    @Operation(summary = "发布下拉列表")
     @PostMapping("/dropdown/list")
     @Log
     @Permission
@@ -62,6 +69,7 @@ public class DeployController {
      * @param sceneType
      * @return
      */
+    @Operation(summary = "版本差异对比")
     @PostMapping("/diff")
     @Log
     @Permission(sign = "deploy_manage_diff", checkPermission = true, type = PermissionType.BUTTON)
@@ -74,6 +82,7 @@ public class DeployController {
      * @param deployEntity
      * @return
      */
+    @Operation(summary = "审核通过并构建策略")
     @PostMapping("/pass")
     @Log
     @Permission(sign = "deploy_manage_deploy", checkPermission = true, type = PermissionType.BUTTON)
@@ -86,6 +95,7 @@ public class DeployController {
      * @param deployEntity
      * @return
      */
+    @Operation(summary = "可回滚版本列表")
     @PostMapping("/rollback/versions")
     @Log
     @Permission
@@ -97,6 +107,7 @@ public class DeployController {
      * 回滚场景
      * @return
      */
+    @Operation(summary = "回滚场景版本")
     @PostMapping("/rollback")
     @Log
     @Permission(sign = "deploy_manage_rollback", checkPermission = true, type = PermissionType.BUTTON)

@@ -18,3 +18,15 @@ executor:
 
 logging:
   config: classpath:logback.xml
+
+# Swagger / OpenAPI 文档
+springdoc:
+  api-docs:
+    enabled: true
+    path: /v3/api-docs
+  swagger-ui:
+    enabled: true
+    path: /swagger-ui.html
+    tags-sorter: alpha
+    operations-sorter: alpha
+  packages-to-scan: com.vgbhfive.v_rule.controller

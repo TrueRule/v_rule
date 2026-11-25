@@ -1,5 +1,8 @@
 package com.vgbhfive.v_rule.controller;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+
 import com.vgbhfive.v_rule.common.aop.Log;
 import com.vgbhfive.v_rule.common.aop.OperationLog;
 import com.vgbhfive.v_rule.common.aop.Permission;
@@ -21,6 +24,7 @@ import jakarta.validation.Valid;
  * @author: vgbhfive
  * @date: 2025/11/30 14:56
  */
+@Tag(name = "用户管理", description = "用户登录注册、信息、密码、冻结解冻、列表与下拉")
 @RestController
 @RequestMapping("/user")
 public class UserController {
@@ -28,12 +32,14 @@ public class UserController {
     @Resource
     private UserService userService;
 
+    @Operation(summary = "用户登录")
     @PostMapping("/login")
     @Log
     public ResponseContent login(@RequestBody LoginReq loginReq) {
         return userService.login(loginReq);
     }
 
+    @Operation(summary = "获取当前用户信息")
     @GetMapping("/info")
     @Log
     @Permission
@@ -41,6 +47,7 @@ public class UserController {
         return userService.info(httpServletRequest);
     }
 
+    @Operation(summary = "注册用户")
     @PostMapping("/register")
     @Log
     @Permission(sign = "user_manage_create", checkPermission = true, type = PermissionType.BUTTON)
@@ -48,6 +55,7 @@ public class UserController {
         return userService.register(userEntity);
     }
 
+    @Operation(summary = "重置用户密码")
     @PostMapping("/resetPassword")
     @Log
     @Permission(sign = "user_manage_reset_password", checkPermission = true, type = PermissionType.BUTTON)
@@ -56,6 +64,7 @@ public class UserController {
         return userService.resetPassword(param.getEmail());
     }
 
+    @Operation(summary = "冻结用户")
     @PostMapping("/freeze")
     @Log
     @Permission(sign = "user_manage_freeze", checkPermission = true, type = PermissionType.BUTTON)
@@ -64,6 +73,7 @@ public class UserController {
         return userService.freeze(param.getEmail());
     }
 
+    @Operation(summary = "解冻用户")
     @PostMapping("/normal")
     @Log
     @Permission(sign = "user_manage_normal", checkPermission = true, type = PermissionType.BUTTON)
@@ -72,12 +82,14 @@ public class UserController {
         return userService.normal(param.getEmail());
     }
 
+    @Operation(summary = "修改当前用户密码")
     @PostMapping("/changePassword")
     @Log
     public ResponseContent changePassword(@RequestBody ChangePasswordParam param) {
         return userService.changePassword(param);
     }
 
+    @Operation(summary = "刷新令牌")
     @PostMapping("/refreshToken")
     @Log
     @Permission
@@ -85,6 +97,7 @@ public class UserController {
         return userService.refreshToken(httpServletRequest);
     }
 
+    @Operation(summary = "用户列表")
     @PostMapping("/list")
     @Log
     @Permission(sign = "user_manage", checkPermission = true, type = PermissionType.PAGE)
@@ -92,6 +105,7 @@ public class UserController {
         return userService.list(param);
     }
 
+    @Operation(summary = "用户下拉列表")
     @PostMapping("/dropdown")
     @Log
     @Permission

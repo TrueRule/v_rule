@@ -1,5 +1,8 @@
 package com.vgbhfive.v_rule.controller;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+
 import com.vgbhfive.v_rule.common.aop.CheckParams;
 import com.vgbhfive.v_rule.common.aop.Log;
 import com.vgbhfive.v_rule.common.aop.OperationLog;
@@ -20,6 +23,7 @@ import jakarta.validation.Valid;
  * @author: vgbhfive
  * @date: 2025/11/24 23:12
  */
+@Tag(name = "业务线管理", description = "业务线的列表、增改、下拉与连通性测试")
 @RestController
 @RequestMapping("/line")
 public class LineController {
@@ -27,6 +31,7 @@ public class LineController {
     @Resource
     private LineService lineService;
 
+    @Operation(summary = "业务线列表")
     @PostMapping("/list")
     @Log
     @Permission(sign = "line_manage", checkPermission = true, type = PermissionType.PAGE)
@@ -34,6 +39,7 @@ public class LineController {
         return lineService.queryList(param);
     }
 
+    @Operation(summary = "新增业务线")
     @PostMapping("/create")
     @Log
     @Permission(sign = "line_manage_create", checkPermission = true, type = PermissionType.BUTTON)
@@ -43,6 +49,7 @@ public class LineController {
         return lineService.create(lineEntity, false);
     }
 
+    @Operation(summary = "更新业务线")
     @PostMapping("/update")
     @Log
     @Permission(sign = "line_manage_update", checkPermission = true, type = PermissionType.BUTTON)
@@ -52,6 +59,7 @@ public class LineController {
         return lineService.update(lineEntity);
     }
 
+    @Operation(summary = "业务线下拉列表")
     @GetMapping("/dropdown/list")
     @Log
     @Permission
@@ -59,6 +67,7 @@ public class LineController {
         return lineService.dropdownList();
     }
 
+    @Operation(summary = "业务线连通性测试")
     @PostMapping("/test")
     @Log
     @Permission

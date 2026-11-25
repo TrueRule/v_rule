@@ -1,5 +1,8 @@
 package com.vgbhfive.v_rule.controller;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+
 import com.vgbhfive.v_rule.common.aop.CheckParams;
 import com.vgbhfive.v_rule.common.aop.Log;
 import com.vgbhfive.v_rule.common.aop.OperationLog;
@@ -19,6 +22,7 @@ import jakarta.validation.Valid;
  * @Author vgbhfive
  * @Date 2026/4/9 16:25
  */
+@Tag(name = "规则树管理", description = "规则树的列表、增改、详情、生效失效与下拉")
 @RestController
 @RequestMapping("/rule_tree")
 public class RuleTreeController {
@@ -26,6 +30,7 @@ public class RuleTreeController {
     @Resource
     private RuleTreeService ruleTreeService;
 
+    @Operation(summary = "规则树列表")
     @PostMapping("/list")
     @Log
     @Permission(sign = "rule_tree_manage", checkPermission = true, type = PermissionType.PAGE)
@@ -33,6 +38,7 @@ public class RuleTreeController {
         return ruleTreeService.queryList(param);
     }
 
+    @Operation(summary = "新增规则树")
     @PostMapping("/create")
     @Log
     @Permission(sign = "rule_tree_manage_create", checkPermission = true, type = PermissionType.BUTTON)
@@ -42,6 +48,7 @@ public class RuleTreeController {
         return ruleTreeService.create(ruleTreeEntity, false);
     }
 
+    @Operation(summary = "更新规则树")
     @PostMapping("/update")
     @Log
     @Permission(sign = "rule_tree_manage_update", checkPermission = true, type = PermissionType.BUTTON)
@@ -51,6 +58,7 @@ public class RuleTreeController {
         return ruleTreeService.update(ruleTreeEntity);
     }
 
+    @Operation(summary = "生效/失效规则树")
     @PostMapping("/valid")
     @Log
     @Permission(sign = "rule_tree_manage_valid", checkPermission = true, type = PermissionType.BUTTON)
@@ -59,6 +67,7 @@ public class RuleTreeController {
         return ruleTreeService.updateValid(ruleTreeEntity.getId(), ruleTreeEntity.getIsValid());
     }
 
+    @Operation(summary = "规则树详情")
     @PostMapping("/detail/{id}")
     @Log
     @Permission(sign = "rule_tree_manage_detail", checkPermission = true, type = PermissionType.BUTTON)
@@ -66,6 +75,7 @@ public class RuleTreeController {
         return ruleTreeService.detail(id);
     }
 
+    @Operation(summary = "规则树下拉列表")
     @PostMapping("/dropdown/list")
     @Log
     @Permission

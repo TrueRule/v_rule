@@ -1,5 +1,8 @@
 package com.vgbhfive.v_rule.controller;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+
 import com.vgbhfive.v_rule.common.aop.CheckParams;
 import com.vgbhfive.v_rule.common.aop.Log;
 import com.vgbhfive.v_rule.common.aop.OperationLog;
@@ -21,6 +24,7 @@ import jakarta.validation.Valid;
  * @author: vgbhfive
  * @date: 2025/11/27 23:02
  */
+@Tag(name = "利率产品", description = "利率产品的列表、增改与生效失效")
 @RestController
 @RequestMapping("/product/interest")
 public class ProductInterestController {
@@ -30,6 +34,7 @@ public class ProductInterestController {
     @Resource
     private ProductService productService;
 
+    @Operation(summary = "利率产品列表")
     @PostMapping("/list")
     @Log
     @Permission(sign = "product_interest_manage", checkPermission = true, type = PermissionType.PAGE)
@@ -37,6 +42,7 @@ public class ProductInterestController {
         return productInterestService.queryList(param);
     }
 
+    @Operation(summary = "新增利率产品")
     @PostMapping("/create")
     @Log
     @Permission(sign = "product_interest_manage_create", checkPermission = true, type = PermissionType.BUTTON)
@@ -46,6 +52,7 @@ public class ProductInterestController {
         return productInterestService.create(productInterestEntity, false);
     }
 
+    @Operation(summary = "更新利率产品")
     @PostMapping("/update")
     @Log
     @Permission(sign = "product_interest_manage_update", checkPermission = true, type = PermissionType.BUTTON)
@@ -55,6 +62,7 @@ public class ProductInterestController {
         return productInterestService.update(productInterestEntity);
     }
 
+    @Operation(summary = "生效/失效利率产品")
     @PostMapping("/valid")
     @Log
     @Permission(sign = "product_interest_manage_valid", checkPermission = true, type = PermissionType.BUTTON)

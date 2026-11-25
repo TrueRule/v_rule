@@ -1,5 +1,8 @@
 package com.vgbhfive.v_rule.controller;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+
 import com.vgbhfive.v_rule.common.aop.Log;
 import com.vgbhfive.v_rule.common.aop.Permission;
 import com.vgbhfive.v_rule.common.enums.PermissionType;
@@ -17,6 +20,7 @@ import java.util.List;
  * @Author vgbhfive
  * @Date 2026/3/3 16:07
  */
+@Tag(name = "用户操作权限", description = "用户操作权限项、详情查询与更新")
 @RestController
 @RequestMapping("/user/operate")
 public class UserOperateController {
@@ -24,6 +28,7 @@ public class UserOperateController {
     @Resource
     private UserOperateService userOperateService;
 
+    @Operation(summary = "操作权限项列表")
     @GetMapping("/list")
     @Log
     @Permission
@@ -31,6 +36,7 @@ public class UserOperateController {
         return userOperateService.operatePermissionList();
     }
 
+    @Operation(summary = "用户操作权限详情")
     @PostMapping("/detail/{id}")
     @Log
     @Permission(sign = "user_operate_manage", checkPermission = true, type = PermissionType.PAGE)
@@ -43,6 +49,7 @@ public class UserOperateController {
      * @param userOperateEntityList
      * @return
      */
+    @Operation(summary = "更新用户操作权限")
     @PostMapping("/update")
     @Log
     @Permission(sign = "user_operate_manage_update", checkPermission = true, type = PermissionType.BUTTON)

@@ -1,5 +1,8 @@
 package com.vgbhfive.v_rule.controller;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+
 import com.vgbhfive.v_rule.common.aop.CheckParams;
 import com.vgbhfive.v_rule.common.aop.Log;
 import com.vgbhfive.v_rule.common.aop.OperationLog;
@@ -23,6 +26,7 @@ import jakarta.validation.Valid;
  * @Author vgbhfive
  * @Date 2026/3/31 20:20
  */
+@Tag(name = "动态账期产品", description = "动态账期产品的列表、增改与生效失效")
 @RestController
 @RequestMapping("/product/dynamic_period")
 public class ProductDynamicPeriodController {
@@ -32,6 +36,7 @@ public class ProductDynamicPeriodController {
     @Resource
     private ProductDynamicPeriodService productDynamicPeriodService;
 
+    @Operation(summary = "动态账期产品列表")
     @PostMapping("/list")
     @Log
     @Permission(sign = "product_dynamic_period_manage", checkPermission = true, type = PermissionType.PAGE)
@@ -39,6 +44,7 @@ public class ProductDynamicPeriodController {
         return productDynamicPeriodService.queryList(param);
     }
 
+    @Operation(summary = "新增动态账期产品")
     @PostMapping("/create")
     @Log
     @Permission(sign = "product_dynamic_period_manage_create", checkPermission = true, type = PermissionType.BUTTON)
@@ -48,6 +54,7 @@ public class ProductDynamicPeriodController {
         return productDynamicPeriodService.create(productDynamicPeriodEntity, false);
     }
 
+    @Operation(summary = "更新动态账期产品")
     @PostMapping("/update")
     @Log
     @Permission(sign = "product_dynamic_period_manage_update", checkPermission = true, type = PermissionType.BUTTON)
@@ -57,6 +64,7 @@ public class ProductDynamicPeriodController {
         return productDynamicPeriodService.update(productDynamicPeriodEntity);
     }
 
+    @Operation(summary = "生效/失效动态账期产品")
     @PostMapping("/valid")
     @Log
     @Permission(sign = "product_dynamic_period_manage_valid", checkPermission = true, type = PermissionType.BUTTON)

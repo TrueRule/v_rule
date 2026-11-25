@@ -1,5 +1,8 @@
 package com.vgbhfive.v_rule.controller;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+
 import com.vgbhfive.v_rule.common.aop.CheckParams;
 import com.vgbhfive.v_rule.common.aop.Log;
 import com.vgbhfive.v_rule.common.aop.OperationLog;
@@ -20,6 +23,7 @@ import jakarta.validation.Valid;
  * @author: vgbhfive
  * @date: 2025/11/26 21:27
  */
+@Tag(name = "数据分类管理", description = "数据分类的列表、增改、详情、试算及本地库表/字段查询")
 @RestController
 @RequestMapping("/dataCategory")
 public class DataCategoryController {
@@ -27,6 +31,7 @@ public class DataCategoryController {
     @Resource
     private DataCategoryService dataCategoryService;
 
+    @Operation(summary = "数据分类列表")
     @PostMapping("/list")
     @Log
     @Permission(sign = "data_category_manage", checkPermission = true, type = PermissionType.PAGE)
@@ -34,6 +39,7 @@ public class DataCategoryController {
         return dataCategoryService.queryList(param);
     }
 
+    @Operation(summary = "新增数据分类")
     @PostMapping("/create")
     @Log
     @Permission(sign = "data_category_manage_create", checkPermission = true, type = PermissionType.BUTTON)
@@ -43,6 +49,7 @@ public class DataCategoryController {
         return dataCategoryService.create(dataCategoryEntity, false);
     }
 
+    @Operation(summary = "更新数据分类")
     @PostMapping("/update")
     @Log
     @Permission(sign = "data_category_manage_update", checkPermission = true, type = PermissionType.BUTTON)
@@ -52,6 +59,7 @@ public class DataCategoryController {
         return dataCategoryService.update(dataCategoryEntity);
     }
 
+    @Operation(summary = "生效/失效数据分类")
     @PostMapping("/valid")
     @Log
     @Permission(sign = "data_category_manage_valid", checkPermission = true, type = PermissionType.BUTTON)
@@ -60,6 +68,7 @@ public class DataCategoryController {
         return dataCategoryService.updateValid(dataCategoryEntity.getId(), dataCategoryEntity.getIsValid());
     }
 
+    @Operation(summary = "数据分类详情")
     @PostMapping("/detail/{id}")
     @Log
     @Permission(sign = "data_category_manage_detail", checkPermission = true, type = PermissionType.BUTTON)
@@ -67,6 +76,7 @@ public class DataCategoryController {
         return dataCategoryService.detail(id);
     }
 
+    @Operation(summary = "数据分类下拉列表")
     @PostMapping("/dropdown/list")
     @Log
     @Permission
@@ -74,6 +84,7 @@ public class DataCategoryController {
         return dataCategoryService.dropdownList(param);
     }
 
+    @Operation(summary = "数据分类试算")
     @PostMapping("/trial")
     @Log
     @Permission(sign = "data_category_manage_trial", checkPermission = true, type = PermissionType.BUTTON)
@@ -81,6 +92,7 @@ public class DataCategoryController {
         return dataCategoryService.trial(dataCategoryEntity);
     }
 
+    @Operation(summary = "本地库表列表")
     @PostMapping("/local/table/tables")
     @Log
     @Permission
@@ -88,6 +100,7 @@ public class DataCategoryController {
         return dataCategoryService.localTableTables(param);
     }
 
+    @Operation(summary = "本地库表字段列表")
     @PostMapping("/local/table/columns")
     @Log
     @Permission

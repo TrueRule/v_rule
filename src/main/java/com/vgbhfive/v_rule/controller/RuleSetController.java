@@ -1,5 +1,8 @@
 package com.vgbhfive.v_rule.controller;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+
 import com.vgbhfive.v_rule.common.aop.CheckParams;
 import com.vgbhfive.v_rule.common.aop.Log;
 import com.vgbhfive.v_rule.common.aop.OperationLog;
@@ -22,6 +25,7 @@ import jakarta.validation.Valid;
  * @Author vgbhfive
  * @Date 2025/11/27 16:42
  */
+@Tag(name = "规则集管理", description = "规则集的列表、增改、生效失效与下拉")
 @RestController
 @RequestMapping("/rule_set")
 public class RuleSetController {
@@ -29,6 +33,7 @@ public class RuleSetController {
     @Resource
     private RuleSetService ruleSetService;
 
+    @Operation(summary = "规则集列表")
     @PostMapping("/list")
     @Log
     @Permission(sign = "rule_set_manage", checkPermission = true, type = PermissionType.PAGE)
@@ -36,6 +41,7 @@ public class RuleSetController {
         return ruleSetService.queryList(param);
     }
 
+    @Operation(summary = "新增规则集")
     @PostMapping("/create")
     @Log
     @Permission(sign = "rule_set_manage_create", checkPermission = true, type = PermissionType.BUTTON)
@@ -45,6 +51,7 @@ public class RuleSetController {
         return ruleSetService.create(ruleSetEntity, false);
     }
 
+    @Operation(summary = "更新规则集")
     @PostMapping("/update")
     @Log
     @Permission(sign = "rule_set_manage_update", checkPermission = true, type = PermissionType.BUTTON)
@@ -54,6 +61,7 @@ public class RuleSetController {
         return ruleSetService.update(ruleSetEntity);
     }
 
+    @Operation(summary = "生效/失效规则集")
     @PostMapping("/valid")
     @Log
     @Permission(sign = "rule_set_manage_valid", checkPermission = true, type = PermissionType.BUTTON)
@@ -62,6 +70,7 @@ public class RuleSetController {
         return ruleSetService.updateValid(ruleSetEntity.getId(), ruleSetEntity.getIsValid());
     }
 
+    @Operation(summary = "规则集下拉列表")
     @PostMapping("/dropdown/list")
     @Log
     @Permission
