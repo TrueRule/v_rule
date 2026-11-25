@@ -18,6 +18,8 @@ public interface Constant {
 
     String CORE_VERSION = "v_rule:%s:%s:version";
 
+    String FEATURE_CORE_VERSION = "v_rule_flame:%s:%s:version";
+
     String DEFAULT_PASSWORD = "v_rule";
 
     String NO_CJ = "CJ";

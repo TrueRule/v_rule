@@ -18,4 +18,6 @@ public @interface OperationLog {
 
     String type() default "N/A";
 
+    boolean missingBody() default false;
+
 }

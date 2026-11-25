@@ -21,6 +21,8 @@ import org.springframework.web.context.request.ServletRequestAttributes;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import org.apache.commons.lang3.StringUtils;
+
 import java.lang.reflect.Method;
 import java.util.HashMap;
 import java.util.List;
@@ -55,14 +57,14 @@ public class PermissionAspect {
             HttpServletResponse response = servletRequestAttributes.getResponse();
             String token = request.getHeader("token");
 
-            if (Objects.isNull(token)) {
+            if (StringUtils.isBlank(token)) {
                 response.setStatus(401);
-                return ResponseContent.success("token 不能为空");
+                return ResponseContent.error(401, "token 不能为空");
             }
             ResponseContent<UserInfo> resp = userService.verifyLogin(token);
             if (!resp.getStatus().equals(200)) {
                 response.setStatus(401);
-                return ResponseContent.success("登陆失效");
+                return ResponseContent.error(401, "登陆失效");
             }
 
             UserInfo userInfo = resp.getData();
@@ -87,9 +89,13 @@ public class PermissionAspect {
         }
 
         //调用执行目标方法
-        Object obj = point.proceed();
-        // 清除 ThreadLocal 中权限相关内容
-        RequestHolder.remove();
+        Object obj;
+        try {
+            obj = point.proceed();
+        } finally {
+            // 清除 ThreadLocal 中权限相关内容，避免线程池复用导致越权/串号
+            RequestHolder.remove();
+        }
         return obj;
     }
 
