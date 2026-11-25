@@ -2,8 +2,9 @@ package com.vgbhfive.v_rule.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.google.gson.Gson;
+import com.vgbhfive.v_rule.common.config.AuditMetaObjectHandler;
 import com.vgbhfive.v_rule.common.constants.Constant;
-import com.vgbhfive.v_rule.common.enums.ModelStatusType;
+import com.vgbhfive.v_rule.common.enums.ThirdStatusType;
 import com.vgbhfive.v_rule.common.exception.DataBaseException;
 import com.vgbhfive.v_rule.common.utils.HttpUtil;
 import com.vgbhfive.v_rule.common.utils.RedisUtil;
@@ -47,6 +48,8 @@ public class ModelServiceImpl implements ModelService {
 
     @Autowired
     private ModelMapper modelMapper;
+    @Autowired
+    private AuditMetaObjectHandler auditMetaObjectHandler;
     @Resource
     private RedisUtil redisUtil;
     @Autowired
@@ -70,24 +73,19 @@ public class ModelServiceImpl implements ModelService {
         int totalCount = Objects.isNull(lineList) || !lineList.isEmpty() ?
                 modelMapper.queryTotalCount(param) : 0;
 
-        int totalPage = (totalCount - 1) / limit + 1;
+        int totalPage = totalCount == 0 ? 0 : (totalCount - 1) / limit + 1;
         PageResponse<ModelListDto> result = new PageResponse<>(param.getCurrPage(), limit, totalCount, totalPage, modelListDtoList);
         return ResponseContent.success(result);
     }
 
     @Override
     public ResponseContent create(ModelEntity modelEntity, Boolean isUpdate) {
-        Date now = new Date();
-        if (!isUpdate) {
-            modelEntity.setCreateAt(now);
-        }
         try {
             modelEntity.setId(null);
             modelEntity.setModel(modelEntity.getFile().getBytes()); // file转换为二进制数据
             modelEntity.setModelName(modelEntity.getFile().getOriginalFilename());
-            modelEntity.setStatus(ModelStatusType.INIT.getType());
+            modelEntity.setStatus(ThirdStatusType.INIT.getType());
             modelEntity.setIsDelete(0);
-            modelEntity.setUpdateAt(now);
             int insert = modelMapper.insert(modelEntity);
             if (insert < 1) {
                 throw new DataBaseException("新增模型失败");
@@ -102,7 +100,6 @@ public class ModelServiceImpl implements ModelService {
     public ResponseContent update(ModelEntity modelEntity) {
         ModelEntity oldModelEntity = new ModelEntity();
         oldModelEntity.setIsDelete(1);
-        oldModelEntity.setUpdateAt(new Date());
         int update = modelMapper.update(oldModelEntity,
                 new UpdateWrapper<ModelEntity>().eq("id", modelEntity.getId()).eq("is_delete", 0));
         if (update < 1) {
@@ -170,7 +167,8 @@ public class ModelServiceImpl implements ModelService {
         String key = String.format("%s_%s", entity.getLineNo(), entity.getModelName());
         redisUtil.setSet(key, entity.getReqId(), 10, TimeUnit.MINUTES);
         if (redisUtil.getSetSize(key) >= 2) {
-            modelMapper.updateStatusTrial(ModelStatusType.TRIAL.getType(), entity.getId());
+            auditMetaObjectHandler.fillUpdate(entity);
+            modelMapper.updateStatusTrial(ThirdStatusType.TRIAL.getType(), entity);
         }
         return ResponseContent.success(resp);
     }
@@ -219,7 +217,8 @@ public class ModelServiceImpl implements ModelService {
         logger.info("response={}", response);
 
         // 2. 更新模型状态
-        modelMapper.updateStatusTrial(ModelStatusType.SUCCESS.getType(), entity.getId());
+        auditMetaObjectHandler.fillUpdate(entity);
+        modelMapper.updateStatusTrial(ThirdStatusType.SUCCESS.getType(), entity);
 
         return ResponseContent.success(response.get("message"));
     }

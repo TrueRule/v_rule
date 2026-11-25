@@ -10,7 +10,6 @@ import lombok.Setter;
 import lombok.ToString;
 
 import jakarta.validation.constraints.NotBlank;
-import java.util.Date;
 import java.util.List;
 
 /**
@@ -21,9 +20,9 @@ import java.util.List;
 @Getter
 @Setter
 @NoArgsConstructor
-@ToString
+@ToString(callSuper = true)
 @TableName("data_category")
-public class DataCategoryEntity {
+public class DataCategoryEntity extends BaseEntity {
 
     @TableId(type = IdType.AUTO)
     private Integer id;
@@ -73,10 +72,6 @@ public class DataCategoryEntity {
     private Integer isValid;
 
     private Integer isDelete;
-
-    private Date createAt;
-
-    private Date updateAt;
 
     @TableField(exist = false)
     private List<DataCategoryDetailEntity> detailList;

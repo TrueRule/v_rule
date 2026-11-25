@@ -10,8 +10,6 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.ToString;
 
-import java.util.Date;
-
 /**
  * @Author vgbhfive
  * @Date 2025/11/28 11:24
@@ -19,9 +17,9 @@ import java.util.Date;
 @Getter
 @Setter
 @NoArgsConstructor
-@ToString
+@ToString(callSuper = true)
 @TableName("product_limit")
-public class ProductLimitEntity {
+public class ProductLimitEntity extends BaseEntity {
 
     @TableId(type = IdType.AUTO)
     private Integer id;
@@ -45,10 +43,6 @@ public class ProductLimitEntity {
     private Integer version;
 
     private Integer isDelete;
-
-    private Date createAt;
-
-    private Date updateAt;
 
     @TableField(exist = false)
     private String lineNo;

@@ -15,9 +15,9 @@ import lombok.ToString;
 @Getter
 @Setter
 @NoArgsConstructor
-@ToString
+@ToString(callSuper = true)
 @TableName("data_source_function")
-public class DataSourceFunctionEntity {
+public class DataSourceFunctionEntity extends BaseEntity {
 
     @TableId(type = IdType.AUTO)
     private Integer id;

@@ -14,9 +14,9 @@ import com.vgbhfive.v_rule.mapper.ListManageMapper;
 import com.vgbhfive.v_rule.service.ListManageService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.List;
 import java.util.Objects;
 
@@ -42,35 +42,42 @@ public class ListManageServiceImpl implements ListManageService {
         int totalCount = Objects.isNull(lineList) || !lineList.isEmpty() ?
                 listManageMapper.queryTotalCount(param) : 0;
 
-        int totalPage = (totalCount - 1) / limit + 1;
+        int totalPage = totalCount == 0 ? 0 : (totalCount - 1) / limit + 1;
         PageResponse<ListManageListDto> result = new PageResponse<>(param.getCurrPage(), limit, totalCount, totalPage, listManageListDtoList);
         return ResponseContent.success(result);
     }
 
     @Override
     public ResponseContent create(ListManageEntity listManageEntity, boolean isUpdate) {
-        Date now = new Date();
         if (isUpdate) {
             listManageEntity.setVersion(listManageEntity.getVersion() + 1);
         } else {
             listManageEntity.setVersion(1);
-            listManageEntity.setCreateAt(now);
         }
         listManageEntity.setId(null);
         listManageEntity.setIsDelete(0);
-        listManageEntity.setUpdateAt(now);
         int insert = listManageMapper.insert(listManageEntity);
-        if (insert < 0) {
+        if (insert < 1) {
             throw new DataBaseException("创建名单管理配置失败");
         }
         return ResponseContent.success(String.format("%s名单管理配置成功", isUpdate ? "修改" : "新增"));
     }
 
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public ResponseContent update(ListManageEntity entity) {
+        if (Objects.isNull(entity.getVersion())) {
+            throw new ParamException("版本号不能为空");
+        }
+        ListManageEntity current = listManageMapper.selectById(entity.getId());
+        if (Objects.isNull(current) || !Objects.equals(current.getIsDelete(), 0)) {
+            throw new DataBaseException("修改名单管理配置失败");
+        }
+        if (!Objects.equals(current.getVersion(), entity.getVersion())) {
+            throw new ParamException("数据已被修改，请刷新后重试");
+        }
         ListManageEntity oldListManageEntity = new ListManageEntity();
         oldListManageEntity.setIsDelete(1);
-        oldListManageEntity.setUpdateAt(new Date());
         int update = listManageMapper.update(oldListManageEntity,
                 new UpdateWrapper<ListManageEntity>().eq("id", entity.getId()).eq("is_delete", "0"));
         if (update < 1) {
@@ -86,9 +93,8 @@ public class ListManageServiceImpl implements ListManageService {
         }
         ListManageEntity oldListManageEntity = new ListManageEntity();
         oldListManageEntity.setIsValid(status);
-        oldListManageEntity.setUpdateAt(new Date());
         int update = listManageMapper.update(oldListManageEntity,
-                new UpdateWrapper<ListManageEntity>().eq("id", id));
+                new UpdateWrapper<ListManageEntity>().eq("id", id).eq("is_delete", 0));
         if (update < 1) {
             throw new DataBaseException("更新名单管理状态失败");
         }

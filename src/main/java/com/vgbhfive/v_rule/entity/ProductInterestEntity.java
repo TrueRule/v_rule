@@ -11,8 +11,6 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.ToString;
 
-import java.util.Date;
-
 /**
  * @projectName: v_rule
  * @author: vgbhfive
@@ -21,9 +19,9 @@ import java.util.Date;
 @Getter
 @Setter
 @NoArgsConstructor
-@ToString
+@ToString(callSuper = true)
 @TableName("product_interest")
-public class ProductInterestEntity {
+public class ProductInterestEntity extends BaseEntity {
 
     @TableId(type = IdType.AUTO)
     private Integer id;
@@ -56,10 +54,6 @@ public class ProductInterestEntity {
     private Integer version;
 
     private Integer isDelete;
-
-    private Date createAt;
-
-    private Date updateAt;
 
     @TableField(exist = false)
     private String lineNo;

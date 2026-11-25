@@ -9,8 +9,6 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.ToString;
 
-import java.util.Date;
-
 /**
  * @Author vgbhfive
  * @Date 2026/3/31 14:23
@@ -18,9 +16,9 @@ import java.util.Date;
 @Getter
 @Setter
 @NoArgsConstructor
-@ToString
+@ToString(callSuper = true)
 @TableName("product_dynamic_period")
-public class ProductDynamicPeriodEntity {
+public class ProductDynamicPeriodEntity extends BaseEntity {
 
     @TableId(type = IdType.AUTO)
     private Integer id;
@@ -69,10 +67,6 @@ public class ProductDynamicPeriodEntity {
     private Integer version;
 
     private Integer isDelete;
-
-    private Date createAt;
-
-    private Date updateAt;
 
     @TableField(exist = false)
     private String lineNo;

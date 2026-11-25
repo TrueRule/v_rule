@@ -51,24 +51,21 @@ public class ProductDynamicPeriodServiceImpl implements ProductDynamicPeriodServ
         int totalCount = Objects.isNull(lineList) || !lineList.isEmpty() ?
                 productDynamicPeriodMapper.queryTotalCount(param) : 0;
 
-        int totalPage = (totalCount - 1) / limit + 1;
+        int totalPage = totalCount == 0 ? 0 : (totalCount - 1) / limit + 1;
         PageResponse<ProductDynamicPeriodListDto> result = new PageResponse<>(param.getCurrPage(), limit, totalCount, totalPage, productDynamicPeriodListDtoList);
         return ResponseContent.success(result);
     }
 
     @Override
     public ResponseContent create(ProductDynamicPeriodEntity productDynamicPeriodEntity, boolean isUpdate) {
-        Date now = new Date();
         if (isUpdate) {
             productDynamicPeriodEntity.setVersion(productDynamicPeriodEntity.getVersion() + 1);
         } else {
             productDynamicPeriodEntity.setProductNo(noGenerateUtil.generateNo(Constant.NO_DZQ));
             productDynamicPeriodEntity.setVersion(1);
-            productDynamicPeriodEntity.setCreateAt(now);
         }
         productDynamicPeriodEntity.setId(null);
         productDynamicPeriodEntity.setIsDelete(0);
-        productDynamicPeriodEntity.setUpdateAt(now);
         int insertDynamicLimit = productDynamicPeriodMapper.insert(productDynamicPeriodEntity);
         if (insertDynamicLimit < 1) {
             throw new DataBaseException("新增动态账期产品失败");
@@ -113,8 +110,6 @@ public class ProductDynamicPeriodServiceImpl implements ProductDynamicPeriodServ
         entity.setVersion(productDynamicPeriodEntity.getVersion());
         entity.setIsValid(productDynamicPeriodEntity.getIsValid());
         entity.setIsDelete(0);
-        entity.setCreateAt(productDynamicPeriodEntity.getCreateAt());
-        entity.setUpdateAt(new Date());
         return entity;
     }
 

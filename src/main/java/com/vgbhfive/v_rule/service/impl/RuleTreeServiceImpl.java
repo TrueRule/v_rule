@@ -1,6 +1,7 @@
 package com.vgbhfive.v_rule.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
+import com.vgbhfive.v_rule.common.config.AuditMetaObjectHandler;
 import com.vgbhfive.v_rule.common.constants.Constant;
 import com.vgbhfive.v_rule.common.exception.DataBaseException;
 import com.vgbhfive.v_rule.common.exception.ParamException;
@@ -36,6 +37,8 @@ public class RuleTreeServiceImpl implements RuleTreeService {
     private RuleTreeMapper ruleTreeMapper;
     @Autowired
     private RuleTreeDetailMapper ruleTreeDetailMapper;
+    @Autowired
+    private AuditMetaObjectHandler auditMetaObjectHandler;
     @Resource
     private NoGenerateUtil noGenerateUtil;
 
@@ -50,25 +53,23 @@ public class RuleTreeServiceImpl implements RuleTreeService {
                 ruleTreeMapper.queryList(param, start, limit) : new ArrayList<>();
         int totalCount = Objects.isNull(lineList) || !lineList.isEmpty() ? ruleTreeMapper.queryTotalCount(param) : 0;
 
-        int totalPage = (totalCount - 1) / limit + 1;
+        int totalPage = totalCount == 0 ? 0 : (totalCount - 1) / limit + 1;
         PageResponse<RuleTreeListDto> result = new PageResponse<>(param.getCurrPage(), limit, totalCount, totalPage, ruleTreeListDtoList);
         return ResponseContent.success(result);
     }
 
     @Override
     public ResponseContent create(RuleTreeEntity ruleTreeEntity, boolean isUpdate) {
-        Date now = new Date();
         if (isUpdate) {
             ruleTreeEntity.setVersion(ruleTreeEntity.getVersion() + 1);
         } else {
             ruleTreeEntity.setRuleTreeNo(noGenerateUtil.generateNo(Constant.NO_GZS));
             ruleTreeEntity.setVersion(1);
-            ruleTreeEntity.setCreateAt(now);
         }
         ruleTreeEntity.setId(null);
         ruleTreeEntity.setIsDelete(0);
-        ruleTreeEntity.setUpdateAt(now);
         buildRuleTreeDetail(ruleTreeEntity);
+        ruleTreeEntity.getDetailEntityList().forEach(auditMetaObjectHandler::fillInsert);
         int insertDetail = ruleTreeDetailMapper.batchInsert(ruleTreeEntity.getDetailEntityList());
         if (insertDetail != ruleTreeEntity.getDetailEntityList().size()) {
             throw new DataBaseException("创建规则树失败");
@@ -82,10 +83,8 @@ public class RuleTreeServiceImpl implements RuleTreeService {
 
     @Override
     public ResponseContent update(RuleTreeEntity ruleTreeEntity) {
-        Date now = new Date();
         RuleTreeDetailEntity oldRuleTreeDetailEntity = new RuleTreeDetailEntity();
         oldRuleTreeDetailEntity.setIsDelete(1);
-        oldRuleTreeDetailEntity.setUpdateAt(now);
         int updateDetail = ruleTreeDetailMapper.update(oldRuleTreeDetailEntity,
                 new UpdateWrapper<RuleTreeDetailEntity>().eq("rule_tree_no", ruleTreeEntity.getRuleTreeNo()).eq("is_delete", 0));
         if (updateDetail < 0) {
@@ -93,7 +92,6 @@ public class RuleTreeServiceImpl implements RuleTreeService {
         }
         RuleTreeEntity oldRuleTreeEntity = new RuleTreeEntity();
         oldRuleTreeEntity.setIsDelete(1);
-        oldRuleTreeEntity.setUpdateAt(now);
         int update = ruleTreeMapper.update(oldRuleTreeEntity,
                 new UpdateWrapper<RuleTreeEntity>().eq("rule_tree_no", ruleTreeEntity.getRuleTreeNo()).eq("is_delete", 0));
         if (update < 1) {
@@ -103,12 +101,9 @@ public class RuleTreeServiceImpl implements RuleTreeService {
     }
 
     private void buildRuleTreeDetail(RuleTreeEntity ruleTreeEntity) {
-        Date now = new Date();
         ruleTreeEntity.getDetailEntityList().forEach(detail -> {
             detail.setRuleTreeNo(ruleTreeEntity.getRuleTreeNo());
             detail.setIsDelete(0);
-            detail.setCreateAt(ruleTreeEntity.getCreateAt());
-            detail.setUpdateAt(now);
         });
     }
 
@@ -119,7 +114,6 @@ public class RuleTreeServiceImpl implements RuleTreeService {
         }
         RuleTreeEntity oldRuleTreeEntity = new RuleTreeEntity();
         oldRuleTreeEntity.setIsValid(status);
-        oldRuleTreeEntity.setUpdateAt(new Date());
         int update = ruleTreeMapper.update(oldRuleTreeEntity,
                 new UpdateWrapper<RuleTreeEntity>().eq("id", id));
         if (update < 1) {
@@ -182,7 +176,9 @@ public class RuleTreeServiceImpl implements RuleTreeService {
 
     @Override
     public ResponseContent updateRuleTreeDeployTime(List<SceneStruct.RuleTree> ruleTreeList, Date deployTime) {
-        Integer update = ruleTreeMapper.updateDeployTimeBatch(ruleTreeList, deployTime);
+        RuleTreeEntity auditEntity = new RuleTreeEntity();
+        auditMetaObjectHandler.fillUpdate(auditEntity);
+        Integer update = ruleTreeMapper.updateDeployTimeBatch(ruleTreeList, deployTime, auditEntity);
         if (update != ruleTreeList.size()) {
             throw new DataBaseException("更新规则树上线时间异常");
         }

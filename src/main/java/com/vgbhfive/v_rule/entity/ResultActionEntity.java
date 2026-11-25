@@ -8,8 +8,6 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.ToString;
 
-import java.util.Date;
-
 /**
  * @author: vgbhfive
  * @date: 2026/6/29 22:27
@@ -17,9 +15,9 @@ import java.util.Date;
 @Getter
 @Setter
 @NoArgsConstructor
-@ToString
+@ToString(callSuper = true)
 @TableName("result_action")
-public class ResultActionEntity {
+public class ResultActionEntity extends BaseEntity {
 
     @TableId(type = IdType.AUTO)
     private Integer id;
@@ -52,9 +50,5 @@ public class ResultActionEntity {
     private Integer isValid;
 
     private Integer isDelete;
-
-    private Date createAt;
-
-    private Date updateAt;
 
 }

@@ -8,8 +8,6 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.ToString;
 
-import java.util.Date;
-
 /**
  * @Author vgbhfive
  * @Date 2026/4/8 20:13
@@ -17,9 +15,9 @@ import java.util.Date;
 @Getter
 @Setter
 @NoArgsConstructor
-@ToString
+@ToString(callSuper = true)
 @TableName("data_category_detail_calc")
-public class DataCategoryDetailCalcEntity {
+public class DataCategoryDetailCalcEntity extends BaseEntity {
 
     @TableId(type = IdType.AUTO)
     private Integer id;
@@ -63,9 +61,5 @@ public class DataCategoryDetailCalcEntity {
     private Integer version;
 
     private Integer isDelete;
-
-    private Date createAt;
-
-    private Date updateAt;
 
 }

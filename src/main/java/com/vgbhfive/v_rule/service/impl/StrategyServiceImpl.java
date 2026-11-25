@@ -1,6 +1,7 @@
 package com.vgbhfive.v_rule.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
+import com.vgbhfive.v_rule.common.config.AuditMetaObjectHandler;
 import com.vgbhfive.v_rule.common.constants.Constant;
 import com.vgbhfive.v_rule.common.enums.RuleType;
 import com.vgbhfive.v_rule.common.exception.DataBaseException;
@@ -22,7 +23,6 @@ import com.vgbhfive.v_rule.mapper.StrategyRuleDetailMapper;
 import com.vgbhfive.v_rule.service.StrategyService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import jakarta.annotation.Resource;
@@ -39,6 +39,8 @@ public class StrategyServiceImpl implements StrategyService {
     private StrategyMapper strategyMapper;
     @Autowired
     private StrategyRuleDetailMapper strategyRuleDetailMapper;
+    @Autowired
+    private AuditMetaObjectHandler auditMetaObjectHandler;
     @Resource
     private NoGenerateUtil noGenerateUtil;
 
@@ -54,27 +56,25 @@ public class StrategyServiceImpl implements StrategyService {
         int totalCount = Objects.isNull(lineList) || !lineList.isEmpty() ?
                 strategyMapper.queryTotalCount(param) : 0;
 
-        int totalPage = (totalCount - 1) / limit + 1;
+        int totalPage = totalCount == 0 ? 0 : (totalCount - 1) / limit + 1;
         PageResponse<StrategyListDto> result = new PageResponse<>(param.getCurrPage(), limit, totalCount, totalPage, strategyListDtoList);
         return ResponseContent.success(result);
     }
 
     @Override
-    @Transactional(propagation = Propagation.SUPPORTS)
+    @Transactional(rollbackFor = Exception.class)
     public ResponseContent create(StrategyEntity strategyEntity, boolean isUpdate) {
-        Date now = new Date();
         if (isUpdate) {
             strategyEntity.setVersion(strategyEntity.getVersion() + 1);
         } else {
             strategyEntity.setStrategyNo(noGenerateUtil.generateNo(Constant.NO_CLJ));
             strategyEntity.setVersion(1);
-            strategyEntity.setCreateAt(now);
         }
         strategyEntity.setId(null);
         strategyEntity.setIsDelete(0);
-        strategyEntity.setUpdateAt(now);
 
         List<StrategyRuleDetailEntity> ruleDetailEntityList = buildRuleDetailList(strategyEntity);
+        ruleDetailEntityList.forEach(auditMetaObjectHandler::fillInsert);
         Integer insertDetail = strategyRuleDetailMapper.batchInsertDetails(ruleDetailEntityList);
         if (insertDetail != strategyEntity.getRuleDetailEntityList().size()) {
             throw new DataBaseException("创建策略集失败");
@@ -92,11 +92,20 @@ public class StrategyServiceImpl implements StrategyService {
     }
 
     @Override
-    @Transactional(propagation = Propagation.SUPPORTS)
+    @Transactional(rollbackFor = Exception.class)
     public ResponseContent update(StrategyEntity strategyEntity) {
+        if (Objects.isNull(strategyEntity.getVersion())) {
+            throw new ParamException("版本号不能为空");
+        }
+        StrategyEntity current = strategyMapper.selectById(strategyEntity.getId());
+        if (current == null || !Integer.valueOf(0).equals(current.getIsDelete())) {
+            throw new DataBaseException("更新策略集失败");
+        }
+        if (!Objects.equals(current.getVersion(), strategyEntity.getVersion())) {
+            throw new ParamException("数据已被修改，请刷新后重试");
+        }
         StrategyEntity oldStrategyEntity = new StrategyEntity();
         oldStrategyEntity.setIsDelete(1);
-        oldStrategyEntity.setUpdateAt(new Date());
         int update = strategyMapper.update(oldStrategyEntity,
                 new UpdateWrapper<StrategyEntity>().eq("id", strategyEntity.getId()).eq("is_delete", 0));
         if (update < 1) {
@@ -104,7 +113,6 @@ public class StrategyServiceImpl implements StrategyService {
         }
         StrategyRuleDetailEntity oldStrategyRuleDetailEntity = new StrategyRuleDetailEntity();
         oldStrategyRuleDetailEntity.setIsDelete(1);
-        oldStrategyRuleDetailEntity.setUpdateAt(new Date());
         strategyRuleDetailMapper.update(oldStrategyRuleDetailEntity,
                 new UpdateWrapper<StrategyRuleDetailEntity>().eq("strategy_no", strategyEntity.getStrategyNo()).eq("is_delete", 0));
         return this.create(strategyEntity, true);
@@ -117,7 +125,6 @@ public class StrategyServiceImpl implements StrategyService {
         }
         StrategyEntity oldStrategyEntity = new StrategyEntity();
         oldStrategyEntity.setIsValid(status);
-        oldStrategyEntity.setUpdateAt(new Date());
         int update = strategyMapper.update(oldStrategyEntity,
                 new UpdateWrapper<StrategyEntity>().eq("id", id));
         if (update < 1) {
@@ -128,14 +135,11 @@ public class StrategyServiceImpl implements StrategyService {
 
     private List<StrategyRuleDetailEntity> buildRuleDetailList(StrategyEntity strategyEntity) {
         List<StrategyRuleDetailEntity> ruleDetailEntityList = new ArrayList<>();
-        Date now = new Date();
         strategyEntity.getRuleDetailEntityList().forEach(detailEntity -> {
             detailEntity.setId(null);
             detailEntity.setStrategyNo(strategyEntity.getStrategyNo());
             detailEntity.setVersion(strategyEntity.getVersion());
             detailEntity.setIsDelete(0);
-            detailEntity.setCreateAt(now);
-            detailEntity.setUpdateAt(now);
             ruleDetailEntityList.add(detailEntity);
         });
         return ruleDetailEntityList;
@@ -189,7 +193,9 @@ public class StrategyServiceImpl implements StrategyService {
 
     @Override
     public ResponseContent updateStrategyDeployTime(List<SceneStruct.Strategy> strategyList, Date deployTime) {
-        Integer update = strategyMapper.updateDeployTimeBatch(strategyList, deployTime);
+        StrategyEntity auditEntity = new StrategyEntity();
+        auditMetaObjectHandler.fillUpdate(auditEntity);
+        Integer update = strategyMapper.updateDeployTimeBatch(strategyList, deployTime, auditEntity);
         if (update != strategyList.size()) {
             throw new DataBaseException("更新策略集上线时间失败");
         }

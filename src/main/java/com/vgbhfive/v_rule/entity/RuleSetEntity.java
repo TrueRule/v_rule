@@ -18,9 +18,9 @@ import java.util.Date;
 @Getter
 @Setter
 @NoArgsConstructor
-@ToString
+@ToString(callSuper = true)
 @TableName("rule_set")
-public class RuleSetEntity {
+public class RuleSetEntity extends BaseEntity {
 
     @TableId(type = IdType.AUTO)
     private Integer id;
@@ -104,9 +104,5 @@ public class RuleSetEntity {
     private Integer isValid;
 
     private Integer isDelete;
-
-    private Date createAt;
-
-    private Date updateAt;
 
 }

@@ -26,7 +26,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import jakarta.annotation.Resource;
@@ -117,7 +116,7 @@ public class DeployServiceImpl implements DeployService {
                 List<DeployListDto> sceneList = getDeployScene(queryParam, start, limit);
                 int totalCount = sceneMapper.queryTotalCount(queryParam);
 
-                int totalPage = (totalCount - 1) / limit + 1;
+                int totalPage = totalCount == 0 ? 0 : (totalCount - 1) / limit + 1;
                 PageResponse<DeployListDto> result = new PageResponse<>(param.getCurrPage(), limit, totalCount, totalPage, sceneList);
                 return ResponseContent.success(result);
             default:
@@ -153,7 +152,7 @@ public class DeployServiceImpl implements DeployService {
         List<DeployDoneListDto> deployDoneListDtoList = deployMapper.queryList(param, start, limit);
         int totalCount = deployMapper.queryTotalCount(param);
 
-        int totalPage = (totalCount - 1) / limit + 1;
+        int totalPage = totalCount == 0 ? 0 : (totalCount - 1) / limit + 1;
         PageResponse<DeployDoneListDto> result = new PageResponse<>(param.getCurrPage(), limit, totalCount, totalPage, deployDoneListDtoList);
         return ResponseContent.success(result);
     }
@@ -216,7 +215,7 @@ public class DeployServiceImpl implements DeployService {
      * @return
      */
     @Override
-    @Transactional(propagation = Propagation.SUPPORTS)
+    @Transactional(rollbackFor = Exception.class)
     public ResponseContent pass(DeployEntity deployEntity) {
         if (StringUtils.isBlank(deployEntity.getDeployNo())) {
             return ResponseContent.error("上线场景编码不能为空");
@@ -230,8 +229,6 @@ public class DeployServiceImpl implements DeployService {
         deployEntity.setIsValid(1);
         deployEntity.setStatusCode(DeployStatusCode.PASS.getCode());
         deployEntity.setDeployAt(now);
-        deployEntity.setCreateAt(now);
-        deployEntity.setUpdateAt(now);
 
         SceneType type = SceneType.getInstance(deployEntity.getDeployType());
         switch (type) {
@@ -277,7 +274,7 @@ public class DeployServiceImpl implements DeployService {
      * @return
      */
     @Override
-    @Transactional(propagation = Propagation.SUPPORTS)
+    @Transactional(rollbackFor = Exception.class)
     public SceneParams buildSceneParams(String sceneNo) {
         List<String> divideNoList = new ArrayList<>();
         Set<String> accessStrategyNoSet = new HashSet<>();
@@ -413,7 +410,7 @@ public class DeployServiceImpl implements DeployService {
     /**
      * 更新所有上线的deployTime
      */
-    @Transactional(propagation = Propagation.SUPPORTS)
+    @Transactional(rollbackFor = Exception.class)
     public void updateDeployTime(SceneParams params) {
         Date now = new Date();
         if (!params.getRuleList().isEmpty()) {
@@ -460,7 +457,7 @@ public class DeployServiceImpl implements DeployService {
      * @param field 场景字段
      * @return
      */
-    @Transactional(propagation = Propagation.SUPPORTS)
+    @Transactional(rollbackFor = Exception.class)
     public Map<String, String> buildDeployKv(SceneParams params, String lineNo, String field) {
         String corePrefix = Constant.CORE_PREFIX;
         Map<String, String> kv = new HashMap<>();
@@ -530,7 +527,7 @@ public class DeployServiceImpl implements DeployService {
      * @param ruleNoSet 汇总所有的ruleNoSet
      * @param ruleSetNoSet 汇总所有的ruleSetNoSet
      */
-    @Transactional(propagation = Propagation.SUPPORTS)
+    @Transactional(rollbackFor = Exception.class)
     public void getRuleSetList(List<SceneStruct.RuleSet> ruleSetList, List<SceneStruct.RuleSet> tmpRuleSetList,
                                Set<String> ruleNoSet, Set<String> ruleSetNoSet) {
         Set<String> tmpRuleSetNoSet = new HashSet<>();

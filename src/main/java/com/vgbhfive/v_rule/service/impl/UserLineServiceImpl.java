@@ -1,6 +1,7 @@
 package com.vgbhfive.v_rule.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
+import com.vgbhfive.v_rule.common.config.AuditMetaObjectHandler;
 import com.vgbhfive.v_rule.dto.ResponseContent;
 import com.vgbhfive.v_rule.entity.UserLineEntity;
 import com.vgbhfive.v_rule.mapper.UserLineMapper;
@@ -8,7 +9,6 @@ import com.vgbhfive.v_rule.service.UserLineService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.util.Date;
 import java.util.List;
 
 /**
@@ -20,6 +20,8 @@ public class UserLineServiceImpl implements UserLineService {
 
     @Autowired
     private UserLineMapper userLineMapper;
+    @Autowired
+    private AuditMetaObjectHandler auditMetaObjectHandler;
 
     @Override
     public ResponseContent userLineDetails(Integer userId) {
@@ -31,14 +33,12 @@ public class UserLineServiceImpl implements UserLineService {
         if (userLineEntityList.isEmpty()) {
             return ResponseContent.error("数据异常，请重试");
         }
-        Date now = new Date();
         Integer userId = userLineEntityList.get(0).getUserId();
         List<String> lineNos = userLineMapper.userLineDetails(userId);
         if (!lineNos.isEmpty()) {
             // 修改，删除旧数据
             UserLineEntity oldUserLineEntity = new UserLineEntity();
             oldUserLineEntity.setIsDelete(1);
-            oldUserLineEntity.setUpdateAt(now);
             int update = userLineMapper.update(oldUserLineEntity, new UpdateWrapper<UserLineEntity>().
                     eq("user_id", userId).eq("is_delete", 0));
             if (update != lineNos.size()) {
@@ -47,9 +47,8 @@ public class UserLineServiceImpl implements UserLineService {
         }
         userLineEntityList.forEach(entity -> {
             entity.setIsDelete(0);
-            entity.setCreateAt(now);
-            entity.setUpdateAt(now);
         });
+        userLineEntityList.forEach(auditMetaObjectHandler::fillInsert);
         int insert = userLineMapper.batchInsertEntity(userLineEntityList);
         if (insert != userLineEntityList.size()) {
             return ResponseContent.error("用户业务线权限操作异常");

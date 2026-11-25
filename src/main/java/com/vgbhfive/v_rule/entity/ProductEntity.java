@@ -22,9 +22,9 @@ import java.util.List;
 @Getter
 @Setter
 @NoArgsConstructor
-@ToString
+@ToString(callSuper = true)
 @TableName("product")
-public class ProductEntity {
+public class ProductEntity extends BaseEntity {
 
     @TableId(type = IdType.AUTO)
     private Integer id;
@@ -70,10 +70,6 @@ public class ProductEntity {
     private Integer isValid;
 
     private Integer isDelete;
-
-    private Date createAt;
-
-    private Date updateAt;
 
     @TableField(exist = false)
     private List<ProductCustomEntity> productCustomEntityList;

@@ -5,8 +5,6 @@ import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.*;
 
-import java.util.Date;
-
 /**
  * @Author vgbhfive
  * @Date 2026/3/2 17:09
@@ -14,9 +12,9 @@ import java.util.Date;
 @Getter
 @Setter
 @NoArgsConstructor
-@ToString
+@ToString(callSuper = true)
 @TableName("user_line")
-public class UserLineEntity {
+public class UserLineEntity extends BaseEntity {
 
     @TableId(type = IdType.AUTO)
     private Integer id;
@@ -26,9 +24,5 @@ public class UserLineEntity {
     private String lineNo;
 
     private Integer isDelete;
-
-    private Date createAt;
-
-    private Date updateAt;
 
 }

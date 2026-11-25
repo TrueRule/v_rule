@@ -4,13 +4,13 @@ import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.vgbhfive.v_rule.entity.BaseEntity;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.ToString;
 
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.List;
 
 /**
@@ -20,9 +20,9 @@ import java.util.List;
 @Getter
 @Setter
 @NoArgsConstructor
-@ToString
+@ToString(callSuper = true)
 @TableName(value = "operate_permission", autoResultMap = true)
-public class OperatePermission {
+public class OperatePermission extends BaseEntity {
 
     @TableId(type = IdType.AUTO)
     private Integer id;
@@ -48,10 +48,6 @@ public class OperatePermission {
     private Integer parentId;
 
     private Integer isValid;
-
-    private Date createAt;
-
-    private Date updateAt;
 
     @TableField(exist = false)
     private List<OperatePermission> children = new ArrayList<>();

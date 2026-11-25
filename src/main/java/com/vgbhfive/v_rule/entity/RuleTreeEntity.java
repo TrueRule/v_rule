@@ -20,9 +20,9 @@ import java.util.List;
 @Getter
 @Setter
 @NoArgsConstructor
-@ToString
+@ToString(callSuper = true)
 @TableName("rule_tree")
-public class RuleTreeEntity {
+public class RuleTreeEntity extends BaseEntity {
 
     @TableId(type = IdType.AUTO)
     private Integer id;
@@ -75,10 +75,6 @@ public class RuleTreeEntity {
     private Integer isValid;
 
     private Integer isDelete;
-
-    private Date createAt;
-
-    private Date updateAt;
 
     @TableField(exist = false)
     private List<RuleTreeDetailEntity> detailEntityList;

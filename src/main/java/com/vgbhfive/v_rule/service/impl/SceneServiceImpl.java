@@ -51,21 +51,18 @@ public class SceneServiceImpl implements SceneService {
         int totalCount = Objects.isNull(lineList) || !lineList.isEmpty() ?
                 sceneMapper.queryTotalCount(param) : 0;
 
-        int totalPage = (totalCount - 1) / limit + 1;
+        int totalPage = totalCount == 0 ? 0 : (totalCount - 1) / limit + 1;
         PageResponse<SceneListDto> result = new PageResponse<>(param.getCurrPage(), limit, totalCount, totalPage, sceneListDtoList);
         return ResponseContent.success(result);
     }
 
     @Override
     public ResponseContent create(SceneEntity sceneEntity, boolean isUpdate) {
-        Date now = new Date();
         if (!isUpdate) {
             sceneEntity.setSceneNo(noGenerateUtil.generateNo(Constant.NO_CJ));
-            sceneEntity.setCreateAt(now);
         }
         sceneEntity.setId(null);
         sceneEntity.setIsDelete(0);
-        sceneEntity.setUpdateAt(now);
         int insert = sceneMapper.insert(sceneEntity);
         if (insert < 1) {
             throw new DataBaseException("创建场景失败");
@@ -77,7 +74,6 @@ public class SceneServiceImpl implements SceneService {
     public ResponseContent update(SceneEntity sceneEntity) {
         SceneEntity oldSceneEntity = new SceneEntity();
         oldSceneEntity.setIsDelete(1);
-        oldSceneEntity.setUpdateAt(new Date());
         int update = sceneMapper.update(oldSceneEntity,
                 new UpdateWrapper<SceneEntity>().eq("id", sceneEntity.getId()).eq("is_delete", 0));
         if (update < 1) {
@@ -93,7 +89,6 @@ public class SceneServiceImpl implements SceneService {
         }
         SceneEntity oldSceneEntity = new SceneEntity();
         oldSceneEntity.setIsValid(status);
-        oldSceneEntity.setUpdateAt(new Date());
         int update = sceneMapper.update(oldSceneEntity,
                 new UpdateWrapper<SceneEntity>().eq("id", id));
         if (update < 1) {

@@ -1,8 +1,10 @@
 package com.vgbhfive.v_rule.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
+import com.vgbhfive.v_rule.common.config.AuditMetaObjectHandler;
 import com.vgbhfive.v_rule.common.constants.Constant;
 import com.vgbhfive.v_rule.common.exception.DataBaseException;
+import com.vgbhfive.v_rule.common.exception.ParamException;
 import com.vgbhfive.v_rule.common.utils.CompareUtil;
 import com.vgbhfive.v_rule.common.utils.NoGenerateUtil;
 import com.vgbhfive.v_rule.common.utils.RequestHolder;
@@ -20,7 +22,6 @@ import com.vgbhfive.v_rule.mapper.ProductMapper;
 import com.vgbhfive.v_rule.service.ProductCustomService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import jakarta.annotation.Resource;
@@ -37,6 +38,8 @@ public class ProductCustomServiceImpl implements ProductCustomService {
     private ProductMapper productMapper;
     @Autowired
     private ProductCustomMapper productCustomMapper;
+    @Autowired
+    private AuditMetaObjectHandler auditMetaObjectHandler;
     @Resource
     private NoGenerateUtil noGenerateUtil;
 
@@ -52,27 +55,25 @@ public class ProductCustomServiceImpl implements ProductCustomService {
         int totalCount = Objects.isNull(lineList) || !lineList.isEmpty() ?
                 productCustomMapper.queryTotalCount(param) : 0;
 
-        int totalPage = (totalCount - 1) / limit + 1;
+        int totalPage = totalCount == 0 ? 0 : (totalCount - 1) / limit + 1;
         PageResponse<ProductCustomListDto> result = new PageResponse<>(param.getCurrPage(), limit, totalCount, totalPage, productCustomListDtoList);
         return ResponseContent.success(result);
     }
 
     @Override
-    @Transactional(propagation = Propagation.SUPPORTS)
+    @Transactional(rollbackFor = Exception.class)
     public ResponseContent create(ProductEntity productEntity, boolean isUpdate) {
-        Date now = new Date();
         if (isUpdate) {
             productEntity.setVersion(productEntity.getVersion() + 1);
         } else {
             productEntity.setProductNo(noGenerateUtil.generateNo(Constant.NO_ZD));
             productEntity.setVersion(1);
-            productEntity.setCreateAt(now);
         }
         productEntity.setId(null);
         productEntity.setIsDelete(0);
-        productEntity.setUpdateAt(now);
 
         List<ProductCustomEntity> customEntityList = buildCustomEntityList(productEntity);
+        customEntityList.forEach(auditMetaObjectHandler::fillInsert);
         Integer insertCustom = productCustomMapper.batchInsert(customEntityList);
         if (insertCustom != productEntity.getProductCustomEntityList().size()) {
             throw new DataBaseException("创建自定义产品失败");
@@ -85,13 +86,10 @@ public class ProductCustomServiceImpl implements ProductCustomService {
     }
 
     private List<ProductCustomEntity> buildCustomEntityList(ProductEntity entity) {
-        Date now = new Date();
         entity.getProductCustomEntityList().forEach(customEntity -> {
             customEntity.setProductNo(entity.getProductNo());
             customEntity.setVersion(entity.getVersion());
             customEntity.setIsDelete(0);
-            customEntity.setCreateAt(entity.getCreateAt());
-            customEntity.setUpdateAt(now);
         });
         return entity.getProductCustomEntityList();
     }
@@ -102,8 +100,18 @@ public class ProductCustomServiceImpl implements ProductCustomService {
     }
 
     @Override
-    @Transactional(propagation = Propagation.SUPPORTS)
+    @Transactional(rollbackFor = Exception.class)
     public ResponseContent update(ProductEntity productEntity) {
+        if (Objects.isNull(productEntity.getVersion())) {
+            throw new ParamException("版本号不能为空");
+        }
+        ProductEntity current = productMapper.selectById(productEntity.getId());
+        if (current == null || !Integer.valueOf(0).equals(current.getIsDelete())) {
+            throw new DataBaseException("修改自定义产品失败");
+        }
+        if (!Objects.equals(current.getVersion(), productEntity.getVersion())) {
+            throw new ParamException("数据已被修改，请刷新后重试");
+        }
         ProductCustomEntity oldProductCustomEntity = new ProductCustomEntity();
         oldProductCustomEntity.setProductNo(productEntity.getProductNo());
         oldProductCustomEntity.setIsDelete(1);

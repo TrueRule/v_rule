@@ -5,7 +5,7 @@ import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.vgbhfive.v_rule.common.enums.ModelScoreType;
-import com.vgbhfive.v_rule.common.enums.ModelStatusType;
+import com.vgbhfive.v_rule.common.enums.ThirdStatusType;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -21,9 +21,9 @@ import java.util.Date;
 @Getter
 @Setter
 @NoArgsConstructor
-@ToString
+@ToString(callSuper = true)
 @TableName("model")
-public class ModelEntity {
+public class ModelEntity extends BaseEntity {
 
     @TableId(type = IdType.AUTO)
     private Integer id;
@@ -66,7 +66,7 @@ public class ModelEntity {
 
     /**
      * 状态
-     * @see ModelStatusType
+     * @see ThirdStatusType
      */
     private String status;
 
@@ -81,10 +81,6 @@ public class ModelEntity {
     private String remark;
 
     private Integer isDelete;
-
-    private Date createAt;
-
-    private Date updateAt;
 
     @TableField(exist = false)
     private MultipartFile file;

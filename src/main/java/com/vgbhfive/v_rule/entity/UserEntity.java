@@ -8,8 +8,6 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.ToString;
 
-import java.util.Date;
-
 /**
  * @Author vgbhfive
  * @Date 2025/12/3 10:17
@@ -17,9 +15,9 @@ import java.util.Date;
 @Getter
 @Setter
 @NoArgsConstructor
-@ToString
+@ToString(callSuper = true)
 @TableName("user")
-public class UserEntity {
+public class UserEntity extends BaseEntity {
 
     @TableId(type = IdType.AUTO)
     private Integer id;
@@ -54,9 +52,5 @@ public class UserEntity {
      * @see com.vgbhfive.v_rule.common.enums.UserStatus
      */
     private Integer status;
-
-    private Date createAt;
-
-    private Date updateAt;
 
 }

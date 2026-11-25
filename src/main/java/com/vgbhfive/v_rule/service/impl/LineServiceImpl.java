@@ -55,20 +55,15 @@ public class LineServiceImpl implements LineService {
         int totalCount = Objects.isNull(lineList) || !lineList.isEmpty() ?
                 lineMapper.queryTotalCount(param) : 0;
 
-        int totalPage = (totalCount - 1) / limit + 1;
+        int totalPage = totalCount == 0 ? 0 : (totalCount - 1) / limit + 1;
         PageResponse<LineListDto> result = new PageResponse<>(param.getCurrPage(), limit, totalCount, totalPage, lineListDtoList);
         return ResponseContent.success(result);
     }
 
     @Override
     public ResponseContent create(LineEntity lineEntity, boolean isUpdate) {
-        Date now = new Date();
-        if (!isUpdate) {
-            lineEntity.setCreateAt(now);
-        }
         lineEntity.setId(null);
         lineEntity.setIsDelete(0);
-        lineEntity.setUpdateAt(now);
         int insert = lineMapper.insert(lineEntity);
         if (insert < 1) {
             throw new DataBaseException("新增业务线失败");
@@ -91,7 +86,6 @@ public class LineServiceImpl implements LineService {
     }
 
     private String autoInsertDataCategory(String lineNo, String sourceFrom, String sourceType, Integer categoryType) {
-        Date now = new Date();
         DataCategoryEntity entity = new DataCategoryEntity();
         entity.setLineNo(lineNo);
         entity.setDataCategoryName(String.format("%s-%s", sourceFrom, sourceType));
@@ -103,14 +97,11 @@ public class LineServiceImpl implements LineService {
         entity.setVersion(1);
         entity.setIsValid(1);
         entity.setIsDelete(0);
-        entity.setCreateAt(now);
-        entity.setUpdateAt(now);
         dataCategoryMapper.insert(entity);
         return entity.getDataCategoryNo();
     }
 
     private void autoInsertDataSource(String lineNo, String dataSourceName, String dataCategoryNo, String field, String type, String format) {
-        Date now = new Date();
         DataSourceEntity entity = new DataSourceEntity();
         entity.setLineNo(lineNo);
         entity.setDataSourceName(dataSourceName);
@@ -122,8 +113,6 @@ public class LineServiceImpl implements LineService {
         entity.setVersion(1);
         entity.setIsDelete(0);
         entity.setIsValid(1);
-        entity.setCreateAt(now);
-        entity.setUpdateAt(now);
         dataSourceMapper.insert(entity);
     }
 
@@ -131,7 +120,6 @@ public class LineServiceImpl implements LineService {
     public ResponseContent update(LineEntity lineEntity) {
         LineEntity oldLineEntity = new LineEntity();
         oldLineEntity.setIsDelete(1);
-        oldLineEntity.setUpdateAt(new Date());
         int update = lineMapper.update(oldLineEntity,
                 new UpdateWrapper<LineEntity>().eq("id", lineEntity.getId()).eq("is_delete", 0));
         if (update < 1) {

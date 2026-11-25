@@ -4,7 +4,7 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.vgbhfive.v_rule.common.aop.Valid;
 import com.vgbhfive.v_rule.common.enums.CategoryType;
 import com.vgbhfive.v_rule.common.enums.ElementTypes;
-import com.vgbhfive.v_rule.common.enums.ModelStatusType;
+import com.vgbhfive.v_rule.common.enums.ThirdStatusType;
 import com.vgbhfive.v_rule.common.enums.ValueType;
 import com.vgbhfive.v_rule.common.exception.ParamException;
 import com.vgbhfive.v_rule.entity.DataCategoryDetailEntity;
@@ -101,7 +101,7 @@ public class DataCategoryValid implements ValidService<com.vgbhfive.v_rule.entit
         if (dataCategoryEntity.getCategoryType().equals(CategoryType.MODEL.getType())) {
             // 检查模型数据源分类的二级来源是否存在且已上线
             ModelEntity modelEntity = modelMapper.queryByLineNoAndVersionAndStatus(
-                    dataCategoryEntity.getLineNo(), dataCategoryEntity.getSourceType(), ModelStatusType.SUCCESS.getType());
+                    dataCategoryEntity.getLineNo(), dataCategoryEntity.getSourceType(), ThirdStatusType.SUCCESS.getType());
             if (Objects.isNull(modelEntity)) {
                 throw new ParamException("模型数据源分类依赖的模型不存在" + dataCategoryEntity.getSourceType());
             }

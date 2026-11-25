@@ -1,6 +1,7 @@
 package com.vgbhfive.v_rule.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
+import com.vgbhfive.v_rule.common.config.AuditMetaObjectHandler;
 import com.vgbhfive.v_rule.common.constants.Constant;
 import com.vgbhfive.v_rule.common.exception.DataBaseException;
 import com.vgbhfive.v_rule.common.exception.ParamException;
@@ -32,6 +33,8 @@ public class RuleServiceImpl implements RuleService {
 
     @Autowired
     private RuleMapper ruleMapper;
+    @Autowired
+    private AuditMetaObjectHandler auditMetaObjectHandler;
     @Resource
     private NoGenerateUtil noGenerateUtil;
 
@@ -47,24 +50,21 @@ public class RuleServiceImpl implements RuleService {
         int totalCount = Objects.isNull(lineList) || !lineList.isEmpty() ?
                 ruleMapper.queryTotalCount(param) : 0;
 
-        int totalPage = (totalCount - 1) / limit + 1;
+        int totalPage = totalCount == 0 ? 0 : (totalCount - 1) / limit + 1;
         PageResponse<RuleListDto> result = new PageResponse<>(param.getCurrPage(), limit, totalCount, totalPage, ruleListDtoList);
         return ResponseContent.success(result);
     }
 
     @Override
     public ResponseContent create(RuleEntity ruleEntity, boolean isUpdate) {
-        Date now = new Date();
         if (isUpdate) {
             ruleEntity.setVersion(ruleEntity.getVersion() + 1);
         } else {
             ruleEntity.setRuleNo(noGenerateUtil.generateNo(Constant.NO_GZ));
             ruleEntity.setVersion(1);
-            ruleEntity.setCreateAt(now);
         }
         ruleEntity.setId(null);
         ruleEntity.setIsDelete(0);
-        ruleEntity.setUpdateAt(now);
         int insert = ruleMapper.insert(ruleEntity);
         if (insert < 1) {
             throw new DataBaseException("创建规则失败");
@@ -76,7 +76,6 @@ public class RuleServiceImpl implements RuleService {
     public ResponseContent update(RuleEntity ruleEntity) {
         RuleEntity oldRuleEntity = new RuleEntity();
         oldRuleEntity.setIsDelete(1);
-        oldRuleEntity.setUpdateAt(new Date());
         int update = ruleMapper.update(oldRuleEntity,
                 new UpdateWrapper<RuleEntity>().eq("id", ruleEntity.getId()).eq("is_delete", 0));
         if (update < 1) {
@@ -92,7 +91,6 @@ public class RuleServiceImpl implements RuleService {
         }
         RuleEntity oldRuleEntity = new RuleEntity();
         oldRuleEntity.setIsValid(status);
-        oldRuleEntity.setUpdateAt(new Date());
         int update = ruleMapper.update(oldRuleEntity,
                 new UpdateWrapper<RuleEntity>().eq("id", id));
         if (update < 1) {
@@ -141,7 +139,9 @@ public class RuleServiceImpl implements RuleService {
 
     @Override
     public ResponseContent updateRuleDeployTime(List<SceneStruct.Rule> ruleList, Date deployTime) {
-        Integer update = ruleMapper.updateDeployTimeBatch(ruleList, deployTime);
+        RuleEntity auditEntity = new RuleEntity();
+        auditMetaObjectHandler.fillUpdate(auditEntity);
+        Integer update = ruleMapper.updateDeployTimeBatch(ruleList, deployTime, auditEntity);
         if (update != ruleList.size()) {
             throw new DataBaseException("更新规则上线时间异常");
         }

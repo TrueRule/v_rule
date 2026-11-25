@@ -9,7 +9,6 @@ import lombok.Setter;
 import lombok.ToString;
 
 import jakarta.validation.constraints.NotBlank;
-import java.util.Date;
 
 /**
  * @projectName: v_rule
@@ -20,8 +19,8 @@ import java.util.Date;
 @Getter
 @Setter
 @NoArgsConstructor
-@ToString
-public class SceneEntity {
+@ToString(callSuper = true)
+public class SceneEntity extends BaseEntity {
 
     @TableId(type = IdType.AUTO)
     private Integer id;
@@ -52,9 +51,5 @@ public class SceneEntity {
     private Integer isValid;
 
     private Integer isDelete;
-
-    private Date createAt;
-
-    private Date updateAt;
 
 }

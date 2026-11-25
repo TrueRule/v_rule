@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.vgbhfive.v_rule.common.constants.Constant;
 import com.vgbhfive.v_rule.common.enums.ProductType;
 import com.vgbhfive.v_rule.common.exception.DataBaseException;
+import com.vgbhfive.v_rule.common.exception.ParamException;
 import com.vgbhfive.v_rule.common.utils.CompareUtil;
 import com.vgbhfive.v_rule.common.utils.NoGenerateUtil;
 import com.vgbhfive.v_rule.common.utils.RequestHolder;
@@ -21,7 +22,6 @@ import com.vgbhfive.v_rule.mapper.ProductMapper;
 import com.vgbhfive.v_rule.service.ProductInterestService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import jakarta.annotation.Resource;
@@ -54,25 +54,22 @@ public class ProductInterestServiceImpl implements ProductInterestService {
         int totalCount = Objects.isNull(lineList) || !lineList.isEmpty() ?
                 productInterestMapper.queryTotalCount(param) : 0;
 
-        int totalPage = (totalCount - 1) / limit + 1;
+        int totalPage = totalCount == 0 ? 0 : (totalCount - 1) / limit + 1;
         PageResponse<ProductInterestListDto> result = new PageResponse<>(param.getCurrPage(), limit, totalCount, totalPage, productInterestListDtoList);
         return ResponseContent.success(result);
     }
 
     @Override
-    @Transactional(propagation = Propagation.SUPPORTS)
+    @Transactional(rollbackFor = Exception.class)
     public ResponseContent create(ProductInterestEntity productInterestEntity, boolean isUpdate) {
-        Date now = new Date();
         if (isUpdate) {
             productInterestEntity.setVersion(productInterestEntity.getVersion() + 1);
         } else {
             productInterestEntity.setProductNo(noGenerateUtil.generateNo(Constant.NO_LL));
             productInterestEntity.setVersion(1);
-            productInterestEntity.setCreateAt(now);
         }
         productInterestEntity.setId(null);
         productInterestEntity.setIsDelete(0);
-        productInterestEntity.setUpdateAt(now);
         Integer insertInterest = productInterestMapper.insert(productInterestEntity);
         if (insertInterest < 1) {
             throw new DataBaseException("创建利率产品失败");
@@ -96,22 +93,28 @@ public class ProductInterestServiceImpl implements ProductInterestService {
         productEntity.setVersion(productInterestEntity.getVersion());
         productEntity.setIsValid(productInterestEntity.getIsValid());
         productEntity.setIsDelete(0);
-        productEntity.setCreateAt(productInterestEntity.getCreateAt());
-        productEntity.setUpdateAt(new Date());
         return productEntity;
     }
 
     @Override
-    @Transactional(propagation = Propagation.SUPPORTS)
+    @Transactional(rollbackFor = Exception.class)
     public ResponseContent update(ProductInterestEntity productInterestEntity) {
+        if (Objects.isNull(productInterestEntity.getVersion())) {
+            throw new ParamException("版本号不能为空");
+        }
+        ProductEntity current = productMapper.selectById(productInterestEntity.getId());
+        if (current == null || !Integer.valueOf(0).equals(current.getIsDelete())) {
+            throw new DataBaseException("更新利率产品失败");
+        }
+        if (!Objects.equals(current.getVersion(), productInterestEntity.getVersion())) {
+            throw new ParamException("数据已被修改，请刷新后重试");
+        }
         ProductEntity oldProductEntity = new ProductEntity();
         oldProductEntity.setIsDelete(1);
-        oldProductEntity.setUpdateAt(new Date());
         Integer update = productMapper.update(oldProductEntity,
                 new UpdateWrapper<ProductEntity>().eq("id", productInterestEntity.getId()).eq("is_delete", 0));
         ProductInterestEntity oldProductInterestEntity = new ProductInterestEntity();
         oldProductInterestEntity.setIsDelete(1);
-        oldProductInterestEntity.setUpdateAt(new Date());
         Integer updateInterest = productInterestMapper.update(oldProductInterestEntity,
                 new UpdateWrapper<ProductInterestEntity>().eq("product_no", productInterestEntity.getProductNo()).eq("is_delete", 0));
         if (update < 1 || updateInterest < 1) {

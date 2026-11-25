@@ -21,9 +21,9 @@ import java.util.Date;
 @Getter
 @Setter
 @NoArgsConstructor
-@ToString
+@ToString(callSuper = true)
 @TableName("deploy")
-public class DeployEntity {
+public class DeployEntity extends BaseEntity {
 
     @TableId(type = IdType.AUTO)
     private Integer id;
@@ -96,9 +96,5 @@ public class DeployEntity {
     private String coreVersion;
 
     private Integer isValid;
-
-    private Date createAt;
-
-    private Date updateAt;
 
 }

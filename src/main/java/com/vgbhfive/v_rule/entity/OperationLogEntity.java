@@ -8,8 +8,6 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.ToString;
 
-import java.util.Date;
-
 /**
  * @author: vgbhfive
  * @date: 2026/7/20 22:45
@@ -17,9 +15,9 @@ import java.util.Date;
 @Getter
 @Setter
 @NoArgsConstructor
-@ToString
+@ToString(callSuper = true)
 @TableName("operation_log")
-public class OperationLogEntity {
+public class OperationLogEntity extends BaseEntity {
 
     @TableId(type = IdType.AUTO)
     private Integer id;
@@ -35,7 +33,5 @@ public class OperationLogEntity {
     private Integer operatorId;
 
     private String operatorName;
-
-    private Date createAt;
 
 }

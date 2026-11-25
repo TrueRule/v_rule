@@ -1,6 +1,7 @@
 package com.vgbhfive.v_rule.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
+import com.vgbhfive.v_rule.common.config.AuditMetaObjectHandler;
 import com.vgbhfive.v_rule.common.constants.Constant;
 import com.vgbhfive.v_rule.common.exception.DataBaseException;
 import com.vgbhfive.v_rule.common.exception.ParamException;
@@ -32,6 +33,8 @@ public class RuleSetServiceImpl implements RuleSetService {
 
     @Autowired
     private RuleSetMapper ruleSetMapper;
+    @Autowired
+    private AuditMetaObjectHandler auditMetaObjectHandler;
     @Resource
     private NoGenerateUtil noGenerateUtil;
 
@@ -47,24 +50,21 @@ public class RuleSetServiceImpl implements RuleSetService {
         int totalCount = Objects.isNull(lineList) || !lineList.isEmpty() ?
                 ruleSetMapper.queryTotalCount(param) : 0;
 
-        int totalPage = (totalCount - 1) / limit + 1;
+        int totalPage = totalCount == 0 ? 0 : (totalCount - 1) / limit + 1;
         PageResponse<RuleSetListDto> result = new PageResponse<>(param.getCurrPage(), limit, totalCount, totalPage, ruleSetListDtoList);
         return ResponseContent.success(result);
     }
 
     @Override
     public ResponseContent create(RuleSetEntity ruleSetEntity, boolean isUpdate) {
-        Date now = new Date();
         if (isUpdate) {
             ruleSetEntity.setVersion(ruleSetEntity.getVersion() + 1);
         } else {
             ruleSetEntity.setRuleSetNo(noGenerateUtil.generateNo(Constant.NO_GZJ));
             ruleSetEntity.setVersion(1);
-            ruleSetEntity.setCreateAt(now);
         }
         ruleSetEntity.setId(null);
         ruleSetEntity.setIsDelete(0);
-        ruleSetEntity.setUpdateAt(now);
         int insert = ruleSetMapper.insert(ruleSetEntity);
         if (insert < 1) {
             throw new DataBaseException("创建规则集失败");
@@ -76,7 +76,6 @@ public class RuleSetServiceImpl implements RuleSetService {
     public ResponseContent update(RuleSetEntity ruleSetEntity) {
         RuleSetEntity oldRuleSetEntity = new RuleSetEntity();
         oldRuleSetEntity.setIsDelete(1);
-        oldRuleSetEntity.setUpdateAt(new Date());
         int update = ruleSetMapper.update(oldRuleSetEntity,
                 new UpdateWrapper<RuleSetEntity>().eq("id", ruleSetEntity.getId()).eq("is_delete", 0));
         if (update < 1) {
@@ -92,7 +91,6 @@ public class RuleSetServiceImpl implements RuleSetService {
         }
         RuleSetEntity oldRuleSetEntity = new RuleSetEntity();
         oldRuleSetEntity.setIsValid(status);
-        oldRuleSetEntity.setUpdateAt(new Date());
         int update = ruleSetMapper.update(oldRuleSetEntity,
                 new UpdateWrapper<RuleSetEntity>().eq("id", id));
         if (update < 1) {
@@ -141,7 +139,9 @@ public class RuleSetServiceImpl implements RuleSetService {
 
     @Override
     public ResponseContent updateRuleSetDeployTime(List<SceneStruct.RuleSet> ruleSetList, Date deployTime) {
-        Integer update = ruleSetMapper.updateDeployTimeBatch(ruleSetList, deployTime);
+        RuleSetEntity auditEntity = new RuleSetEntity();
+        auditMetaObjectHandler.fillUpdate(auditEntity);
+        Integer update = ruleSetMapper.updateDeployTimeBatch(ruleSetList, deployTime, auditEntity);
         if (update != ruleSetList.size()) {
             throw new DataBaseException("更新规则集上线时间异常");
         }

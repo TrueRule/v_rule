@@ -39,7 +39,7 @@ public class OperationLogServiceImpl implements OperationLogService {
         int totalCount = Objects.isNull(lineList) || !lineList.isEmpty() ?
                 operationLogMapper.queryTotalCount(param) : 0;
 
-        int totalPage = (totalCount - 1) / limit + 1;
+        int totalPage = totalCount == 0 ? 0 : (totalCount - 1) / limit + 1;
         PageResponse<OperationLogListDto> result = new PageResponse<>(param.getCurrPage(), limit, totalCount, totalPage, operationLogListDtoList);
         return ResponseContent.success(result);
     }

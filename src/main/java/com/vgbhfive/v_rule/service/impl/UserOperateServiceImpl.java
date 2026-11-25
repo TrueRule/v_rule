@@ -1,6 +1,7 @@
 package com.vgbhfive.v_rule.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
+import com.vgbhfive.v_rule.common.config.AuditMetaObjectHandler;
 import com.vgbhfive.v_rule.dto.ResponseContent;
 import com.vgbhfive.v_rule.entity.UserOperateEntity;
 import com.vgbhfive.v_rule.entity.pub.OperatePermission;
@@ -24,6 +25,8 @@ public class UserOperateServiceImpl implements UserOperateService {
     private OperatePermissionMapper operatePermissionMapper;
     @Autowired
     private UserOperateMapper userOperateMapper;
+    @Autowired
+    private AuditMetaObjectHandler auditMetaObjectHandler;
 
     @Override
     public ResponseContent<List<OperatePermission>> operatePermissionList() {
@@ -54,14 +57,12 @@ public class UserOperateServiceImpl implements UserOperateService {
         if (userOperateEntityList.isEmpty()) {
             return ResponseContent.error("数据异常，请重试");
         }
-        Date now = new Date();
         Integer userId = userOperateEntityList.get(0).getUserId();
         List<Integer> operateIdList = userOperateMapper.userOperateDetails(userId);
         if (!operateIdList.isEmpty()) {
             // 修改，删除旧数据
             UserOperateEntity oldUserOperateEntity = new UserOperateEntity();
             oldUserOperateEntity.setIsDelete(1);
-            oldUserOperateEntity.setUpdateAt(now);
             int update = userOperateMapper.update(oldUserOperateEntity, new UpdateWrapper<UserOperateEntity>().
                     eq("user_id", userId).eq("is_delete", 0));
             if (update != operateIdList.size()) {
@@ -70,9 +71,8 @@ public class UserOperateServiceImpl implements UserOperateService {
         }
         userOperateEntityList.forEach(entity -> {
             entity.setIsDelete(0);
-            entity.setCreateAt(now);
-            entity.setUpdateAt(now);
         });
+        userOperateEntityList.forEach(auditMetaObjectHandler::fillInsert);
         int insert = userOperateMapper.batchInsertEntity(userOperateEntityList);
         if (insert != userOperateEntityList.size()) {
             return ResponseContent.error("用户权限操作异常");

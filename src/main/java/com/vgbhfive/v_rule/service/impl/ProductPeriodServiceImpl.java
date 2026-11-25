@@ -51,24 +51,21 @@ public class ProductPeriodServiceImpl implements ProductPeriodService {
         int totalCount = Objects.isNull(lineList) || !lineList.isEmpty() ?
                 productPeriodMapper.queryTotalCount(param) : 0;
 
-        int totalPage = (totalCount - 1) / limit + 1;
+        int totalPage = totalCount == 0 ? 0 : (totalCount - 1) / limit + 1;
         PageResponse<ProductPeriodListDto> result = new PageResponse<>(param.getCurrPage(), limit, totalCount, totalPage, productPeriodListDtoList);
         return ResponseContent.success(result);
     }
 
     @Override
     public ResponseContent create(ProductPeriodEntity productPeriodEntity, boolean isUpdate) {
-        Date now = new Date();
         if (isUpdate) {
             productPeriodEntity.setVersion(productPeriodEntity.getVersion() + 1);
         } else {
             productPeriodEntity.setProductNo(noGenerateUtil.generateNo(Constant.NO_ZQ));
             productPeriodEntity.setVersion(1);
-            productPeriodEntity.setCreateAt(now);
         }
         productPeriodEntity.setId(null);
         productPeriodEntity.setIsDelete(0);
-        productPeriodEntity.setUpdateAt(now);
         int insertPeriod = productPeriodMapper.insert(productPeriodEntity);
         if (insertPeriod < 1) {
             throw new DataBaseException("新增账期产品失败");
@@ -92,8 +89,6 @@ public class ProductPeriodServiceImpl implements ProductPeriodService {
         entity.setVersion(productPeriodEntity.getVersion());
         entity.setIsValid(productPeriodEntity.getIsValid());
         entity.setIsDelete(0);
-        entity.setCreateAt(productPeriodEntity.getCreateAt());
-        entity.setUpdateAt(new Date());
         return entity;
     }
 

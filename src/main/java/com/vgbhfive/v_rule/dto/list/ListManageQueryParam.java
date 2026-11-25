@@ -3,7 +3,6 @@ package com.vgbhfive.v_rule.dto.list;
 import com.vgbhfive.v_rule.dto.PageRequest;
 import lombok.Data;
 
-import jakarta.validation.constraints.NotBlank;
 import java.util.List;
 
 /**
@@ -13,7 +12,6 @@ import java.util.List;
 @Data
 public class ListManageQueryParam extends PageRequest {
 
-    @NotBlank
     private String lineNo;
 
     private String name;

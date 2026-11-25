@@ -8,6 +8,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.ToString;
 
+import jakarta.validation.constraints.NotBlank;
 import java.util.Date;
 
 /**
@@ -17,9 +18,9 @@ import java.util.Date;
 @Getter
 @Setter
 @NoArgsConstructor
-@ToString
+@ToString(callSuper = true)
 @TableName("list_manage")
-public class ListManageEntity {
+public class ListManageEntity extends BaseEntity {
 
     @TableId(type = IdType.AUTO)
     private Integer id;
@@ -32,17 +33,20 @@ public class ListManageEntity {
     /**
      * 列表名称
      */
+    @NotBlank(message = "列表名称不能为空")
     private String name;
 
     /**
      * 名单列表类型
      * @see com.vgbhfive.v_rule.common.enums.ListTypeEnum
      */
+    @NotBlank(message = "名单列表类型不能为空")
     private String listType;
 
     /**
      * 名单主体-数据源编码
      */
+    @NotBlank(message = "数据源编码不能为空")
     private String dataSourceNo;
 
     /**
@@ -63,9 +67,5 @@ public class ListManageEntity {
     private Integer isValid;
 
     private Integer isDelete;
-
-    private Date createAt;
-
-    private Date updateAt;
 
 }

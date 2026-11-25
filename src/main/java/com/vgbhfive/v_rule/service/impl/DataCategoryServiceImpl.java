@@ -3,6 +3,7 @@ package com.vgbhfive.v_rule.service.impl;
 import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.baomidou.mybatisplus.core.toolkit.StringUtils;
 import com.google.gson.Gson;
+import com.vgbhfive.v_rule.common.config.AuditMetaObjectHandler;
 import com.vgbhfive.v_rule.common.constants.Constant;
 import com.vgbhfive.v_rule.common.enums.CategoryType;
 import com.vgbhfive.v_rule.common.enums.FieldType;
@@ -52,6 +53,8 @@ public class DataCategoryServiceImpl implements DataCategoryService {
     private HttpUtil httpUtil;
     @Autowired
     private DataSourceMapper dataSourceMapper;
+    @Autowired
+    private AuditMetaObjectHandler auditMetaObjectHandler;
 
     @Override
     public ResponseContent queryList(DataCategoryQueryParam param) {
@@ -65,25 +68,22 @@ public class DataCategoryServiceImpl implements DataCategoryService {
         int totalCount = Objects.isNull(lineList) || !lineList.isEmpty() ?
                 dataCategoryMapper.queryTotalCount(param) : 0;
 
-        int totalPage = (totalCount - 1) / limit + 1;
+        int totalPage = totalCount == 0 ? 0 : (totalCount - 1) / limit + 1;
         PageResponse<DataCategoryListDto> result = new PageResponse<>(param.getCurrPage(), limit, totalCount, totalPage, dataCategoryListDtoList);
         return ResponseContent.success(result);
     }
 
     @Override
     public ResponseContent create(DataCategoryEntity dataCategoryEntity, boolean isUpdate) {
-        Date now = new Date();
         if (isUpdate) {
             dataCategoryEntity.setVersion(dataCategoryEntity.getVersion() + 1);
         } else {
             dataCategoryEntity.setDataCategoryNo(noGenerateUtil.generateNo(Constant.NO_SJYFL));
             dataCategoryEntity.setVersion(1);
-            dataCategoryEntity.setCreateAt(now);
         }
         dataCategoryEntity.setId(null);
         dataCategoryEntity.setIsValid(1);
         dataCategoryEntity.setIsDelete(0);
-        dataCategoryEntity.setUpdateAt(now);
 
         buildDetailCaleEntityList(dataCategoryEntity.getDetailCalcList(), dataCategoryEntity);
         int insertDetailCalc = batchInsertDataCategoryDetailCalcList(dataCategoryEntity.getDetailCalcList());
@@ -106,13 +106,10 @@ public class DataCategoryServiceImpl implements DataCategoryService {
     }
 
     private void buildDetailEntityList(List<DataCategoryDetailEntity> detailEntityList, DataCategoryEntity dataCategoryEntity) {
-        Date now = new Date();
         detailEntityList.forEach(detail -> {
             detail.setDataCategoryNo(dataCategoryEntity.getDataCategoryNo());
             detail.setVersion(dataCategoryEntity.getVersion());
             detail.setIsDelete(0);
-            detail.setCreateAt(dataCategoryEntity.getCreateAt());
-            detail.setUpdateAt(now);
         });
     }
 
@@ -120,17 +117,15 @@ public class DataCategoryServiceImpl implements DataCategoryService {
         if (Objects.isNull(detailEntityList) || detailEntityList.isEmpty()) {
             return 0;
         }
+        detailEntityList.forEach(auditMetaObjectHandler::fillInsert);
         return dataCategoryDetailMapper.batchInsertDetails(detailEntityList);
     }
 
     private void buildDetailCaleEntityList(List<DataCategoryDetailCalcEntity> detailCalcEntityList, DataCategoryEntity dataCategoryEntity) {
-        Date now = new Date();
         detailCalcEntityList.forEach(detail -> {
             detail.setDataCategoryNo(dataCategoryEntity.getDataCategoryNo());
             detail.setVersion(dataCategoryEntity.getVersion());
             detail.setIsDelete(0);
-            detail.setCreateAt(dataCategoryEntity.getCreateAt());
-            detail.setUpdateAt(now);
         });
     }
 
@@ -138,6 +133,7 @@ public class DataCategoryServiceImpl implements DataCategoryService {
         if (Objects.isNull(detailCalcEntityList) || detailCalcEntityList.isEmpty()) {
             return 0;
         }
+        detailCalcEntityList.forEach(auditMetaObjectHandler::fillInsert);
         return dataCategoryDetailCalcMapper.batchInsertDetails(detailCalcEntityList);
     }
 
@@ -147,7 +143,6 @@ public class DataCategoryServiceImpl implements DataCategoryService {
      * @param field
      */
     private void autoCreateDataSource(DataCategoryEntity dataCategoryEntity, String field) {
-        Date now = new Date();
         if (dataCategoryEntity.getSourceFrom().equals(CategoryType.SCORECARD.getKey())) {
             DataSourceEntity entity = dataSourceMapper.queryDataSourceByCategory(dataCategoryEntity.getDataCategoryNo(), field);
             if (Objects.isNull(entity)) {
@@ -162,8 +157,6 @@ public class DataCategoryServiceImpl implements DataCategoryService {
                 newEntity.setVersion(1);
                 newEntity.setIsValid(1);
                 newEntity.setIsDelete(0);
-                newEntity.setCreateAt(now);
-                newEntity.setUpdateAt(now);
                 dataSourceMapper.insert(newEntity);
             }
         }
@@ -171,10 +164,8 @@ public class DataCategoryServiceImpl implements DataCategoryService {
 
     @Override
     public ResponseContent update(DataCategoryEntity dataCategoryEntity) {
-        Date now = new Date();
         DataCategoryDetailCalcEntity oldDataCategoryDetailCalcEntity = new DataCategoryDetailCalcEntity();
         oldDataCategoryDetailCalcEntity.setIsDelete(1);
-        oldDataCategoryDetailCalcEntity.setUpdateAt(now);
         int updateDetailCalc = dataCategoryDetailCalcMapper.update(oldDataCategoryDetailCalcEntity, new UpdateWrapper<DataCategoryDetailCalcEntity>().
                 eq("data_category_no", dataCategoryEntity.getDataCategoryNo()).eq("is_delete", 0));
         if (updateDetailCalc < 0) {
@@ -182,7 +173,6 @@ public class DataCategoryServiceImpl implements DataCategoryService {
         }
         DataCategoryDetailEntity oldDataCategoryDetailEntity = new DataCategoryDetailEntity();
         oldDataCategoryDetailEntity.setIsDelete(1);
-        oldDataCategoryDetailEntity.setUpdateAt(now);
         int updateDetail = dataCategoryDetailMapper.update(oldDataCategoryDetailEntity, new UpdateWrapper<DataCategoryDetailEntity>().
                 eq("data_category_no", dataCategoryEntity.getDataCategoryNo()).eq("is_delete", 0));
         if (updateDetail < 0) {
@@ -190,7 +180,6 @@ public class DataCategoryServiceImpl implements DataCategoryService {
         }
         DataCategoryEntity oldDataCategoryEntity = new DataCategoryEntity();
         oldDataCategoryEntity.setIsDelete(1);
-        oldDataCategoryEntity.setUpdateAt(now);
         int update = dataCategoryMapper.update(oldDataCategoryEntity,
                 new UpdateWrapper<DataCategoryEntity>().eq("id", dataCategoryEntity.getId()).eq("is_delete", 0));
         if (update < 1) {
@@ -206,7 +195,6 @@ public class DataCategoryServiceImpl implements DataCategoryService {
         }
         DataCategoryEntity oldDataCategoryEntity = new DataCategoryEntity();
         oldDataCategoryEntity.setIsValid(status);
-        oldDataCategoryEntity.setUpdateAt(new Date());
         int update = dataCategoryMapper.update(oldDataCategoryEntity,
                 new UpdateWrapper<DataCategoryEntity>().eq("id", id));
         if (update < 1) {

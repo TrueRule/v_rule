@@ -8,7 +8,6 @@ import com.vgbhfive.v_rule.common.enums.FieldType;
 import lombok.*;
 
 import jakarta.validation.constraints.NotBlank;
-import java.util.Date;
 
 /**
  * @Author vgbhfive
@@ -17,9 +16,9 @@ import java.util.Date;
 @Getter
 @Setter
 @NoArgsConstructor
-@ToString
+@ToString(callSuper = true)
 @TableName("data_source")
-public class DataSourceEntity {
+public class DataSourceEntity extends BaseEntity {
 
     @TableId(type = IdType.AUTO)
     private Integer id;
@@ -70,10 +69,6 @@ public class DataSourceEntity {
     private Integer isValid;
 
     private Integer isDelete;
-
-    private Date createAt;
-
-    private Date updateAt;
 
     @TableField(exist = false)
     private DataSourceFunctionEntity dataSourceFunction;

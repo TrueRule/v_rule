@@ -51,24 +51,21 @@ public class DataSourceServiceImpl implements DataSourceService {
         int totalCount = Objects.isNull(lineList) || !lineList.isEmpty() ?
                 dataSourceMapper.queryTotalCount(param) : 0;
 
-        int totalPage = (totalCount - 1) / limit + 1;
+        int totalPage = totalCount == 0 ? 0 : (totalCount - 1) / limit + 1;
         PageResponse<DataSourceListDto> result = new PageResponse<>(param.getCurrPage(), limit, totalCount, totalPage, lineListDtoList);
         return ResponseContent.success(result);
     }
 
     @Override
     public ResponseContent create(DataSourceEntity dataSourceEntity, boolean isUpdate) {
-        Date now = new Date();
         if (isUpdate) {
             dataSourceEntity.setVersion(dataSourceEntity.getVersion() + 1);
         } else {
             dataSourceEntity.setDataSourceNo(noGenerateUtil.generateNo(Constant.NO_SJY));
             dataSourceEntity.setVersion(1);
-            dataSourceEntity.setCreateAt(now);
         }
         dataSourceEntity.setId(null);
         dataSourceEntity.setIsDelete(0);
-        dataSourceEntity.setUpdateAt(now);
 
         if (Objects.nonNull(dataSourceEntity.getDataSourceFunction())) {
             buildDataSourceFunctionEntity(dataSourceEntity);
@@ -92,7 +89,6 @@ public class DataSourceServiceImpl implements DataSourceService {
                 new UpdateWrapper<DataSourceFunctionEntity>().eq("data_source_no", dataSourceEntity.getDataSourceNo()).eq("is_delete", 0));
         DataSourceEntity oldDataSourceEntity = new DataSourceEntity();
         oldDataSourceEntity.setIsDelete(1);
-        oldDataSourceEntity.setUpdateAt(new Date());
         int update = dataSourceMapper.update(oldDataSourceEntity,
                 new UpdateWrapper<DataSourceEntity>().eq("id", dataSourceEntity.getId()).eq("is_delete", 0));
         if (update < 1) {
@@ -120,7 +116,6 @@ public class DataSourceServiceImpl implements DataSourceService {
         }
         DataSourceEntity oldDataSourceEntity = new DataSourceEntity();
         oldDataSourceEntity.setIsValid(status);
-        oldDataSourceEntity.setUpdateAt(new Date());
         int update = dataSourceMapper.update(oldDataSourceEntity,
                 new UpdateWrapper<DataSourceEntity>().eq("id", id));
         if (update < 1) {

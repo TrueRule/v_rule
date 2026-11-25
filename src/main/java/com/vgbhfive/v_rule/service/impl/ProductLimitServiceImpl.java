@@ -51,24 +51,21 @@ public class ProductLimitServiceImpl implements ProductLimitService {
         int totalCount = Objects.isNull(lineList) || !lineList.isEmpty() ?
                 productLimitMapper.queryTotalCount(param) : 0;
 
-        int totalPage = (totalCount - 1) / limit + 1;
+        int totalPage = totalCount == 0 ? 0 : (totalCount - 1) / limit + 1;
         PageResponse<ProductLimitListDto> result = new PageResponse<>(param.getCurrPage(), limit, totalCount, totalPage, productLimitListDtoList);
         return ResponseContent.success(result);
     }
 
     @Override
     public ResponseContent create(ProductLimitEntity productLimitEntity, boolean isUpdate) {
-        Date now = new Date();
         if (isUpdate) {
             productLimitEntity.setVersion(productLimitEntity.getVersion() + 1);
         } else {
             productLimitEntity.setProductNo(noGenerateUtil.generateNo(Constant.NO_ED));
             productLimitEntity.setVersion(1);
-            productLimitEntity.setCreateAt(now);
         }
         productLimitEntity.setId(null);
         productLimitEntity.setIsDelete(0);
-        productLimitEntity.setUpdateAt(now);
         int insertLimit = productLimitMapper.insert(productLimitEntity);
         if (insertLimit < 1) {
             throw new DataBaseException("新增额度产品失败");
@@ -92,8 +89,6 @@ public class ProductLimitServiceImpl implements ProductLimitService {
         entity.setVersion(productLimitEntity.getVersion());
         entity.setIsValid(productLimitEntity.getIsValid());
         entity.setIsDelete(0);
-        entity.setCreateAt(productLimitEntity.getCreateAt());
-        entity.setUpdateAt(new Date());
         return entity;
     }
 

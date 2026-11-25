@@ -16,7 +16,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.List;
 import java.util.Objects;
 
@@ -42,23 +41,20 @@ public class ReviewActionServiceImpl implements ResulActionService {
         int totalCount = Objects.isNull(lineList) || !lineList.isEmpty() ?
                 resultActionMapper.queryTotalCount(param) : 0;
 
-        int totalPage = (totalCount - 1) / limit + 1;
+        int totalPage = totalCount == 0 ? 0 : (totalCount - 1) / limit + 1;
         PageResponse<ReviewActionListDto> result = new PageResponse<>(param.getCurrPage(), limit, totalCount, totalPage, reviewOperateListDtoList);
         return ResponseContent.success(result);
     }
 
     @Override
     public ResponseContent create(ResultActionEntity reviewOperateEntity, boolean isUpdate) {
-        Date now = new Date();
         if (isUpdate) {
             reviewOperateEntity.setVersion(reviewOperateEntity.getVersion() + 1);
         } else {
             reviewOperateEntity.setVersion(1);
-            reviewOperateEntity.setCreateAt(now);
         }
         reviewOperateEntity.setId(null);
         reviewOperateEntity.setIsDelete(0);
-        reviewOperateEntity.setUpdateAt(now);
         int insert = resultActionMapper.insert(reviewOperateEntity);
         if (insert < 1) {
             throw new DataBaseException("创建结果动作失败");
@@ -70,7 +66,6 @@ public class ReviewActionServiceImpl implements ResulActionService {
     public ResponseContent update(ResultActionEntity reviewOperateEntity) {
         ResultActionEntity oldResultActionEntity = new ResultActionEntity();
         oldResultActionEntity.setIsDelete(1);
-        oldResultActionEntity.setUpdateAt(new Date());
         int update = resultActionMapper.update(oldResultActionEntity,
                 new UpdateWrapper<ResultActionEntity>().eq("id", reviewOperateEntity.getId()).eq("is_delete", 0));
         if (update < 1) {
@@ -86,7 +81,6 @@ public class ReviewActionServiceImpl implements ResulActionService {
         }
         ResultActionEntity oldResultActionEntity = new ResultActionEntity();
         oldResultActionEntity.setIsValid(status);
-        oldResultActionEntity.setUpdateAt(new Date());
         int update = resultActionMapper.update(oldResultActionEntity,
                 new UpdateWrapper<ResultActionEntity>().eq("id", id));
         if (update < 1) {

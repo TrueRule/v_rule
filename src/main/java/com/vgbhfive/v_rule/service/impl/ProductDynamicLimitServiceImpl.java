@@ -52,24 +52,21 @@ public class ProductDynamicLimitServiceImpl implements ProductDynamicLimitServic
         int totalCount = Objects.isNull(lineList) || !lineList.isEmpty() ?
                 productDynamicLimitMapper.queryTotalCount(param) : 0;
 
-        int totalPage = (totalCount - 1) / limit + 1;
+        int totalPage = totalCount == 0 ? 0 : (totalCount - 1) / limit + 1;
         PageResponse<ProductDynamicLimitListDto> result = new PageResponse<>(param.getCurrPage(), limit, totalCount, totalPage, productDynamicLimitListDtoList);
         return ResponseContent.success(result);
     }
 
     @Override
     public ResponseContent create(ProductDynamicLimitEntity productDynamicLimitEntity, boolean isUpdate) {
-        Date now = new Date();
         if (isUpdate) {
             productDynamicLimitEntity.setVersion(productDynamicLimitEntity.getVersion() + 1);
         } else {
             productDynamicLimitEntity.setProductNo(noGenerateUtil.generateNo(Constant.NO_DED));
             productDynamicLimitEntity.setVersion(1);
-            productDynamicLimitEntity.setCreateAt(now);
         }
         productDynamicLimitEntity.setId(null);
         productDynamicLimitEntity.setIsDelete(0);
-        productDynamicLimitEntity.setUpdateAt(now);
         int insertDynamicLimit = productDynamicLimitMapper.insert(productDynamicLimitEntity);
         if (insertDynamicLimit < 1) {
             throw new DataBaseException("新增动态额度产品失败");
@@ -114,8 +111,6 @@ public class ProductDynamicLimitServiceImpl implements ProductDynamicLimitServic
         entity.setVersion(productDynamicLimitEntity.getVersion());
         entity.setIsValid(productDynamicLimitEntity.getIsValid());
         entity.setIsDelete(0);
-        entity.setCreateAt(productDynamicLimitEntity.getCreateAt());
-        entity.setUpdateAt(new Date());
         return entity;
     }
 

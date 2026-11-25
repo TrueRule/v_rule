@@ -1,6 +1,7 @@
 package com.vgbhfive.v_rule.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
+import com.vgbhfive.v_rule.common.config.AuditMetaObjectHandler;
 import com.vgbhfive.v_rule.common.constants.Constant;
 import com.vgbhfive.v_rule.common.enums.ProductType;
 import com.vgbhfive.v_rule.common.exception.DataBaseException;
@@ -22,7 +23,6 @@ import com.vgbhfive.v_rule.mapper.DivideProductMapper;
 import com.vgbhfive.v_rule.service.DivideService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import jakarta.annotation.Resource;
@@ -39,6 +39,8 @@ public class DivideServiceImpl implements DivideService {
     private DivideMapper divideMapper;
     @Autowired
     private DivideProductMapper divideProductMapper;
+    @Autowired
+    private AuditMetaObjectHandler auditMetaObjectHandler;
     @Resource
     private NoGenerateUtil noGenerateUtil;
 
@@ -54,30 +56,28 @@ public class DivideServiceImpl implements DivideService {
         int totalCount = Objects.isNull(lineList) || !lineList.isEmpty() ?
                 divideMapper.queryTotalCount(param) : 0;
 
-        int totalPage = (totalCount - 1) / limit + 1;
+        int totalPage = totalCount == 0 ? 0 : (totalCount - 1) / limit + 1;
         PageResponse<DivideListDto> result = new PageResponse<>(param.getCurrPage(), limit, totalCount, totalPage, divideListDtoList);
         return ResponseContent.success(result);
     }
 
     @Override
-    @Transactional(propagation = Propagation.SUPPORTS)
+    @Transactional(rollbackFor = Exception.class)
     public ResponseContent create(DivideEntity divideEntity, boolean isUpdate) {
-        Date now = new Date();
         if (isUpdate) {
             divideEntity.setVersion(divideEntity.getVersion() + 1);
         } else {
             divideEntity.setDivideNo(noGenerateUtil.generateNo(Constant.NO_FLQ));
             divideEntity.setVersion(1);
-            divideEntity.setCreateAt(now);
         }
         List<DivideProductEntity> productEntityList = buildProductEntityList(divideEntity);
+        productEntityList.forEach(auditMetaObjectHandler::fillInsert);
         Integer insertProduct = divideProductMapper.batchInsert(productEntityList);
         if (insertProduct != divideEntity.getProductEntityList().size()) {
             throw new DataBaseException("创建分流器失败");
         }
         divideEntity.setId(null);
         divideEntity.setIsDelete(0);
-        divideEntity.setUpdateAt(now);
         int insert = divideMapper.insert(divideEntity);
         if (insert < 1) {
             throw new DataBaseException("创建分流器失败");
@@ -91,11 +91,20 @@ public class DivideServiceImpl implements DivideService {
     }
 
     @Override
-    @Transactional(propagation = Propagation.SUPPORTS)
+    @Transactional(rollbackFor = Exception.class)
     public ResponseContent update(DivideEntity divideEntity) {
+        if (Objects.isNull(divideEntity.getVersion())) {
+            throw new ParamException("版本号不能为空");
+        }
+        DivideEntity current = divideMapper.selectById(divideEntity.getId());
+        if (current == null || !Integer.valueOf(0).equals(current.getIsDelete())) {
+            throw new DataBaseException("修改分流器失败");
+        }
+        if (!Objects.equals(current.getVersion(), divideEntity.getVersion())) {
+            throw new ParamException("数据已被修改，请刷新后重试");
+        }
         DivideEntity oldDivideEntity = new DivideEntity();
         oldDivideEntity.setIsDelete(1);
-        oldDivideEntity.setUpdateAt(new Date());
         int update = divideMapper.update(oldDivideEntity,
                 new UpdateWrapper<DivideEntity>().eq("id", divideEntity.getId()).eq("is_delete", 0));
         if (update < 1) {
@@ -103,7 +112,6 @@ public class DivideServiceImpl implements DivideService {
         }
         DivideProductEntity oldDivideProductEntity = new DivideProductEntity();
         oldDivideProductEntity.setIsDelete(1);
-        oldDivideProductEntity.setUpdateAt(new Date());
         divideProductMapper.update(oldDivideProductEntity,
                 new UpdateWrapper<DivideProductEntity>().eq("divide_no", divideEntity.getDivideNo()).eq("is_delete", 0));
         return this.create(divideEntity, true);
@@ -116,7 +124,6 @@ public class DivideServiceImpl implements DivideService {
         }
         DivideEntity oldDivideEntity = new DivideEntity();
         oldDivideEntity.setIsValid(status);
-        oldDivideEntity.setUpdateAt(new Date());
         int update = divideMapper.update(oldDivideEntity,
                 new UpdateWrapper<DivideEntity>().eq("id", id));
         if (update < 1) {
@@ -127,14 +134,11 @@ public class DivideServiceImpl implements DivideService {
 
     private List<DivideProductEntity> buildProductEntityList(DivideEntity divideEntity) {
         List<DivideProductEntity> productEntityList = new ArrayList<>();
-        Date now = new Date();
         divideEntity.getProductEntityList().forEach(productEntity -> {
             productEntity.setId(null);
             productEntity.setDivideNo(divideEntity.getDivideNo());
             productEntity.setVersion(divideEntity.getVersion());
             productEntity.setIsDelete(0);
-            productEntity.setCreateAt(now);
-            productEntity.setUpdateAt(now);
             productEntityList.add(productEntity);
         });
         return productEntityList;
@@ -212,7 +216,9 @@ public class DivideServiceImpl implements DivideService {
 
     @Override
     public ResponseContent updateDivideDeployTime(List<SceneStruct.Divide> divideList, Date deployTime) {
-        Integer update = divideMapper.updateDeployTimeBatch(divideList, deployTime);
+        DivideEntity auditEntity = new DivideEntity();
+        auditMetaObjectHandler.fillUpdate(auditEntity);
+        Integer update = divideMapper.updateDeployTimeBatch(divideList, deployTime, auditEntity);
         if (update != divideList.size()) {
             throw new DataBaseException("更新分流器上线时间失败");
         }
