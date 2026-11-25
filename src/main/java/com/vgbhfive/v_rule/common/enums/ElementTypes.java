@@ -28,6 +28,8 @@ public enum ElementTypes {
     DATA_CATEGORY("dataCategory"),
     DATA_SOURCE("dataSource"),
     MODEL("model"),
+    FEATURE_SQL("feature_sql"),
+    AI_KEY("aiKey"),
     ;
 
     private String name;

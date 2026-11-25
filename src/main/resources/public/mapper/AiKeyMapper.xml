@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.vgbhfive.v_rule.mapper.AiKeyMapper">
+
+    <select id="queryList" resultType="com.vgbhfive.v_rule.dto.aiKey.AiKeyListDto">
+        SELECT
+            id, key_value, key_name, is_valid, expire_at, create_at, create_by, create_by_id
+        FROM ai_key
+        <trim prefix="WHERE" prefixOverrides="AND">
+            <if test="param.keyName != null and param.keyName != ''">
+                AND key_name LIKE CONCAT('%', #{param.keyName}, '%')
+            </if>
+            <if test="param.createBy != null and param.createBy != ''">
+                AND create_by = #{param.createBy}
+            </if>
+            <if test="param.isValid != null">
+                AND is_valid = #{param.isValid}
+            </if>
+            <if test="param.createById != null">
+                AND create_by_id = #{param.createById}
+            </if>
+            AND is_delete = 0
+        </trim>
+        ORDER BY create_at DESC
+        LIMIT #{start}, #{limit}
+    </select>
+
+    <select id="queryTotalCount" resultType="java.lang.Integer">
+        SELECT COUNT(*)
+        FROM ai_key
+        <trim prefix="WHERE" prefixOverrides="AND">
+            <if test="param.keyName != null and param.keyName != ''">
+                AND key_name LIKE CONCAT('%', #{param.keyName}, '%')
+            </if>
+            <if test="param.createBy != null and param.createBy != ''">
+                AND create_by = #{param.createBy}
+            </if>
+            <if test="param.isValid != null">
+                AND is_valid = #{param.isValid}
+            </if>
+            <if test="param.createById != null">
+                AND create_by_id = #{param.createById}
+            </if>
+            AND is_delete = 0
+        </trim>
+    </select>
+
+</mapper>

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.vgbhfive.v_rule.mapper.FeatureDetailMapper">
+
+    <insert id="batchInsert" parameterType="java.util.List">
+        INSERT INTO feature_detail
+        (feature_key, param, value_type, value, trial_value, is_delete, create_by_id, create_by, create_at, update_by_id, update_by, update_at)
+        VALUES
+        <foreach collection="list" item="item" separator=",">
+            (
+            #{item.featureKey},
+            #{item.param},
+            #{item.valueType},
+            #{item.value},
+            #{item.trialValue},
+            #{item.isDelete},
+            #{item.createById},
+            #{item.createBy},
+            #{item.createAt},
+            #{item.updateById},
+            #{item.updateBy},
+            #{item.updateAt}
+            )
+        </foreach>
+    </insert>
+
+    <select id="selectByFeatureKey" resultType="com.vgbhfive.v_rule.entity.FeatureDetailEntity">
+        SELECT *
+        FROM feature_detail
+        WHERE feature_key = #{featureKey} AND is_delete = 0
+    </select>
+
+</mapper>

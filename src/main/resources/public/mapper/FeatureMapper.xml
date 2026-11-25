@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.vgbhfive.v_rule.mapper.FeatureMapper">
+
+    <select id="queryList" resultType="com.vgbhfive.v_rule.dto.feature.FeatureListDto">
+        SELECT
+            id, line_no, feature_key, feature_name, feature_type, sql_context, python_context, timeout, remark, status, version, is_valid, is_delete, create_at
+        FROM feature
+        <trim prefix="WHERE" prefixOverrides="AND">
+            <if test="param.lineNo != null and param.lineNo != ''">
+                line_no = #{param.lineNo}
+            </if>
+            <if test="param.featureKey != null and param.featureKey != ''">
+                AND feature_key = #{param.featureKey}
+            </if>
+            <if test="param.featureType != null and param.featureType != ''">
+                AND feature_type = #{param.featureType}
+            </if>
+            <if test="param.status != null">
+                AND status = #{param.status}
+            </if>
+            <if test="param.isValid != null">
+                AND is_valid = #{param.isValid}
+            </if>
+            <if test="param.lineNoList != null">
+                AND line_no IN
+                <foreach collection="param.lineNoList" open="(" close=")" separator="," item="no">
+                    #{no}
+                </foreach>
+            </if>
+            AND is_delete = 0
+        </trim>
+        ORDER BY create_at ASC
+        LIMIT #{start}, #{limit}
+    </select>
+
+    <select id="queryTotalCount" resultType="java.lang.Integer">
+        SELECT COUNT(*)
+        FROM feature
+        <trim prefix="WHERE" prefixOverrides="AND">
+            <if test="param.lineNo != null and param.lineNo != ''">
+                line_no = #{param.lineNo}
+            </if>
+            <if test="param.featureKey != null and param.featureKey != ''">
+                AND feature_key = #{param.featureKey}
+            </if>
+            <if test="param.featureType != null and param.featureType != ''">
+                AND feature_type = #{param.featureType}
+            </if>
+            <if test="param.status != null">
+                AND status = #{param.status}
+            </if>
+            <if test="param.isValid != null">
+                AND is_valid = #{param.isValid}
+            </if>
+            <if test="param.lineNoList != null">
+                AND line_no IN
+                <foreach collection="param.lineNoList" open="(" close=")" separator="," item="no">
+                    #{no}
+                </foreach>
+            </if>
+            AND is_delete = 0
+        </trim>
+    </select>
+
+</mapper>
