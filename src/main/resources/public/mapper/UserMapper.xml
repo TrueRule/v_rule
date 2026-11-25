@@ -9,7 +9,7 @@
     </select>
 
     <update id="updateByEmail" parameterType="com.vgbhfive.v_rule.entity.UserEntity">
-        UPDATE user SET password = #{entity.password}, salt = #{entity.salt}, status = #{entity.status}, update_at = #{entity.updateAt}
+        UPDATE user SET password = #{entity.password}, salt = #{entity.salt}, status = #{entity.status}, update_by_id = #{entity.updateById}, update_by = #{entity.updateBy}, update_at = #{entity.updateAt}
         WHERE email = #{entity.email}
     </update>
 

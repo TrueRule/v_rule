@@ -30,7 +30,7 @@ public interface RuleTreeMapper extends BaseMapper<RuleTreeEntity> {
 
     List<SceneStruct.RuleTree> queryRuleTreeByRuleTreeNos(@Param("ruleTreeNos") Set<String> ruleTreeNos);
 
-    Integer updateDeployTimeBatch(@Param("ruleTreeList") List<SceneStruct.RuleTree> ruleTreeList, @Param("deployTime") Date deployTime);
+    Integer updateDeployTimeBatch(@Param("ruleTreeList") List<SceneStruct.RuleTree> ruleTreeList, @Param("deployTime") Date deployTime, @Param("auditEntity") RuleTreeEntity auditEntity);
 
     RuleTreeEntity selectByRuleTreeNo(@Param("ruleTreeNo") String ruleTreeNo);
 

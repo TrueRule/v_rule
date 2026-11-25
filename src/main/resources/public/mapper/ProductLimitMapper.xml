@@ -7,7 +7,7 @@
             p.id, p.line_no, p.product_name, p.product_no, p.type, p.remark, p.version, p.deploy_at, p.is_valid, p.create_at,
             pl.value_type, pl.value
         FROM product p
-        LEFT JOIN product_limit pl ON p.product_no = pl.product_no
+        LEFT JOIN product_limit pl ON p.product_no = pl.product_no AND pl.is_delete = 0
         <trim prefix="WHERE" prefixOverrides="AND">
             <if test="param.lineNo != null and param.lineNo != ''">
                 p.line_no = #{param.lineNo}
@@ -30,7 +30,7 @@
                     #{no}
                 </foreach>
             </if>
-            AND p.is_delete = 0 AND pl.is_delete = 0
+            AND p.is_delete = 0
         </trim>
         LIMIT #{start}, #{limit}
     </select>
@@ -38,7 +38,7 @@
     <select id="queryTotalCount" resultType="java.lang.Integer">
         SELECT COUNT(*)
         FROM product p
-        LEFT JOIN product_limit pl ON p.product_no = pl.product_no
+        LEFT JOIN product_limit pl ON p.product_no = pl.product_no AND pl.is_delete = 0
         <trim prefix="WHERE" prefixOverrides="AND">
             <if test="param.lineNo != null and param.lineNo != ''">
                 p.line_no = #{param.lineNo}
@@ -61,19 +61,19 @@
                     #{no}
                 </foreach>
             </if>
-            AND p.is_delete = 0 AND pl.is_delete = 0
+            AND p.is_delete = 0
         </trim>
     </select>
 
     <select id="queryLimitByProductNos" resultType="com.vgbhfive.v_rule.dto.deploy.SceneStruct$ProductLimit">
         SELECT p.product_no as no, p.product_name as name, p.type, p.remark, pl.value_type, pl.value, pl.version
         FROM product p
-        LEFT JOIN product_limit pl ON p.product_no = pl.product_no
+        LEFT JOIN product_limit pl ON p.product_no = pl.product_no AND pl.is_delete = 0
         WHERE p.product_no IN
         <foreach collection="productNos" item="no" open="(" separator="," close=")">
             #{no}
         </foreach>
-        AND p.is_delete = 0 AND pl.is_delete = 0 AND p.is_valid = 1
+        AND p.is_delete = 0 AND p.is_valid = 1
     </select>
 
 </mapper>

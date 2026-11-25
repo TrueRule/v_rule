@@ -13,7 +13,7 @@
             <if test="param.modelName != null and param.modelName != ''">
                 AND model_name = #{param.modelName}
             </if>
-            <if test="param.status != null and param.status != ''">
+            <if test="param.status != null">
                 AND status = #{param.status}
             </if>
             <if test="param.lineNoList != null">
@@ -38,7 +38,7 @@
             <if test="param.modelName != null and param.modelName != ''">
                 AND model_name = #{param.modelName}
             </if>
-            <if test="param.status != null and param.status != ''">
+            <if test="param.status != null">
                 AND status = #{param.status}
             </if>
             <if test="param.lineNoList != null">
@@ -53,8 +53,11 @@
 
     <update id="updateStatusTrial">
         UPDATE model
-        SET status = #{status}, update_at = now()
-        WHERE id = #{id}
+        SET status = #{status},
+            update_by_id = #{entity.updateById},
+            update_by = #{entity.updateBy},
+            update_at = #{entity.updateAt}
+        WHERE id = #{entity.id}
     </update>
 
     <select id="queryByLineNoAndVersionAndStatus" resultType="com.vgbhfive.v_rule.entity.ModelEntity">

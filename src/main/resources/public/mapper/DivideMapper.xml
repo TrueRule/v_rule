@@ -80,8 +80,8 @@
     <select id="queryDetailById" resultMap="queryDetailById">
         SELECT d.*, dp.divide_no, dp.product_no, dp.type
         FROM divide d
-        LEFT JOIN divide_product dp ON d.divide_no = dp.divide_no
-        WHERE d.id = #{id} AND d.is_delete = 0 AND dp.is_delete = 0
+        LEFT JOIN divide_product dp ON d.divide_no = dp.divide_no AND dp.is_delete = 0
+        WHERE d.id = #{id} AND d.is_delete = 0
     </select>
 
     <select id="queryDivideBySceneNo" resultType="com.vgbhfive.v_rule.dto.deploy.SceneStruct$Divide">
@@ -93,7 +93,10 @@
 
     <update id="updateDeployTimeBatch">
         UPDATE divide
-        SET deploy_at = #{deployTime}
+        SET deploy_at = #{deployTime},
+            update_by_id = #{auditEntity.updateById},
+            update_by = #{auditEntity.updateBy},
+            update_at = #{auditEntity.updateAt}
         WHERE divide_no IN
         <foreach collection="divideList" item="divide" open="(" separator="," close=")">
             #{divide.no}

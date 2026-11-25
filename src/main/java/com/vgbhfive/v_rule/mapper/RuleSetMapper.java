@@ -26,7 +26,7 @@ public interface RuleSetMapper extends BaseMapper<RuleSetEntity> {
 
     List<SceneStruct.RuleSet> queryRuleSetByRuleSetNos(@Param("ruleSetNos") Set<String> ruleSetNos);
 
-    Integer updateDeployTimeBatch(@Param("ruleSetList") List<SceneStruct.RuleSet> ruleSetList, @Param("deployTime") Date deployTime);
+    Integer updateDeployTimeBatch(@Param("ruleSetList") List<SceneStruct.RuleSet> ruleSetList, @Param("deployTime") Date deployTime, @Param("auditEntity") RuleSetEntity auditEntity);
 
     List<DropdownList> selectDropdownList(@Param("lineNo") String lineNo, @Param("list") List<String> lineNoList);
 

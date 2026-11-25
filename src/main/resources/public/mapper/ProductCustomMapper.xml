@@ -85,7 +85,7 @@
 
     <insert id="batchInsert" parameterType="java.util.List">
         INSERT INTO product_custom
-        (product_no, value_type, key_name, value, version, is_delete, create_at, update_at)
+        (product_no, value_type, key_name, value, version, is_delete, create_by_id, create_by, create_at, update_by_id, update_by, update_at)
         VALUES
         <foreach collection="entityList" item="item" separator=",">
             (
@@ -95,7 +95,11 @@
             #{item.value},
             #{item.version},
             #{item.isDelete},
+            #{item.createById},
+            #{item.createBy},
             #{item.createAt},
+            #{item.updateById},
+            #{item.updateBy},
             #{item.updateAt}
             )
         </foreach>
@@ -104,8 +108,8 @@
     <select id="queryDetailById" resultMap="detailById">
         SELECT p.*, pc.value_type, pc.value, pc.key_name
         FROM product p
-        LEFT JOIN product_custom pc ON p.product_no = pc.product_no
-        WHERE p.id = #{id} AND p.is_delete = 0 AND pc.is_delete = 0
+        LEFT JOIN product_custom pc ON p.product_no = pc.product_no AND pc.is_delete = 0
+        WHERE p.id = #{id} AND p.is_delete = 0
     </select>
 
     <select id="queryCustomByProductNos" resultType="com.vgbhfive.v_rule.dto.deploy.SceneStruct$ProductCustom">

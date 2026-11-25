@@ -81,8 +81,8 @@
     <select id="queryDetailById" resultMap="queryDetailById">
         SELECT s.*, sr.strategy_no, sr.detail_no, sr.rule_type, sr.priority
         FROM strategy s
-        LEFT JOIN strategy_rule_detail sr ON s.strategy_no = sr.strategy_no
-        WHERE s.id = #{id} AND sr.is_delete = 0
+        LEFT JOIN strategy_rule_detail sr ON s.strategy_no = sr.strategy_no AND sr.is_delete = 0
+        WHERE s.id = #{id}
     </select>
 
     <select id="queryStrategyByStrategyNos" resultType="com.vgbhfive.v_rule.dto.deploy.SceneStruct$Strategy">
@@ -103,7 +103,10 @@
 
     <update id="updateDeployTimeBatch">
         UPDATE strategy
-        SET deploy_at = #{deployTime}
+        SET deploy_at = #{deployTime},
+            update_by_id = #{auditEntity.updateById},
+            update_by = #{auditEntity.updateBy},
+            update_at = #{auditEntity.updateAt}
         WHERE strategy_no IN
         <foreach collection="strategyList" item="strategy" open="(" separator="," close=")">
             #{strategy.no}

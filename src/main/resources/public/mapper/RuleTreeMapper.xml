@@ -84,8 +84,8 @@
     <select id="queryDetailById" resultMap="queryDetailById">
         SELECT rt.*, rtd.index, rtd.pre_index, rtd.node_type, rtd.combine, rtd.rule_type, rtd.rule_no
         FROM rule_tree rt
-        LEFT JOIN rule_tree_detail rtd ON rt.rule_tree_no = rtd.rule_tree_no
-        WHERE rt.id = #{id} AND rt.is_delete = 0 AND rtd.is_delete = 0
+        LEFT JOIN rule_tree_detail rtd ON rt.rule_tree_no = rtd.rule_tree_no AND rtd.is_delete = 0
+        WHERE rt.id = #{id} AND rt.is_delete = 0
     </select>
 
     <select id="selectDropdownList" resultType="com.vgbhfive.v_rule.dto.DropdownList">
@@ -117,7 +117,10 @@
 
     <update id="updateDeployTimeBatch">
         UPDATE rule_tree
-        SET deploy_at = #{deployTime}
+        SET deploy_at = #{deployTime},
+            update_by_id = #{auditEntity.updateById},
+            update_by = #{auditEntity.updateBy},
+            update_at = #{auditEntity.updateAt}
         WHERE rule_tree_no IN
         <foreach collection="ruleTreeList" item="ruleTree" open="(" separator="," close=")">
             #{ruleTree.no}
@@ -128,8 +131,8 @@
     <select id="selectByRuleTreeNo" resultMap="queryDetailById">
         SELECT rt.*, rtd.index, rtd.pre_index, rtd.node_type, rtd.combine, rtd.rule_type, rtd.rule_no
         FROM rule_tree rt
-        LEFT JOIN rule_tree_detail rtd ON rt.rule_tree_no = rtd.rule_tree_no
-        WHERE rt.rule_tree_no = #{ruleTreeNo} AND rt.is_valid = 1 AND rt.is_delete = 0 AND rtd.is_delete = 0
+        LEFT JOIN rule_tree_detail rtd ON rt.rule_tree_no = rtd.rule_tree_no AND rtd.is_delete = 0
+        WHERE rt.rule_tree_no = #{ruleTreeNo} AND rt.is_valid = 1 AND rt.is_delete = 0
     </select>
 
 </mapper>

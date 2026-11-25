@@ -75,7 +75,10 @@
 
     <update id="updateDeployTimeBatch">
         UPDATE rule
-        SET deploy_at = #{deployTime}
+        SET deploy_at = #{deployTime},
+            update_by_id = #{auditEntity.updateById},
+            update_by = #{auditEntity.updateBy},
+            update_at = #{auditEntity.updateAt}
         WHERE rule_no IN
         <foreach collection="ruleList" item="rule" open="(" separator="," close=")">
             #{rule.no}

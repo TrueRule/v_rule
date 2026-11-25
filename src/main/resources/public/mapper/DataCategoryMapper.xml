@@ -81,8 +81,8 @@
     <select id="queryDetailById" resultMap="queryDetailById">
         SELECT d.*, dd.key, dd.value_type, dd.value, dd.trial_value
         FROM data_category d
-        LEFT JOIN data_category_detail dd ON d.data_category_no = dd.data_category_no
-        WHERE d.id = #{id} AND d.is_delete = 0 AND dd.is_delete = 0
+        LEFT JOIN data_category_detail dd ON d.data_category_no = dd.data_category_no AND dd.is_delete = 0
+        WHERE d.id = #{id} AND d.is_delete = 0
     </select>
 
     <select id="queryDataCategoryByDataCategoryNos" resultType="com.vgbhfive.v_rule.dto.deploy.SceneStruct$DataCategory">

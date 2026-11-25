@@ -4,7 +4,7 @@
 
     <insert id="batchInsertDetails" parameterType="java.util.List">
         INSERT INTO strategy_rule_detail
-        (strategy_no, detail_no, rule_type, priority, version, is_delete, create_at, update_at)
+        (strategy_no, detail_no, rule_type, priority, version, is_delete, create_by_id, create_by, create_at, update_by_id, update_by, update_at)
         VALUES
         <foreach collection="list" item="item" separator=",">
             (
@@ -14,7 +14,11 @@
             #{item.priority},
             #{item.version},
             #{item.isDelete},
+            #{item.createById},
+            #{item.createBy},
             #{item.createAt},
+            #{item.updateById},
+            #{item.updateBy},
             #{item.updateAt}
             )
         </foreach>

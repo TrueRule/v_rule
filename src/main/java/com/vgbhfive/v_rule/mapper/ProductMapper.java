@@ -17,7 +17,7 @@ import java.util.List;
 @Mapper
 public interface ProductMapper extends BaseMapper<ProductEntity> {
 
-    Integer updateDeployTimeBatch(@Param("productNos") List<String> productNoList, @Param("deployTime") Date deployTime);
+    Integer updateDeployTimeBatch(@Param("productNos") List<String> productNoList, @Param("deployTime") Date deployTime, @Param("auditEntity") ProductEntity auditEntity);
 
     List<DropdownList> selectDropdownList(@Param("lineNo") String lineNo, @Param("type") String type, @Param("list") List<String> lineNoList);
 

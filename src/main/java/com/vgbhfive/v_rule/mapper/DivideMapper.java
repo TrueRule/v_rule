@@ -27,7 +27,7 @@ public interface DivideMapper extends BaseMapper<DivideEntity> {
 
     List<SceneStruct.Divide> queryDivideBySceneNo(@Param("sceneNo") String sceneNo);
 
-    Integer updateDeployTimeBatch(@Param("divideList") List<SceneStruct.Divide> divideList, @Param("deployTime") Date deployTime);
+    Integer updateDeployTimeBatch(@Param("divideList") List<SceneStruct.Divide> divideList, @Param("deployTime") Date deployTime, @Param("auditEntity") DivideEntity auditEntity);
 
     List<DropdownList> selectDropdownList(@Param("list") List<String> lineNoList);
 

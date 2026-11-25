@@ -10,14 +10,18 @@
 
     <insert id="batchInsertEntity" parameterType="java.util.List">
         INSERT INTO user_line
-        (user_id, line_no, is_delete, create_at, update_at)
+        (user_id, line_no, is_delete, create_by_id, create_by, create_at, update_by_id, update_by, update_at)
         VALUES
         <foreach collection="list" item="item" separator=",">
             (
             #{item.userId},
             #{item.lineNo},
             #{item.isDelete},
+            #{item.createById},
+            #{item.createBy},
             #{item.createAt},
+            #{item.updateById},
+            #{item.updateBy},
             #{item.updateAt}
             )
         </foreach>

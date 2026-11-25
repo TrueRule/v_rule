@@ -30,7 +30,7 @@ public interface StrategyMapper extends BaseMapper<StrategyEntity> {
 
     List<String> queryStrategyDetailRuleNoByStrategyNo(@Param("strategyNo") String strategyNo, @Param("ruleType") String ruleType);
 
-    Integer updateDeployTimeBatch(@Param("strategyList") List<SceneStruct.Strategy> strategyList, @Param("deployTime") Date deployTime);
+    Integer updateDeployTimeBatch(@Param("strategyList") List<SceneStruct.Strategy> strategyList, @Param("deployTime") Date deployTime, @Param("auditEntity") StrategyEntity auditEntity);
 
     List<DropdownList> selectDropdownList(@Param("lineNo") String lineNo, @Param("list") List<String> lineNoList);
 

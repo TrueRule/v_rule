@@ -4,7 +4,7 @@
 
     <insert id="batchInsert" parameterType="java.util.List">
         INSERT INTO divide_product
-        (divide_no, product_no, type, version, is_delete, create_at, update_at)
+        (divide_no, product_no, type, version, is_delete, create_by_id, create_by, create_at, update_by_id, update_by, update_at)
         VALUES
         <foreach collection="list" item="item" separator=",">
             (
@@ -13,7 +13,11 @@
             #{item.type},
             #{item.version},
             #{item.isDelete},
+            #{item.createById},
+            #{item.createBy},
             #{item.createAt},
+            #{item.updateById},
+            #{item.updateBy},
             #{item.updateAt}
             )
         </foreach>

@@ -7,7 +7,7 @@
             p.id, p.line_no, p.product_name, p.product_no, p.type, p.remark, p.version, p.deploy_at, p.is_valid, p.create_at,
             pdp.start_period_type, pdp.start_period, pdp.end_period_type, pdp.end_period, pdp.period_step_type, pdp.period_step, pdp.period_type
         FROM product p
-        LEFT JOIN product_dynamic_period pdp ON p.product_no = pdp.product_no
+        LEFT JOIN product_dynamic_period pdp ON p.product_no = pdp.product_no AND pdp.is_delete = 0
         <trim prefix="WHERE" prefixOverrides="AND">
             <if test="param.lineNo != null and param.lineNo != ''">
                 p.line_no = #{param.lineNo}
@@ -30,7 +30,7 @@
                     #{no}
                 </foreach>
             </if>
-            AND p.is_delete = 0 AND pdp.is_delete = 0
+            AND p.is_delete = 0
         </trim>
         LIMIT #{start}, #{limit}
     </select>
@@ -38,7 +38,7 @@
     <select id="queryTotalCount" resultType="java.lang.Integer">
         SELECT COUNT(*)
         FROM product p
-        LEFT JOIN product_dynamic_period pdp ON p.product_no = pdp.product_no
+        LEFT JOIN product_dynamic_period pdp ON p.product_no = pdp.product_no AND pdp.is_delete = 0
         <trim prefix="WHERE" prefixOverrides="AND">
             <if test="param.lineNo != null and param.lineNo != ''">
                 p.line_no = #{param.lineNo}
@@ -61,19 +61,19 @@
                     #{no}
                 </foreach>
             </if>
-            AND p.is_delete = 0 AND pdp.is_delete = 0
+            AND p.is_delete = 0
         </trim>
     </select>
 
     <select id="queryDynamicPeriodByProductNos" resultType="com.vgbhfive.v_rule.dto.deploy.SceneStruct$ProductDynamicPeriod">
         SELECT p.product_no as no, p.product_name as name, p.type, p.remark, pdp.start_period_type, pdp.start_period, pdp.end_period_type, pdp.end_period, pdp.period_step_type, pdp.period_step, pdp.period_type
         FROM product p
-        LEFT JOIN product_dynamic_period pdp ON p.product_no = pdp.product_no
+        LEFT JOIN product_dynamic_period pdp ON p.product_no = pdp.product_no AND pdp.is_delete = 0
         WHERE p.product_no IN
         <foreach collection="productNos" item="no" open="(" separator="," close=")">
             #{no}
         </foreach>
-        AND p.is_delete = 0 AND pdp.is_delete = 0 AND p.is_valid = 1
+        AND p.is_delete = 0 AND p.is_valid = 1
     </select>
 
 </mapper>

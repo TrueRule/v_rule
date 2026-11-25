@@ -4,7 +4,7 @@
 
     <insert id="batchInsertDetails" parameterType="java.util.List">
         INSERT INTO data_category_detail
-        (data_category_no, `key`, value_type, value, trial_value, version, is_delete, create_at, update_at)
+        (data_category_no, `key`, value_type, value, trial_value, version, is_delete, create_by_id, create_by, create_at, update_by_id, update_by, update_at)
         VALUES
         <foreach collection="list" item="item" separator=",">
             (
@@ -15,7 +15,11 @@
             #{item.trialValue},
             #{item.version},
             #{item.isDelete},
+            #{item.createById},
+            #{item.createBy},
             #{item.createAt},
+            #{item.updateById},
+            #{item.updateBy},
             #{item.updateAt}
             )
         </foreach>
