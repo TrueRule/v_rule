@@ -28,9 +28,8 @@ public class AiKeyEntity extends BaseEntity {
     private Integer id;
 
     /**
-     * 密钥明文，vk_ 前缀，前端生成
+     * 密钥明文，vk_ 前缀，后端生成
      */
-    @NotBlank(message = "密钥不能为空")
     private String keyValue;
 
     /**

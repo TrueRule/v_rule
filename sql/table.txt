@@ -23,7 +23,7 @@ CREATE TABLE `operation_log` (
   `type` varchar(64) NOT NULL COMMENT '类型',
   `request` mediumtext NOT NULL COMMENT '请求体',
   `response` mediumtext NOT NULL COMMENT '响应体',
-  `cost` tinyint(1) NOT NULL COMMENT '耗时',
+  `cost` bigint NOT NULL COMMENT '耗时（毫秒）',
   `operator_id` varchar(32) NOT NULL COMMENT '姓名',
   `operator_name` varchar(32) NOT NULL COMMENT '手机号',
   `create_by_id` int(11) NOT NULL DEFAULT 0 COMMENT '创建人ID',

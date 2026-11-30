@@ -7,12 +7,16 @@ import com.vgbhfive.v_rule.common.enums.PermissionType;
 import com.vgbhfive.v_rule.common.enums.UserStatus;
 import com.vgbhfive.v_rule.common.exception.DataBaseException;
 import com.vgbhfive.v_rule.common.exception.UnauthorizedException;
+import com.vgbhfive.v_rule.common.utils.AiKeyUtil;
 import com.vgbhfive.v_rule.common.utils.PasswordUtil;
 import com.vgbhfive.v_rule.common.utils.RedisUtil;
 import com.vgbhfive.v_rule.dto.PageResponse;
 import com.vgbhfive.v_rule.dto.ResponseContent;
 import com.vgbhfive.v_rule.dto.user.*;
+import com.vgbhfive.v_rule.dto.aiKey.AiKeyLoginResp;
+import com.vgbhfive.v_rule.entity.AiKeyEntity;
 import com.vgbhfive.v_rule.entity.UserEntity;
+import com.vgbhfive.v_rule.mapper.AiKeyMapper;
 import com.vgbhfive.v_rule.mapper.UserLineMapper;
 import com.vgbhfive.v_rule.mapper.UserMapper;
 import com.vgbhfive.v_rule.mapper.UserOperateMapper;
@@ -44,6 +48,13 @@ public class UserServiceImpl implements UserService {
     private AuditMetaObjectHandler auditMetaObjectHandler;
     @Resource
     private RedisUtil redisUtil;
+    @Autowired
+    private AiKeyMapper aiKeyMapper;
+
+    /**
+     * 令牌有效期（分钟）
+     */
+    private static final int TOKEN_EXPIRE_MINUTES = 30;
 
     @Override
     public ResponseContent login(LoginReq loginReq) {
@@ -59,7 +70,7 @@ public class UserServiceImpl implements UserService {
             if (isEqual) {
                 String token = UUID.randomUUID().toString().replace("-", "");
                 UserInfo userInfo = buildUserInfo(entity);
-                redisUtil.set(Constant.REDIS_PREFIX + token, userInfo, 30, TimeUnit.MINUTES);
+                redisUtil.set(Constant.REDIS_PREFIX + token, userInfo, TOKEN_EXPIRE_MINUTES, TimeUnit.MINUTES);
                 return ResponseContent.success(new LoginResp(entity.getId(), entity.getEmail(), entity.getName(), entity.getMobile(), token,
                         userInfo.getPagePermission(), userInfo.getButtonPermission()));
             }
@@ -78,6 +89,53 @@ public class UserServiceImpl implements UserService {
         userInfo.setPagePermission(userOperateMapper.queryPermission(entity.getId(), PermissionType.PAGE.getType()));
         userInfo.setButtonPermission(userOperateMapper.queryPermission(entity.getId(), PermissionType.BUTTON.getType()));
         return userInfo;
+    }
+
+    @Override
+    public ResponseContent mcpLogin(String authorization) {
+        String key = extractKey(authorization);
+        if (!AiKeyUtil.isValidFormat(key)) {
+            throw new UnauthorizedException("Key 令牌错误");
+        }
+        AiKeyEntity aiKey = aiKeyMapper.selectOne(new QueryWrapper<AiKeyEntity>()
+                .eq("key_value", key)
+                .eq("is_delete", 0));
+        if (aiKey == null || !Integer.valueOf(1).equals(aiKey.getIsValid())) {
+            throw new UnauthorizedException("Key 令牌错误");
+        }
+        Date now = new Date();
+        if (aiKey.getExpireAt() == null || !aiKey.getExpireAt().after(now)) {
+            throw new UnauthorizedException("Key 令牌错误");
+        }
+        UserEntity user = userMapper.selectById(aiKey.getCreateById());
+        if (user == null || !UserStatus.NORMAL.getCode().equals(user.getStatus())) {
+            throw new UnauthorizedException("Key 令牌错误");
+        }
+
+        String token = UUID.randomUUID().toString().replace("-", "");
+        redisUtil.set(Constant.REDIS_PREFIX + token, buildUserInfo(user), TOKEN_EXPIRE_MINUTES, TimeUnit.MINUTES);
+        return ResponseContent.success(new AiKeyLoginResp(token, addMinutes(now, TOKEN_EXPIRE_MINUTES), aiKey.getExpireAt()));
+    }
+
+    private Date addMinutes(Date date, int minutes) {
+        Calendar calendar = Calendar.getInstance();
+        calendar.setTime(date);
+        calendar.add(Calendar.MINUTE, minutes);
+        return calendar.getTime();
+    }
+
+    /**
+     * 从 Authorization 请求头中取出 Bearer 后的密钥
+     */
+    private static String extractKey(String authorization) {
+        if (StringUtils.isBlank(authorization)) {
+            return null;
+        }
+        String value = authorization.trim();
+        if (!value.regionMatches(true, 0, "Bearer ", 0, 7)) {
+            return null;
+        }
+        return value.substring(7).trim();
     }
 
     @Override

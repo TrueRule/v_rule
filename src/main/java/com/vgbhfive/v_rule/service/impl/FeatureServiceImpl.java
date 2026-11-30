@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.google.gson.Gson;
 import com.vgbhfive.v_rule.common.config.AuditMetaObjectHandler;
 import com.vgbhfive.v_rule.common.constants.Constant;
+import com.vgbhfive.v_rule.common.enums.ThirdStatusType;
 import com.vgbhfive.v_rule.common.exception.DataBaseException;
 import com.vgbhfive.v_rule.common.exception.ParamException;
 import com.vgbhfive.v_rule.common.utils.HttpUtil;
@@ -19,6 +20,8 @@ import com.vgbhfive.v_rule.mapper.FeatureMapper;
 import com.vgbhfive.v_rule.mapper.LineMapper;
 import com.vgbhfive.v_rule.service.FeatureService;
 import org.apache.commons.lang3.StringUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -32,6 +35,8 @@ import java.util.Objects;
  */
 @Service
 public class FeatureServiceImpl implements FeatureService {
+
+    private static final Logger logger = LoggerFactory.getLogger(FeatureServiceImpl.class);
 
     @Autowired
     private FeatureMapper featureMapper;
@@ -150,9 +155,14 @@ public class FeatureServiceImpl implements FeatureService {
         trial.setSqlContext(featureEntity.getSqlContext());
         trial.setDetailList(detailToRunning(featureEntity.getDetailEntityList()));
 
-        String resp = httpUtil.post(url, gson.toJson(trial));
-        ResponseContent response = gson.fromJson(resp, ResponseContent.class);
-        return ResponseContent.success(response.getData());
+        try {
+            String resp = httpUtil.post(url, gson.toJson(trial));
+            ResponseContent response = gson.fromJson(resp, ResponseContent.class);
+            return ResponseContent.success(response.getData());
+        } catch (Exception e) {
+            logger.error("SQL特征试算请求失败, url: {}", url, e);
+            return ResponseContent.error("SQL特征试算异常！");
+        }
     }
 
     private List<FeatureRunningDetail> detailToRunning(List<FeatureDetailEntity> detailEntityList) {
@@ -160,7 +170,7 @@ public class FeatureServiceImpl implements FeatureService {
         detailEntityList.forEach(detailEntity -> {
             FeatureRunningDetail featureRunningDetail = new FeatureRunningDetail();
             featureRunningDetail.setParam(detailEntity.getParam());
-            featureRunningDetail.setValue(detailEntity.getValue());
+            featureRunningDetail.setValue(detailEntity.getTrialValue());
             featureRunningDetailList.add(featureRunningDetail);
         });
         return featureRunningDetailList;
@@ -188,8 +198,27 @@ public class FeatureServiceImpl implements FeatureService {
         deploy.setFeatureKey(entity.getFeatureKey());
         deploy.setFeatureVersion(Constant.FEATURE_CORE_VERSION);
 
-        String resp = httpUtil.post(url, gson.toJson(deploy));
-        ResponseContent response = gson.fromJson(resp, ResponseContent.class);
+        ResponseContent response;
+        try {
+            String resp = httpUtil.post(url, gson.toJson(deploy));
+            response = gson.fromJson(resp, ResponseContent.class);
+        } catch (Exception e) {
+            logger.error("SQL特征部署请求失败, url: {}", url, e);
+            return ResponseContent.error("SQL特征部署异常！");
+        }
+
+        if (Objects.isNull(response) || !Objects.equals(response.getStatus(), 200)) {
+            return ResponseContent.error(Objects.isNull(response) || StringUtils.isBlank(response.getMsg())
+                    ? "SQL特征部署失败" : response.getMsg());
+        }
+
+        FeatureEntity updateEntity = new FeatureEntity();
+        updateEntity.setStatus(ThirdStatusType.SUCCESS.getType());
+        int update = featureMapper.update(updateEntity,
+                new UpdateWrapper<FeatureEntity>().eq("id", entity.getId()));
+        if (update < 1) {
+            return ResponseContent.error("SQL特征状态更新失败");
+        }
         return ResponseContent.success(response.getData());
     }
 

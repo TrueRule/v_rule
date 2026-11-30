@@ -5,6 +5,7 @@ import com.vgbhfive.v_rule.common.constants.Constant;
 import com.vgbhfive.v_rule.common.enums.AiKeyValidPeriod;
 import com.vgbhfive.v_rule.common.exception.DataBaseException;
 import com.vgbhfive.v_rule.common.exception.ParamException;
+import com.vgbhfive.v_rule.common.utils.AiKeyUtil;
 import com.vgbhfive.v_rule.common.utils.RequestHolder;
 import com.vgbhfive.v_rule.dto.PageResponse;
 import com.vgbhfive.v_rule.dto.ResponseContent;
@@ -61,6 +62,8 @@ public class AiKeyServiceImpl implements AiKeyService {
         Date now = new Date();
         for (AiKeyListDto item : dataList) {
             item.setExpired(item.getExpireAt() == null || !item.getExpireAt().after(now));
+            // 列表不返回密钥明文
+            item.setKeyValue("***");
         }
         int totalCount = aiKeyMapper.queryTotalCount(param);
         int totalPage = totalCount == 0 ? 0 : (totalCount - 1) / limit + 1;
@@ -72,9 +75,10 @@ public class AiKeyServiceImpl implements AiKeyService {
     public ResponseContent create(AiKeyEntity param) {
         AiKeyValidPeriod validPeriod = AiKeyValidPeriod.getInstance(param.getValidPeriod());
         Date now = new Date();
+        String keyValue = AiKeyUtil.generate();
         AiKeyEntity entity = new AiKeyEntity();
         entity.setId(null);
-        entity.setKeyValue(param.getKeyValue().trim());
+        entity.setKeyValue(keyValue);
         entity.setKeyName(param.getKeyName());
         entity.setIsValid(1);
         entity.setExpireAt(addDays(now, validPeriod.getValue()));
@@ -83,7 +87,7 @@ public class AiKeyServiceImpl implements AiKeyService {
         if (insert < 1) {
             throw new DataBaseException("生成密钥失败");
         }
-        return ResponseContent.success("生成成功");
+        return ResponseContent.success(keyValue);
     }
 
     private Date addDays(Date date, int days) {

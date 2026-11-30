@@ -8,7 +8,6 @@ import com.vgbhfive.v_rule.common.enums.ElementTypes;
 import com.vgbhfive.v_rule.common.exception.ParamException;
 import com.vgbhfive.v_rule.common.utils.RequestHolder;
 import com.vgbhfive.v_rule.dto.user.UserInfo;
-import org.apache.commons.lang3.StringUtils;
 import com.vgbhfive.v_rule.entity.AiKeyEntity;
 import com.vgbhfive.v_rule.mapper.AiKeyMapper;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -37,15 +36,6 @@ public class AiKeyValid implements ValidService<AiKeyEntity> {
             if (param.getValidPeriod() == null
                     || AiKeyValidPeriod.getInstance(param.getValidPeriod()) == null) {
                 throw new ParamException("有效期不合法");
-            }
-            if (StringUtils.isBlank(param.getKeyValue())) {
-                throw new ParamException("密钥不能为空");
-            }
-            Long dupCount = aiKeyMapper.selectCount(new QueryWrapper<AiKeyEntity>()
-                    .eq("key_value", param.getKeyValue().trim())
-                    .eq("is_delete", 0));
-            if (dupCount != null && dupCount > 0) {
-                throw new ParamException("密钥已存在");
             }
             UserInfo userInfo = (UserInfo) RequestHolder.get().get(Constant.USER_INFO);
             Long keyCount = aiKeyMapper.selectCount(new QueryWrapper<AiKeyEntity>()

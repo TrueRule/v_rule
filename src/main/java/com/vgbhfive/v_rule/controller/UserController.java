@@ -39,6 +39,16 @@ public class UserController {
         return userService.login(loginReq);
     }
 
+    /**
+     * MCP 登录：Authorization: Bearer vk_xxx 换取 Redis 访问令牌
+     */
+    @Operation(summary = "MCP 登录（密钥换取访问令牌）")
+    @PostMapping("/mcp/login")
+    @Log
+    public ResponseContent mcpLogin(@RequestHeader(value = "Authorization", required = false) String authorization) {
+        return userService.mcpLogin(authorization);
+    }
+
     @Operation(summary = "获取当前用户信息")
     @GetMapping("/info")
     @Log

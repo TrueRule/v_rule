@@ -17,6 +17,13 @@ public interface UserService {
 
     ResponseContent login(LoginReq loginReq);
 
+    /**
+     * MCP 登录：使用 AI 密钥（Bearer vk_xxx）换取 Redis 访问令牌
+     *
+     * @param authorization 请求头 Authorization
+     */
+    ResponseContent mcpLogin(String authorization);
+
     ResponseContent info(HttpServletRequest httpServletRequest);
 
     ResponseContent register(UserEntity userEntity);

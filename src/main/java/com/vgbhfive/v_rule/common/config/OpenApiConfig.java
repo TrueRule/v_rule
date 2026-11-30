@@ -23,19 +23,20 @@ public class OpenApiConfig {
         return new OpenAPI()
                 .info(new Info()
                         .title("v_rule API 文档")
-                        .version("0.0.1")
+                        .version("1.0.0")
                         .description("v_rule 规则引擎系统接口文档")
                         .contact(new Contact().name("vgbhfive")));
     }
 
     /**
      * 为所有接口统一追加 token 请求头，避免逐个接口重复声明。
-     * 登录接口不需要 token，自动跳过。
+     * 登录类接口（普通登录、MCP 密钥登录）不需要 token，自动跳过。
      */
     @Bean
     public OperationCustomizer tokenHeaderCustomizer() {
         return (operation, handlerMethod) -> {
-            if ("login".equals(handlerMethod.getMethod().getName())) {
+            String methodName = handlerMethod.getMethod().getName();
+            if ("login".equals(methodName) || "mcpLogin".equals(methodName)) {
                 return operation;
             }
             operation.addParametersItem(new HeaderParameter()
