@@ -7,12 +7,16 @@ stop_server_url="127.0.0.1:8081/stop"
 alive_server_url="127.0.0.1:8081/alive"
 log_path="/work/v_rule/log/v_rule/v_rule.log"
 
-JAVA_OPTS="-server -Xms1024m -Xmx1024m -Xmn360m -XX:MaxMetaspaceSize=512m -XX:MetaspaceSize=512m -Xss512k -XX:SurvivorRatio=8
--XX:+UseParNewGC -XX:+UseConcMarkSweepGC -XX:+UseCMSCompactAtFullCollection -XX:+CMSParallelRemarkEnabled -XX:CMSInitiatingOccupancyFraction=70
--XX:+UseCMSInitiatingOccupancyOnly -XX:+CMSClassUnloadingEnabled -XX:+AggressiveOpts -XX:TLABSize=64K -XX:ParallelGCThreads=2
--XX:ConcGCThreads=2 -XX:+ScavengeBeforeFullGC -XX:+CMSScavengeBeforeRemark -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/data/v_rule/var/log
--XX:ErrorFile=/data/v_rule/var/log/jvm_err.log -XX:+PrintGCDetails -XX:+PrintHeapAtGC -XX:+PrintGCDateStamps -XX:+UseGCLogFileRotation
--XX:NumberOfGCLogFiles=5 -XX:GCLogFileSize=100M -Xloggc:./gc.log -Dfile.encoding=UTF-8"
+JAVA_OPTS="-server -Xms1024m -Xmx1024m \
+           -XX:MetaspaceSize=512m -XX:MaxMetaspaceSize=512m \
+           -Xss512k \
+           -XX:+UseG1GC -XX:MaxGCPauseMillis=200 \
+           -XX:ParallelGCThreads=2 -XX:ConcGCThreads=1 \
+           -XX:TLABSize=64K \
+           -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/data/v_rule/var/log \
+           -XX:ErrorFile=/data/v_rule/var/log/jvm_err.log \
+           -Xlog:gc*:file=./gc.log:time,uptime,level,tags:filecount=5,filesize=100m \
+           -Dfile.encoding=UTF-8"
 
 logging() {
     echo "`date +'%Y-%m-%d %H:%M:%S'` "$@
