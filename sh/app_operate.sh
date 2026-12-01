@@ -5,7 +5,7 @@ APP_NAME=v_rule.jar
 
 stop_server_url="127.0.0.1:8081/stop"
 alive_server_url="127.0.0.1:8081/alive"
-log_path="/work/v_rule/log/v_rule/v_rule.log"
+log_path="/data/v_rule/log/v_rule/v_rule.log"
 
 JAVA_OPTS="-server -Xms1024m -Xmx1024m \
            -XX:MetaspaceSize=512m -XX:MaxMetaspaceSize=512m \
